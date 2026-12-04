@@ -28,6 +28,7 @@ import Chunking from '../viz/Chunking.astro';
 import PriorityMatrix from '../viz/PriorityMatrix.astro';
 import RagTriangle from '../viz/RagTriangle.astro';
 import Layers from '../viz/Layers.astro';
+import DataMap from '../viz/DataMap.astro';
 import ValueChain from '../viz/ValueChain.astro';
 import Teach from '../viz/Teach.astro';
 import Neuron from '../viz/Neuron.astro';
@@ -123,6 +124,7 @@ export const components = {
   PriorityMatrix,
   RagTriangle,
   Layers,
+  DataMap,
   ValueChain,
   Teach,
   Neuron,

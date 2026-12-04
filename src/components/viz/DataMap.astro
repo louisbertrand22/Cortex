@@ -1,0 +1,61 @@
+---
+/**
+ * Carte des principaux outils et capacités data de l'entreprise (FDDM, partie 2).
+ * Le support la remontre en tête de chaque section, avec la brique traitée en surbrillance.
+ */
+type Key = 'plateforme' | 'echange' | 'decisionnel' | 'referentiels' | 'qualite' | 'metadonnees' | 'sio';
+interface Props {
+  active?: Key[];
+  caption?: string;
+}
+const { active = [], caption } = Astro.props;
+const on = (k: Key) => active.includes(k);
+const box = (k: Key) => [
+  'rounded-lg border px-3 py-2 transition-colors',
+  on(k) ? 'border-signal bg-signal-soft text-ink shadow-sm' : 'border-line bg-surface text-ink-3',
+];
+const title = (k: Key) => ['block text-sm font-semibold', on(k) ? 'text-signal' : 'text-ink-2'];
+---
+<figure class="not-prose my-8" aria-label="Carte des outils et capacités data de l'entreprise">
+  <div class="rounded-xl border border-line bg-surface-2 p-3 sm:p-4">
+    <div class="grid gap-2 sm:grid-cols-[1fr_minmax(9rem,13rem)]">
+      <div class="grid gap-2">
+        <div class:list={box('plateforme')}>
+          <span class:list={title('plateforme')}>Plateforme de données</span>
+          <span class="text-xs">Data lake, stockage en masse, traitements, produits data</span>
+        </div>
+        <div class:list={box('echange')}>
+          <span class:list={title('echange')}>Briques d'échange</span>
+          <span class="text-xs">Middleware, API, ETL, ESB, streaming</span>
+        </div>
+        <div class="grid gap-2 sm:grid-cols-3">
+          <div class:list={box('sio')}>
+            <span class:list={title('sio')}>SI opérationnel</span>
+            <span class="text-xs">Applications legacy (ERP, CRM, TMS) et digital (web, mobile)</span>
+          </div>
+          <div class:list={box('referentiels')}>
+            <span class:list={title('referentiels')}>Référentiels de données</span>
+            <span class="text-xs">Réf. 1, Réf. 2… Réf. X</span>
+          </div>
+          <div class:list={box('decisionnel')}>
+            <span class:list={title('decisionnel')}>Décisionnel</span>
+            <span class="text-xs">Data warehouse (DWH)</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid gap-2 sm:grid-rows-2">
+        <div class:list={box('metadonnees')}>
+          <span class:list={title('metadonnees')}>Catalogage et métadonnées</span>
+          <span class="text-xs">Décrire, localiser, tracer toutes les briques</span>
+        </div>
+        <div class:list={box('qualite')}>
+          <span class:list={title('qualite')}>Qualité des données</span>
+          <span class="text-xs">Mesurer, contrôler, corriger partout</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption class="mt-2 text-sm text-ink-3">
+    {caption ?? 'Vue d’ensemble des outils et capacités data de l’entreprise · Source : support FDDM'}
+  </figcaption>
+</figure>

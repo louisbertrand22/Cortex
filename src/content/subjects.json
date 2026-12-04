@@ -212,5 +212,39 @@
         "title": "Philosopher aujourd'hui"
       }
     ]
+  },
+  {
+    "id": "fddm",
+    "title": "Fondamentaux de la data et du management des données",
+    "short": "FDDM",
+    "description": "La donnée d'entreprise de bout en bout : bases et modèles, échanges, BI, big data et IA, qualité, référentiels, catalogues, gouvernance et stratégie data.",
+    "teacher": "Franck Bréchet",
+    "domain": "data",
+    "accent": "signal",
+    "order": 12,
+    "private": true,
+    "plannedSessions": 12,
+    "parts": [
+      {
+        "title": "Enjeux, diversité, complexité",
+        "description": "Ce qu'est une donnée, pourquoi elle est si difficile à gérer, et comment on la stocke et la modélise.",
+        "from": 1
+      },
+      {
+        "title": "Outils et activités phares de la data",
+        "description": "Les briques du SI data, une par session : échanges, décisionnel, big data et IA, qualité, référentiels, métadonnées, architecture.",
+        "from": 3
+      },
+      {
+        "title": "Données et organisations",
+        "description": "Les nouveaux rôles, le data office, la réglementation, puis les leviers de gestion : projets, cartographie, gouvernance, acculturation.",
+        "from": 10
+      },
+      {
+        "title": "La donnée, principal capital du 21e siècle ?",
+        "description": "De la gouvernance à la stratégie : faire de la donnée un actif de l'entreprise.",
+        "from": 12
+      }
+    ]
   }
 ]
