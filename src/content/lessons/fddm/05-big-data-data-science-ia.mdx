@@ -1,0 +1,343 @@
+---
+title: Big data, data science et IA
+subtitle: De l'intelligence dans les données
+subject: fddm
+session: 5
+description: "Les 3V du big data, la densité d'information et le raisonnement inductif, le data lake face au data warehouse, la data science et les IA, et ce que l'IA générative exige des données."
+tags: [big data, 3V, data lake, lakehouse, data science, machine learning, IA générative, AI-ready data]
+objectives:
+  - Définir le big data au-delà du volume, avec la règle des 3V et la notion de densité d'information.
+  - Opposer modèle déductif et modèle inductif, et décrire le cycle d'un projet de data science.
+  - Comparer data warehouse, data lake et data lakehouse (données, usage, schéma, coût, agilité).
+  - Situer data science, machine learning, deep learning, IA générative et LLM les uns par rapport aux autres.
+  - Expliquer pourquoi les projets d'IA exigent des données « AI-ready » et une gouvernance robuste.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: "Doug Laney, « 3D Data Management: Controlling Data Volume, Velocity, and Variety » (META Group, 2001)"
+    url: https://blogs.gartner.com/doug-laney/files/2012/01/ad949-3D-Data-Management-Controlling-Data-Volume-Velocity-and-Variety.pdf
+  - label: "Gartner, « Gartner Predicts 30% of Generative AI Projects Will Be Abandoned After Proof of Concept By End of 2025 » (communiqué, 29 juillet 2024)"
+    url: https://www.gartner.com/en/newsroom/press-releases/2024-07-29-gartner-predicts-30-percent-of-generative-ai-projects-will-be-abandoned-after-proof-of-concept-by-end-of-2025
+  - label: "James Dixon, « Pentaho, Hadoop, and Data Lakes » (blog, 14 octobre 2010)"
+    url: https://jamesdixon.wordpress.com/2010/10/14/pentaho-hadoop-and-data-lakes/
+  - label: "David Lazer et al., « The Parable of Google Flu: Traps in Big Data Analysis » (Science, 2014)"
+    url: https://www.science.org/doi/10.1126/science.1248506
+updated: 2026-12-04
+---
+
+Le data warehouse de la session précédente répond très bien aux **questions connues** : le chiffre d'affaires par région, la marge par produit. Mais que faire des logs, des capteurs, des avis clients, des documents, de tout ce qui ne rentre pas dans une étoile ? Et comment trouver des réponses à des questions qu'on ne s'est pas encore posées ? Cette session suit la montée du **big data**, l'arrivée du **data lake**, puis celle de la **data science** et des **IA**, jusqu'à l'IA générative qui fait des données non structurées sa cible principale.
+
+## Le big data
+
+<DataMap active={['plateforme']} />
+
+Big data, data lake et IA vivent sur la **plateforme de données**, la brique du haut de la carte : un stockage en masse capable d'accueillir des formats très différents, à côté du décisionnel classique.
+
+### Qui dit « big » dit volume
+
+Le phénomène a été alimenté par des **décennies d'informatisation** des entreprises, la montée en puissance du **digital** et de l'**IoT** (*Internet of Things*, les objets connectés et capteurs), et surtout par des **capacités de stockage toujours grandissantes** : on garde tout parce que stocker ne coûte presque plus rien.
+
+Les analystes parlent désormais de **« datasphère »** pour désigner l'ensemble des données produites et stockées dans le monde. Tous les secteurs économiques sont concernés, avec des variations selon les industries.
+
+… Mais tout est-il une question de volume ?
+
+### Les 3V
+
+Se limiter au volume serait extrêmement réducteur. Une autre définition : le big data désigne des données dont la taille **dépasse les capacités des logiciels de bases de données « traditionnels »** pour être gérées efficacement (capture, stockage, management et analyse). Le problème n'est pas d'avoir beaucoup de données, c'est que les outils habituels ne suivent plus.
+
+Une manière un peu grossière de caractériser le big data est la **règle des 3V**.
+
+<CardGrid cols={3}>
+  <Card kicker="Combien ?" title="Volume" tone="signal">
+    La caractéristique la plus souvent associée au big data, en **augmentation constante**.
+  </Card>
+  <Card kicker="Quoi ?" title="Variété" tone="signal">
+    Des données issues de **sources hétérogènes** : texte, son, vidéo, capteurs, géolocalisation. Structurées ou non.
+  </Card>
+  <Card kicker="À quel rythme ?" title="Vélocité" tone="signal">
+    La **fréquence** à laquelle les données sont générées, collectées et traitées. Jusqu'au **temps réel**.
+  </Card>
+</CardGrid>
+
+Certains ajoutent d'autres « V » : la **véracité** (la dimension qualitative des données : peut-on s'y fier ?) et la **visibilité** (peut-on les rechercher et y accéder ?).
+
+<DeepDive title="D'où viennent les 3V" level="approfondissement">
+  Les 3V ne sont pas nés avec le big data. **Doug Laney**, analyste au META Group (racheté depuis par Gartner), les décrit dès **2001** dans une note intitulée *3D Data Management: Controlling Data Volume, Velocity, and Variety*, à propos de l'e-commerce, sans employer le mot « big data ». Gartner les a ensuite repris dans sa définition (2012). La liste des V s'est allongée au fil des années (véracité, valeur, variabilité, visualisation…) au point de devenir un exercice marketing : retiens surtout que le big data, c'est **plus**, **plus divers** et **plus vite** que ce que les outils classiques savent traiter.
+</DeepDive>
+
+### Un nouveau rapport à la donnée : la densité
+
+Le support cite une définition plus exigeante :
+
+<Quote author="Pierre Delort" work="Le Big data, coll. « Que sais-je ? »" at="2015">
+  Le Big data consiste à créer en exploratoire par induction sur des masses de données à faible densité en information des modèles à capacités prédictives.
+</Quote>
+
+Chaque mot compte. Pour la comprendre, il faut la **densité d'information**. Dans une base de données, les cellules sont le croisement des lignes et des colonnes :
+
+- le **volume**, c'est le **nombre de cellules** ;
+- la **densité**, c'est le **nombre de cellules signifiantes** (non vides, non nulles).
+
+En croisant les deux, on obtient quatre familles de données.
+
+<Figure caption="Volume et densité d'information · Source : support FDDM">
+  <CardGrid cols={2}>
+    <Card kicker="Grand volume · faible densité" title="Big data" tone="signal">
+      Du **bruit dans un océan de données**, pas de modèle prédéfini. Exemples : Google Flu, la maintenance prédictive via l'IoT.
+    </Card>
+    <Card kicker="Grand volume · forte densité" title="Courtier de données" tone="default">
+      De forts volumes, mais avec des **structures établies a priori**. Exemple : la solvabilité individuelle vendue aux assureurs.
+    </Card>
+    <Card kicker="Petit volume · faible densité" title="Sans intérêt" tone="muted">
+      Peu de données, et peu de sens : la case barrée du schéma.
+    </Card>
+    <Card kicker="Petit volume · forte densité" title="Données « classiques »" tone="default">
+      Les données des SI d'entreprise : CRM, référentiels produits, base des factures.
+    </Card>
+  </CardGrid>
+</Figure>
+
+### Déductif ou inductif
+
+Cette densité change la manière de raisonner.
+
+<Compare leftTitle="Modèle déductif" rightTitle="Modèle inductif">
+  <Fragment slot="left">
+    **Je pars d'un modèle de données.** Je sais ce que je cherche, j'ai conçu les tables pour y répondre, j'interroge. C'est la logique du data warehouse et des données « classiques » à forte densité.
+  </Fragment>
+  <Fragment slot="right">
+    **Je pars des données elles-mêmes.** Je ne sais pas à l'avance ce que je vais trouver : j'explore, je cherche des corrélations, j'en tire un modèle. C'est la logique du big data, à faible densité.
+  </Fragment>
+</Compare>
+
+Dans un monde inondé de données, le **raisonnement inductif** prend une place croissante. Relis la définition de Delort : « par induction » (on part des données), « en exploratoire » (sans question figée), « à faible densité » (beaucoup de bruit), pour produire des modèles **prédictifs** (qui anticipent au lieu de seulement constater).
+
+<Quiz question="Une compagnie installe des capteurs de vibration sur 2 000 éoliennes, une mesure par seconde. On ne sait pas encore quels signaux annoncent une panne. Dans quelle case du schéma volume × densité est-on ?" options={['Données « classiques » : petit volume, forte densité', 'Courtier de données : grand volume, structures établies a priori', 'Big data : grand volume, faible densité, raisonnement inductif', 'Aucune : ce sont des données transactionnelles']} answer={2}>
+  **Big data.** Des milliards de mesures, presque toutes « normales » (faible densité : le signal utile est rare), et aucun modèle préalable de la panne : il faut l'induire des données. C'est exactement l'exemple de la maintenance prédictive du support. Le piège du « courtier de données » : le volume est grand, mais la structure n'est pas établie a priori, puisqu'on ne sait pas ce qu'on cherche.
+</Quiz>
+
+<DeepDive title="Google Flu, ou les limites de l'induction" level="terrain">
+  L'exemple de **Google Flu Trends** (2008) est devenu un cas d'école dans les deux sens. Google prédisait les épidémies de grippe à partir des recherches des internautes, plus vite que les autorités sanitaires. Puis, en 2012-2013, le modèle a **surestimé l'épidémie de près du double** et Google l'a abandonné en 2015. L'analyse publiée dans *Science* (Lazer et al., 2014) parle d'**« orgueil du big data »** (*big data hubris*) : croire que le volume dispense de la méthode statistique. Le modèle avait capté des corrélations saisonnières sans lien causal avec la grippe et n'était pas recalibré quand le moteur de recherche évoluait. Le raisonnement inductif a besoin de garde-fous.
+</DeepDive>
+
+### Un changement dans l'approche des projets data
+
+Un projet de data science ne se mène pas comme un projet applicatif : on ne sait pas d'avance ce qu'on va trouver. Le support le décrit comme un **sprint** itératif, avec des avertissements pleins d'humour.
+
+<Figure caption="Le cycle d'un projet data exploratoire · Source : support FDDM">
+  <Pipeline steps={[
+    { title: 'Formuler la question', caption: 'mais pas trop', detail: 'Poser une question, mais sans la figer : on ne sait pas ce qu’on va trouver.' },
+    { title: 'Explorer et comprendre', caption: 'mais pas trop longtemps', detail: 'Explorer les données et les nettoyer (data cleaning). Sans s’éterniser : les patrons aiment bien les résultats.' },
+    { title: 'Enrichir le data set', caption: 'internes, partenaires, achetées', detail: 'Compléter avec des données internes, des données obtenues par partenariat ou des données achetées.' },
+    { title: 'Raffiner le modèle et le fixer', caption: 'marge d’incertitude acceptable', detail: 'Améliorer le modèle jusqu’à une marge d’incertitude acceptable, puis le figer.' },
+    { title: 'Visualiser, storytelling', caption: 'expliquer, convaincre, séduire', detail: 'Faire passer les découvertes auprès d’un public : expliquer, convaincre, séduire. Un résultat que personne ne comprend ne sera pas utilisé.' },
+    { title: 'Industrialiser', caption: 'l’intégration au SI', detail: 'L’intégration au SI peut être (très) complexe : munis-toi d’un data software ou machine learning engineer !', tone: 'signal' },
+  ]} />
+</Figure>
+
+Les trois premières étapes forment une **boucle** : formuler, explorer, enrichir, raffiner, visualiser, puis reformuler la question à la lumière de ce qu'on a vu. L'**industrialisation** est une étape à part, et souvent la plus sous-estimée : un modèle qui marche dans un notebook n'est pas encore un service intégré au SI, alimenté chaque jour et surveillé.
+
+## Où mettre toutes ces données ?
+
+### Du data warehouse au data lake
+
+Le data warehouse est rapidement devenu un environnement **trop restreint et trop coûteux** pour maîtriser les big data de l'entreprise. Trop restreint parce qu'il n'accepte que des données structurées, projetées dans un modèle conçu à l'avance. Trop coûteux parce que chaque téraoctet y est cher.
+
+D'où une nouvelle infrastructure : le **data lake**.
+
+```mermaid
+flowchart TB
+  subgraph SRC[Sources]
+    direction LR
+    s1[Bases relationnelles, CRM, ERP] ~~~ s2[JSON, XML, CSV, HTML] ~~~ s3[Vidéos, audio, images, PDF, capteurs, réseaux sociaux]
+  end
+  subgraph LAKE[Data lake]
+    direction LR
+    raw[(Zone brute<br/>format natif)] --> proc[Traitements<br/>batch et temps réel]
+  end
+  subgraph USE[Consommation]
+    direction LR
+    u1[BI et reporting] ~~~ u2[Bacs à sable analytiques<br/>exploration, modèles prédictifs] ~~~ u3[Alertes temps réel]
+  end
+  SRC -->|ingestion : batch, streaming| LAKE --> USE
+  GOV[Sécurité, gouvernance, monitoring]
+  GOV -.- LAKE
+```
+
+Le schéma du support met les deux architectures côte à côte. Côté **data warehouse** : des sources structurées (CRM, ERP, bases SQL), une zone de transit (*staging*), une transformation **avant** chargement, puis des outils BI. Côté **data lake** : des sources de toutes natures, y compris semi-structurées (JSON, XML, CSV) et non structurées (vidéos, audio, images, PDF, données de capteurs), ingérées **telles quelles** dans une zone brute, puis traitées en batch ou en temps réel pour alimenter aussi bien un data warehouse que des bacs à sable d'exploration et de la modélisation prédictive.
+
+<Callout type="definition" title="Data lake (lac de données)">
+  Un stockage en masse qui accueille les données **dans leur format natif**, structurées ou non, sans les transformer à l'entrée. On ne décide de leur structure qu'au moment de les lire.
+</Callout>
+
+### Questions connues, questions inconnues
+
+Le support reprend une matrice de Gartner qui croise les **données** (connues ou inconnues) et les **questions** (connues ou inconnues). Deux ensembles s'y posent, qui se chevauchent au centre.
+
+<Compare leftTitle="Data warehouse traditionnel" rightTitle="Data lake">
+  <Fragment slot="left">
+    **Questions connues, données connues.** On **remesure** des entités et des processus connus par du **reporting standardisé** : le chiffre d'affaires du mois, le stock en fin de semaine. C'est le socle de valeur de l'entreprise.
+  </Fragment>
+  <Fragment slot="right">
+    **Questions inconnues, données inconnues.** On **découvre** des entités ou des relations inconnues par de l'**analyse ad hoc** : quels signaux précèdent une résiliation ? C'est l'espace de l'innovation et de l'exploration.
+  </Fragment>
+</Compare>
+
+Entre les deux, une zone commune : comprendre et approfondir ce qu'on mesure déjà, en mêlant reporting et exploration. Le data lake ne remplace pas le data warehouse, il étend le terrain de jeu vers ce qu'on ne sait pas encore chercher.
+
+### Data warehouse, data lake, data lakehouse
+
+<Figure caption="Data warehouse et data lake : quelles différences ? · Source : support FDDM">
+
+| | Data warehouse | Data lake |
+| --- | --- | --- |
+| **Nature** | Environnement d'exécution de traitements **standardisés** | Environnement **exploratoire** |
+| **Données** | Structurées : formats standardisés, projetées sur une modélisation métier | Structurées, semi-structurées, non structurées, **brutes** |
+| **Usage** | Répondre à un besoin fonctionnel, produire les reportings demandés par les métiers, assurer la **reproductibilité** | Traiter et transformer facilement pour accélérer l'innovation, fédérer les outils sur une plateforme, explorer **sans a priori** |
+| **Traitement** | **Schema on write** : modèle statique unifié, les données sont transformées **avant** d'entrer et exploitées à travers le modèle du DWH | **Schema on read** : modèle descriptif, données intégrées dans leur format natif, un modèle de lecture est créé pour les exploiter |
+| **Coût** | Coûteux pour les gros volumes | Raisonnable pour les gros volumes (stockage de type NoSQL) |
+| **Agilité** | Peu agile : configuration statique du modèle | Agile : configuration dynamique du modèle |
+
+</Figure>
+
+Le cœur de la différence tient en deux expressions :
+
+<Compare leftTitle="Schema on write" rightTitle="Schema on read">
+  <Fragment slot="left">
+    On définit le schéma **avant d'écrire**. Toute donnée doit entrer dans le moule à son arrivée : si elle n'y rentre pas, on la transforme ou on la rejette. Lecture rapide et fiable, ingestion rigide.
+  </Fragment>
+  <Fragment slot="right">
+    On écrit **sans schéma**, et on applique une structure **au moment de lire**, selon la question posée. Ingestion facile et bon marché, mais chaque lecteur doit comprendre la donnée brute.
+  </Fragment>
+</Compare>
+
+Et entre les deux, le **data lakehouse**, déjà croisé en session 4 : il stocke les données dans un espace similaire à celui d'un data lake et **ajoute les fonctionnalités d'un entrepôt** (schémas définis, qualité des données, optimisation des performances).
+
+<Quiz question="Un data scientist veut tester une intuition sur 3 ans de logs de navigation (JSON) jamais exploités. Où travaille-t-il, et selon quelle logique ?" options={['Dans le data warehouse, en schema on write', 'Dans le data lake, en schema on read', 'Dans le data warehouse, en schema on read', 'Dans l’ERP, directement en production']} answer={1}>
+  **Data lake, schema on read.** Les logs sont semi-structurés, jamais modélisés, et la question est exploratoire : les intégrer d'abord au DWH demanderait de concevoir un modèle pour une question dont on ne sait pas si elle vaut la peine. Le schema on write est attirant (« c'est plus propre ») mais c'est précisément ce qui rend le DWH lent à faire évoluer.
+</Quiz>
+
+<DeepDive title="Le lac qui tourne au marécage" level="terrain">
+  L'expression **data lake** a été lancée par **James Dixon** (Pentaho) en 2010 : là où un datamart est de l'eau en bouteille, nettoyée et conditionnée, le lac contient l'eau dans son état naturel, où chacun vient puiser. Dix ans d'expérience ont montré le revers : sans catalogue, sans propriétaires et sans qualité, le lac devient un **data swamp** (marécage), un dépôt de fichiers que personne ne sait plus lire ni n'ose effacer. C'est l'une des raisons de l'essor du lakehouse (remettre des schémas et des transactions) et des sessions suivantes sur la qualité, les métadonnées et la gouvernance : le schema on read ne dispense pas de **décrire** les données.
+</DeepDive>
+
+## Data science et IA
+
+### Une frontière floue
+
+<Compare leftTitle="Data science" rightTitle="Intelligence artificielle">
+  <Fragment slot="left">
+    Une combinaison d'outils, de méthodes et de technologies statistiques visant à **générer du sens à partir des données**.
+  </Fragment>
+  <Fragment slot="right">
+    Une combinaison d'outils, de méthodes et de technologies statistiques visant à **résoudre des problèmes généralement associés à l'intelligence humaine** : reconnaissance visuelle, « raisonnement », génération de contenu.
+  </Fragment>
+</Compare>
+
+Les deux se recouvrent largement, d'où la « frontière floue » du titre. Le schéma du support les représente comme deux cercles qui se chevauchent, avec au milieu de l'IA le **machine learning**, et au cœur du machine learning le **deep learning**.
+
+```mermaid
+flowchart TB
+  subgraph IA[Intelligence artificielle]
+    direction TB
+    SYM[IA symbolique<br/>moteur de règles]
+    subgraph ML[Machine learning]
+      direction LR
+      DL[Deep learning]
+    end
+  end
+  DS[Data science] -.-|recouvrement| ML
+  classDef ds fill:var(--synapse-soft),stroke:var(--synapse);
+  classDef ml fill:var(--signal-soft),stroke:var(--signal);
+  class DS ds;
+  class ML,DL ml;
+```
+
+Le **machine learning** regroupe les algorithmes complexes qui **« apprennent »** au fur et à mesure et améliorent leur capacité à résoudre les problèmes au fil du temps, à partir d'exemples. Tout ce qui est IA n'apprend pas : l'**IA symbolique** repose sur des **moteurs de règles** écrites par des humains (« si le client a plus de trois impayés, alors refuser »).
+
+### Parler « des IA » plutôt que de « l'IA »
+
+Le support propose une imbrication pour clarifier un vocabulaire souvent mélangé.
+
+<Steps>
+1. **Intelligence artificielle** : le domaine le plus large.
+2. **Apprentissage automatique** (*machine learning*) : les systèmes qui apprennent à partir de données.
+3. **Réseaux de neurones** : un ensemble organisé de « neurones » interconnectés, rangés en **couches**. Leurs coefficients de pondération sont ajustés pendant une phase d'entraînement : c'est l'apprentissage profond (**deep learning**).
+4. **IA générative** : un système capable de **générer du contenu original** (texte, images, autres médias) à partir de ses données d'entraînement, en réponse à des invites (*prompts*).
+5. **Large Language Models (LLM)** : des modèles spécialisés dans la compréhension et la génération de **texte**, avec un très grand nombre de paramètres (au moins un milliard, souvent bien plus). Exemple : GPT-4.
+</Steps>
+
+<KeyIdea>Une IA générative ne vise pas à livrer la vérité, mais à maximiser une vraisemblance.</KeyIdea>
+
+Les IA génératives, comme les réseaux de neurones en général, sont entraînées sur un **volume considérable de données** (de l'ordre d'Internet) et établissent des **liens implicites** entre les éléments qui les composent. Ce sont des **modèles probabilistes** : ils prédisent le mot suivant (ou le pixel voisin) le plus vraisemblable compte tenu de ce qui précède, et répètent l'opération. D'où leur force (un texte fluide et plausible) et leur faiblesse (un texte plausible n'est pas forcément vrai).
+
+<Quiz question="Un LLM affirme avec assurance qu'un règlement interne autorise 30 jours de télétravail, alors qu'il en autorise 20. Qu'est-ce qui explique ce comportement ?" options={['Un bug du modèle, à signaler à l’éditeur', 'Le modèle produit la suite la plus vraisemblable, pas la plus vraie : sans le document dans son contexte, il invente une réponse plausible', 'Le modèle a menti volontairement', 'Le règlement a forcément changé']} answer={1}>
+  **Il maximise une vraisemblance.** Un LLM génère ce qui ressemble statistiquement à une bonne réponse. S'il n'a pas le document sous les yeux, « 30 jours » est une suite plausible. Ce n'est ni un bug ponctuel ni une intention : c'est le fonctionnement normal d'un modèle probabiliste, d'où la nécessité de lui fournir les bonnes données (ce qu'on verra avec la vectorisation).
+</Quiz>
+
+### Projets IA contre projets data
+
+Les projets d'IA **ne se gèrent pas comme les projets data classiques**. Ils demandent une préparation des données spécifique, dite **« AI-ready data »**, accompagnée d'une **gouvernance des données robuste**. Les deux approches divergent, mais restent **complémentaires** et s'enrichissent mutuellement.
+
+Le schéma de Gartner repris par le support montre ce que l'IA ajoute au socle classique :
+
+<Compare leftTitle="Data management traditionnel" rightTitle="Ce que l'IA ajoute (AI-ready)">
+  <Fragment slot="left">
+    Politiques de gouvernance, catalogage, qualité des données, data engineering, data products, visualisation, lignage (*lineage*), performance à l'échelle, workflows pilotés par le métier.
+  </Fragment>
+  <Fragment slot="right">
+    Étiquetage des données pour l'IA (*labeling*), données synthétiques, atténuation des biais, enrichissement, **chunking et vectorisation** (*embedding*), sémantique, *prompt engineering*.
+  </Fragment>
+</Compare>
+
+Le slogan du schéma résume la double exigence : *make your data ready for AI, make your AI ready for data*.
+
+<Figure caption="Source : Gartner, cité dans le support FDDM">
+  <CardGrid cols={2}>
+    <Stat value="30 %" label="des projets IA abandonnés ou restés au stade de POC en 2025" hint="estimation Gartner citée par le support" />
+    <Card kicker="Pourquoi ?" title="Les quatre causes" tone="amber">
+      Mauvaise **qualité des données**, gestion des **risques** insuffisante, **explosion des coûts**, **valeur business** peu claire.
+    </Card>
+  </CardGrid>
+</Figure>
+
+Note que la première cause est la qualité des données : l'IA ne fait pas disparaître le data management, elle le rend plus nécessaire.
+
+<DeepDive title="Le chiffre Gartner : une prévision, sur l'IA générative" level="approfondissement">
+  Le support présente le 30 % comme une estimation de projets IA abandonnés en 2025. La source est un communiqué de Gartner du **29 juillet 2024** : c'était une **prévision** (« au moins 30 % des projets d'**IA générative** seront abandonnés après la preuve de concept d'ici fin 2025 »), portant sur la GenAI et non sur l'IA en général. Les quatre causes du support sont bien celles du communiqué. Retiens l'ordre de grandeur et les causes, plus que le pourcentage exact.
+</DeepDive>
+
+## IA générative et données non structurées
+
+### La cible : ce qui n'est pas dans des tables
+
+Une large majorité des données de l'entreprise sont **peu ou pas structurées** : documents, courriels, comptes rendus, contrats, images. L'enjeu des prochaines années sera de les mobiliser, notamment avec l'IA. Avec l'IA générative, ce sont précisément les données **non structurées** qui deviennent la cible. L'**activation des données de contexte**, les métadonnées, est aussi un défi de valorisation.
+
+Trois usages typiques cités par le support : le **corpus documentaire** de l'entreprise, les **agents conversationnels** et le **suivi des réseaux sociaux**.
+
+### Vectoriser pour exploiter
+
+Pour qu'une IA exploite un document, on le transforme en représentation numérique, déjà vue en session 2 avec les bases vectorielles.
+
+<Figure caption="Préparer des données non structurées pour l'IA générative · Source : support FDDM">
+  <Pipeline loop={false} steps={[
+    { title: 'Charger', caption: 'texte, image, vidéo…', detail: 'Les documents bruts sont chargés depuis leurs sources : GED, intranet, boîtes mail, drives.' },
+    { title: 'Découper', caption: 'en chunks', detail: 'Chaque document est découpé séquentiellement en morceaux (chunks), assez petits pour être précis, assez grands pour garder le sens.' },
+    { title: 'Vectoriser', caption: '… 0.25, 0.14, 0.94 …', detail: 'Chaque chunk est transformé en vecteur, une liste de nombres qui capture son sens et son contexte. Deux textes proches par le sens ont des vecteurs proches.', tone: 'signal' },
+  ]} />
+</Figure>
+
+Une fois vectorisé, le corpus peut être interrogé par **similarité de sens** : à une question, on retrouve les passages les plus proches et on les donne à l'IA générative, qui répond alors à partir de documents réels plutôt que de sa seule vraisemblance. C'est le lien avec le quiz précédent sur le règlement de télétravail.
+
+<Quiz question="Une entreprise veut un assistant qui répond aux questions RH à partir de ses 4 000 notes internes. Quelle est la première difficulté, selon la logique du support ?" options={['Choisir le LLM le plus gros', 'Rendre ces données non structurées exploitables (découpage, vectorisation, métadonnées) et s’assurer de leur qualité', 'Construire un modèle en étoile des notes', 'Acheter un data warehouse plus grand']} answer={1}>
+  **Préparer les données.** Les notes sont non structurées : elles doivent être découpées, vectorisées, et décrites (date, version, périmètre) pour que l'assistant retrouve la bonne note, la plus récente. C'est le sens de l'« AI-ready data ». Le piège du « plus gros modèle » : un modèle puissant sur des notes obsolètes ou en double répondra avec assurance… à partir de la mauvaise version.
+</Quiz>
+
+## À retenir
+
+<Takeaways>
+1. **Le big data n'est pas qu'une question de volume.** Volume, variété, vélocité (plus véracité et visibilité), et surtout une **faible densité** d'information qui impose un raisonnement **inductif** : partir des données plutôt que d'un modèle.
+2. **Un projet data est itératif.** Formuler, explorer, enrichir, raffiner, raconter, puis industrialiser, souvent l'étape la plus complexe.
+3. **Data warehouse ou data lake.** Schema on write, standardisé, reproductible et coûteux, contre schema on read, exploratoire, agile et bon marché ; le lakehouse cherche à réunir les deux.
+4. **Parler des IA.** IA ⊃ machine learning ⊃ réseaux de neurones et deep learning ⊃ IA générative ⊃ LLM ; une IA générative maximise une vraisemblance, pas la vérité.
+5. **L'IA exige des données prêtes.** Les projets IA échouent d'abord sur la qualité des données ; l'IA générative cible les données non structurées, qu'il faut découper, vectoriser et décrire.
+</Takeaways>

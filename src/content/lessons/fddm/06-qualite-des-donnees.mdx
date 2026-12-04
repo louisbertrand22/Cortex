@@ -1,0 +1,254 @@
+---
+title: La qualité des données
+subtitle: Mesurer, corriger, surveiller, recommencer
+subject: fddm
+session: 6
+description: "Les six dimensions de la qualité intrinsèque, pourquoi elle compte, le cycle d'amélioration continue contre le « panier percé », les outils, et l'observabilité des données en cinq piliers."
+tags: [qualité des données, complétude, unicité, exactitude, data quality, profiling, observabilité, lineage]
+objectives:
+  - Définir la qualité des données et ses six dimensions intrinsèques, avec un exemple pour chacune.
+  - Argumenter l'intérêt de la qualité pour une organisation (opportunité, efficience, économie, réputation).
+  - Dérouler le cycle d'amélioration de la qualité et expliquer le syndrome du « panier percé ».
+  - Choisir l'outil adapté (profiling, glossaire, ETL, référentiel, règles de gestion) à un problème de qualité.
+  - Distinguer qualité et observabilité des données, et expliquer les cinq piliers de l'observabilité.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: "ISO/IEC 25012:2008, « Data quality model »"
+    url: https://www.iso.org/standard/35736.html
+  - label: "ISO 8000-1:2022, « Data quality — Part 1: Overview »"
+    url: https://www.iso.org/standard/81745.html
+  - label: "Barr Moses, « What is Data Observability? 5 Key Pillars To Know » (Monte Carlo, 2020-2024)"
+    url: https://www.montecarlodata.com/blog-what-is-data-observability/
+  - label: "Thomas C. Redman, « Bad Data Costs the U.S. $3 Trillion Per Year » (Harvard Business Review, 2016)"
+    url: https://hbr.org/2016/09/bad-data-costs-the-u-s-3-trillion-per-year
+updated: 2026-12-04
+---
+
+Un chiffre d'affaires faux dans un tableau de bord, un client relancé trois fois parce qu'il existe en trois exemplaires, un modèle d'IA qui apprend sur des données périmées : derrière chacun de ces incidents, il y a un problème de **qualité des données**. Tout ce qu'on a vu jusqu'ici (échanges, BI, data lake, IA) n'a de valeur que si les données qui y circulent sont fiables. Cette session définit ce que « fiable » veut dire, explique comment améliorer la qualité sans s'épuiser, et montre comment on la surveille en continu avec l'**observabilité**.
+
+## Ce qu'est la qualité des données
+
+<DataMap active={['qualite']} />
+
+Sur la carte des outils data, la qualité n'est pas une brique parmi d'autres posée dans un coin : elle traverse toutes les autres. Une donnée peut être dégradée à la saisie dans l'ERP, dans un flux d'échange, au chargement dans le data warehouse ou dans le lac.
+
+### Une qualité intrinsèque, définie par rapport aux exigences
+
+<Callout type="definition" title="Qualité des données">
+  La capacité de toutes les **caractéristiques intrinsèques** de la donnée à satisfaire aux **exigences internes** de l'organisation (opérations, management, prise de décision) et à ses **exigences externes** (réglementation, standards de qualité).
+</Callout>
+
+Retiens le mot **exigences** : il n'existe pas de donnée de bonne qualité dans l'absolu. Une adresse sans numéro d'appartement suffit pour une statistique régionale, pas pour livrer un colis. La qualité se mesure toujours **au regard d'un usage**.
+
+### Les six dimensions
+
+Le support décompose la qualité intrinsèque en six dimensions.
+
+<CardGrid cols={3}>
+  <Card kicker="Rien ne manque" title="Complétude" tone="signal">
+    L'ensemble des attributs prévus sont **présents**. Une fiche client sans e-mail alors que l'e-mail est obligatoire est incomplète.
+  </Card>
+  <Card kicker="Pas de doublon" title="Unicité" tone="signal">
+    Un objet métier est représenté **une et une seule fois** par instance. Le même client enregistré deux fois casse l'unicité.
+  </Card>
+  <Card kicker="La bonne syntaxe" title="Validité" tone="signal">
+    La valeur est conforme à la **syntaxe** de sa définition : format, type. Un code postal français à quatre chiffres est invalide.
+  </Card>
+  <Card kicker="Les bonnes règles" title="Conformité" tone="signal">
+    Les valeurs respectent les **normes applicables** et les **exigences métier**. Un pays écrit « France » là où la norme impose le code « FR ».
+  </Card>
+  <Card kicker="Le vrai" title="Exactitude" tone="signal">
+    Les valeurs ne sont pas en contradiction avec la **réalité** et la représentent fidèlement. Un code postal valide mais qui n'est pas celui de la ville est inexact.
+  </Card>
+  <Card kicker="Le frais" title="Actualisation" tone="signal">
+    **Fraîcheur**, période de validité acceptable par l'organisation, souvent liée à la date d'acquisition. Une adresse vérifiée il y a sept ans est peut-être périmée.
+  </Card>
+</CardGrid>
+
+Les plus faciles à confondre sont validité, conformité et exactitude. La **validité** se vérifie sur la valeur seule (est-ce un e-mail bien formé ?). La **conformité** se vérifie contre une norme ou une règle métier (est-ce le code pays attendu ?). L'**exactitude** se vérifie contre le **monde réel** (est-ce vraiment l'e-mail de cette personne ?) : c'est la plus coûteuse à contrôler, parce qu'il faut une source de vérité extérieure à la donnée.
+
+<Figure caption="Choisis une dimension : les cellules fautives s'allument. Fichier clients fictif.">
+  <QualityCheck />
+</Figure>
+
+L'îlot montre un piège classique : chaque dimension prise seule affiche un score honorable, mais les défauts ne tombent pas sur les mêmes lignes. Au total, presque aucune fiche n'est irréprochable.
+
+<Quiz question="Une fiche client indique le code postal 75001 et la ville Bordeaux. Les deux champs sont remplis et bien formés. Quelle dimension est en défaut ?" options={['Complétude', 'Validité', 'Exactitude', 'Unicité']} answer={2}>
+  **Exactitude.** Les champs sont présents (complétude respectée) et bien formés (validité respectée : cinq chiffres, un nom de ville). Mais ils se contredisent : 75001 est un code parisien, donc au moins l'un des deux ne représente pas la réalité. Le piège de la validité vient de ce qu'on pense spontanément « erreur de saisie = format invalide », alors qu'une donnée peut être parfaitement valide et fausse.
+</Quiz>
+
+<DeepDive title="Ce que disent les normes ISO" level="approfondissement">
+  Les six dimensions du support sont une sélection courante en entreprise, mais il n'existe pas de liste unique. La norme **ISO/IEC 25012** (2008) définit quinze caractéristiques, réparties entre **inhérentes** à la donnée (exactitude, complétude, cohérence, crédibilité, actualité), **dépendantes du système** (disponibilité, portabilité, récupérabilité) et **mixtes** (accessibilité, conformité, confidentialité, efficience, précision, traçabilité, compréhensibilité). La série **ISO 8000** traite de la qualité des données de référence et de l'échange de données maîtres : elle insiste sur le fait que la qualité est **relative à des exigences explicites**, exactement comme la définition du support. Côté pratique, la **cohérence** (deux systèmes donnent la même valeur) manque à la liste du support et revient souvent dans les tableaux de bord de qualité.
+</DeepDive>
+
+## Pourquoi la qualité compte
+
+Le support donne quatre raisons, qui parlent chacune à un interlocuteur différent dans l'entreprise.
+
+<CardGrid cols={2}>
+  <Card kicker="Pour la stratégie" title="Opportunité" tone="signal">
+    Améliore la **valeur du capital data** de l'organisation et les occasions de l'utiliser. Une donnée fiable peut être croisée, partagée, vendue ; une donnée douteuse reste dans son silo.
+  </Card>
+  <Card kicker="Pour les opérations" title="Efficience" tone="signal">
+    Améliore l'efficience de l'organisation dans son ensemble, en particulier pour les **données dites « critiques »**, et la productivité : moins de temps passé à vérifier, corriger, ressaisir.
+  </Card>
+  <Card kicker="Pour la finance" title="Économie" tone="signal">
+    **Réduit les risques et les coûts** associés à une mauvaise qualité : colis retournés, factures erronées, amendes réglementaires.
+  </Card>
+  <Card kicker="Pour la direction" title="Réputation" tone="signal">
+    **Protège la réputation** de l'entreprise : un client qui reçoit un courrier au nom d'un parent décédé ne l'oublie pas.
+  </Card>
+</CardGrid>
+
+<DeepDive title="Le coût de la non-qualité, chiffré" level="terrain">
+  Le chiffre le plus cité vient de **Thomas Redman** dans la *Harvard Business Review* (2016) : la mauvaise qualité des données coûterait **3 000 milliards de dollars par an** à l'économie américaine, extrapolation d'une estimation d'IBM. Redman décrit surtout le mécanisme : les **« usines cachées »** (*hidden data factories*), ces heures que les salariés passent à vérifier et corriger les données reçues d'un autre service, sans que ce travail apparaisse nulle part. C'est l'argument « efficience » du support, rendu visible. Ces chiffres macroéconomiques sont des ordres de grandeur discutables ; dans un projet, on chiffre plutôt le coût d'un défaut précis (un retour de colis, une relance en double).
+</DeepDive>
+
+## Le cycle d'amélioration de la qualité
+
+### Sept étapes, en boucle
+
+Améliorer la qualité n'est pas un nettoyage ponctuel, c'est un **cycle** qu'on fait tourner plusieurs fois. Le support le décrit en sept étapes.
+
+<Figure caption="Le cycle d'amélioration de la qualité des données · Source : support FDDM">
+  <Pipeline steps={[
+    { title: 'Appréhender les enjeux métier', caption: 'partir des objectifs', detail: 'Débuter en se calant sur les objectifs métier : à quoi la donnée doit-elle servir, et quel défaut coûte le plus ?' },
+    { title: 'Cibler les données', caption: 'les processus clés', detail: 'Identifier et cibler les données qui alimentent les processus métier clés, pas toutes les données.' },
+    { title: 'Établir les règles', caption: 'règles et tests', detail: 'Définir les règles métier et les tests de conformité en fonction des processus métier. Exemple : « tout client actif a un e-mail valide ».' },
+    { title: 'Contrôler', caption: 'contrôles techniques', detail: 'Développer et mettre en œuvre les contrôles techniques qui traduisent ces règles métier.' },
+    { title: 'Définir la cible', caption: 'normes et seuils', detail: 'Établir les normes et les seuils minimums de qualité : 98 % de complétude sur l’e-mail, par exemple.' },
+    { title: 'Nettoyer', caption: 'remise à niveau', detail: 'Remettre à niveau les données, de façon automatisée et/ou manuelle, en fonction de la cible.' },
+    { title: 'Surveiller la qualité', caption: 'dispositif pérenne', detail: 'Mettre en place un dispositif pérenne de suivi et de gestion de la qualité. Puis repartir : au 2e tour, revoir les objectifs métier et élargir le périmètre des données ciblées.', tone: 'signal' },
+  ]} />
+</Figure>
+
+Trois idées structurent ce cycle :
+
+- **On part du métier**, pas de la donnée. On ne cherche pas la perfection partout, on vise les données qui servent les processus clés.
+- **On traduit les règles métier en contrôles techniques**, puis on fixe un seuil : sans cible chiffrée, on ne sait jamais si on a « fini ».
+- **On boucle**. Au deuxième tour, on revoit les objectifs métier et on élargit progressivement le périmètre.
+
+### Le syndrome du « panier percé »
+
+<KeyIdea>Pour que le plan d'amélioration de la qualité ne soit pas un puits sans fond, il faut progresser avec méthode, en amélioration continue.</KeyIdea>
+
+Le support illustre le piège avec l'image du **panier percé** : on remplit un seau troué. Concrètement, une équipe nettoie la base clients en un grand projet, la qualité remonte… puis se dégrade de nouveau en quelques mois, parce que les saisies continuent d'introduire les mêmes défauts. Nettoyer sans **contrôler à la source** et sans **surveiller** ensuite, c'est verser de l'eau dans un panier percé.
+
+```mermaid
+flowchart TB
+  subgraph PP[Panier percé]
+    direction LR
+    n1[Grand nettoyage] --> n2[Qualité remonte] --> n3[Les saisies réintroduisent les défauts] --> n4[Qualité retombe]
+    n4 --> n1
+  end
+  subgraph AC[Amélioration continue]
+    direction LR
+    c1[Règles et contrôles à la source] --> c2[Nettoyage ciblé] --> c3[Surveillance pérenne] --> c4[Périmètre élargi]
+  end
+  classDef bad fill:var(--danger-soft),stroke:var(--danger);
+  classDef good fill:var(--synapse-soft),stroke:var(--synapse);
+  class n3,n4 bad;
+  class c3 good;
+```
+
+<Quiz question="Après un nettoyage complet de la base fournisseurs en janvier, le taux de doublons est remonté à 12 % en juin. Quelle étape du cycle a probablement été oubliée ?" options={['Appréhender les enjeux métier', 'Nettoyer', 'Contrôler à la source et surveiller la qualité dans la durée', 'Définir la cible']} answer={2}>
+  **Contrôler et surveiller.** Le nettoyage a eu lieu (c'est pour ça que janvier était bon), mais rien n'empêche la création de nouveaux doublons ni ne les détecte : c'est le panier percé. Refaire un nettoyage (deuxième réponse) attire parce qu'il marche… pour quelques mois.
+</Quiz>
+
+## Les outils de la qualité
+
+Il n'existe pas un outil de la qualité, mais une **multiplicité** d'outils, chacun utile à une étape du cycle.
+
+<CardGrid cols={3}>
+  <Card kicker="Mesurer" title="Outils de profiling" tone="signal">
+    Produisent des **indicateurs de haut niveau** et une **photographie** de l'état d'un jeu de données à un instant t, éventuellement comparée à une évaluation antérieure. Ils aident à identifier les **causes racines** (*root causes*) de la non-qualité.
+  </Card>
+  <Card kicker="Définir" title="Glossaires, répertoires de métadonnées" tone="signal">
+    **Bien définir** les données, les caractériser, identifier les règles de gestion applicables. On ne peut pas contrôler une donnée dont on ne connaît pas la définition.
+  </Card>
+  <Card kicker="Transformer" title="Outils ETL et de modélisation" tone="signal">
+    La modélisation des données et les traitements ETL ont un **impact direct** sur la qualité : un mauvais modèle ou une transformation fautive dégrade tout ce qui suit.
+  </Card>
+  <Card kicker="Unifier" title="Référentiels" tone="signal">
+    Les référentiels de données et de nomenclatures **propagent des données unifiées et exactes** (session 7).
+  </Card>
+  <Card kicker="Appliquer" title="Règles de gestion" tone="signal">
+    La plupart des règles de gestion sont **implémentées dans les systèmes opérationnels**. Apprendre à les gérer est un (grand !) premier pas.
+  </Card>
+</CardGrid>
+
+Le dernier point mérite qu'on s'y arrête : la qualité se joue d'abord **à la saisie**, dans l'application opérationnelle (un champ obligatoire, une liste de valeurs fermée, un contrôle de format). Les outils data en aval ne font que rattraper ce qui n'a pas été empêché en amont.
+
+<Quiz question="Un responsable marketing veut savoir, avant une campagne, combien de fiches clients ont un e-mail vide, mal formé ou en double. Quel outil sert en premier ?" options={['Un référentiel client (MDM)', 'Un outil de profiling', 'Un outil de dataviz', 'Un glossaire métier']} answer={1}>
+  **Le profiling.** Il prend une photographie de l'état du jeu de données : taux de valeurs vides, formats, doublons. C'est le point de départ pour décider quoi corriger. Le référentiel attire parce qu'il « règle » les doublons, mais c'est une réponse structurelle de long terme, pas un diagnostic avant campagne.
+</Quiz>
+
+## De la qualité à l'observabilité
+
+### Une pratique montante
+
+L'**observabilité des données** fait partie des nouvelles pratiques de data management qui suscitent un intérêt grandissant. Elle est portée par la **complexité croissante des infrastructures data**, au premier rang desquelles les plateformes de données, et par la nécessité de **détecter et de résoudre les anomalies** des données tout au long de leur parcours.
+
+<Compare leftTitle="Qualité des données" rightTitle="Observabilité des données">
+  <Fragment slot="left">
+    Se demande si la **donnée** est bonne : complète, unique, valide, exacte. On la contrôle par rapport à des règles métier.
+  </Fragment>
+  <Fragment slot="right">
+    Se demande si le **système qui produit et transporte** la donnée se comporte normalement : les flux sont-ils passés, à l'heure, avec le volume attendu ? On surveille en continu le **parcours**.
+  </Fragment>
+</Compare>
+
+La notion vient de l'industrie du logiciel et de l'infrastructure, où l'on observe des applications par leurs logs et métriques. Appliquée aux données, elle se décline en **cinq piliers**, un cadre utile bien qu'ajustable.
+
+### Les cinq piliers
+
+<CardGrid cols={3}>
+  <Card kicker="Quand ?" title="Fraîcheur" tone="signal">
+    Confirmer que les données sont **mises à jour au rythme prévu**. Le chargement de 6 h a-t-il eu lieu ?
+  </Card>
+  <Card kicker="Combien ?" title="Volume" tone="signal">
+    Comparer le **volume nominal attendu** et le volume constaté (lien avec la complétude). 3 000 lignes au lieu de 300 000 signalent un flux tronqué.
+  </Card>
+  <Card kicker="Dans quelles bornes ?" title="Variabilité" tone="signal">
+    Confirmer que les données restent dans les **plages de valeurs attendues** et que la variance est maîtrisée. Lien fort avec la qualité.
+  </Card>
+  <Card kicker="Quelle forme ?" title="Schéma" tone="signal">
+    Superviser et auditer les **changements de structure** des tables, pour repérer ce qui perturbera les applications qui les exploitent.
+  </Card>
+  <Card kicker="D'où, vers où ?" title="Lineage" tone="signal">
+    **Documenter et comprendre** le parcours des données dans le SI, pour repérer les sources et les points d'interruption dans les traitements.
+  </Card>
+</CardGrid>
+
+Le **lineage** (lignage) est ce qui rend les quatre autres exploitables : quand un tableau de bord affiche un chiffre anormal, c'est lui qui permet de remonter au flux, à la table puis à la source en cause, et à l'inverse de savoir quels tableaux de bord seront touchés par une panne en amont.
+
+```mermaid
+flowchart TB
+  subgraph L[Lineage d'un indicateur]
+    direction LR
+    s1[ERP ventes] --> e[Flux ETL nocturne] --> d[(Table ventes du DWH)] --> k[Dashboard CA régional]
+    s2[CRM] --> e
+  end
+  A[Alerte fraîcheur : le flux ETL n'est pas passé] -.-> e
+  A -.->|impact| k
+  classDef alert fill:var(--amber-soft),stroke:var(--amber);
+  class A alert;
+```
+
+<Quiz question="Lundi matin, le tableau de bord du CA affiche une chute de 60 %. Le profil des valeurs est normal, mais la table du DWH ne contient que les ventes de deux régions sur cinq. Quels piliers de l'observabilité auraient dû alerter ?" options={['Schéma et lineage', 'Volume, et le lineage pour trouver le flux en cause', 'Variabilité seulement', 'Aucun : c’est une vraie baisse des ventes']} answer={1}>
+  **Volume, puis lineage.** Le nombre de lignes chargées est très inférieur au nominal : c'est exactement ce que le pilier volume surveille. Le lineage permet ensuite de remonter au flux des trois régions manquantes. La variabilité attire parce que le chiffre « chute », mais les valeurs elles-mêmes sont dans les plages normales : ce sont des lignes qui manquent, pas des valeurs aberrantes.
+</Quiz>
+
+<DeepDive title="Les cinq piliers, d'où ils viennent" level="état-de-l-art">
+  Le cadre des cinq piliers a été popularisé à partir de 2020 par **Barr Moses**, cofondatrice de l'éditeur **Monte Carlo**, qui a forgé l'expression *data observability* par analogie avec l'observabilité logicielle (logs, métriques, traces). Sa formulation d'origine : *freshness, distribution, volume, schema, lineage*. Le support traduit *distribution* par **variabilité**. L'idée clé reprise du génie logiciel est celle de **data downtime** : le temps pendant lequel une donnée est absente, fausse ou en retard, qu'on cherche à mesurer et à réduire comme on réduit l'indisponibilité d'un service.
+</DeepDive>
+
+## À retenir
+
+<Takeaways>
+1. **La qualité est relative à des exigences.** Elle mesure la capacité des caractéristiques intrinsèques de la donnée à satisfaire les besoins internes et externes de l'organisation.
+2. **Six dimensions.** Complétude, unicité, validité (la syntaxe), conformité (les normes), exactitude (la réalité), actualisation (la fraîcheur).
+3. **Quatre raisons d'investir.** Opportunité, efficience, économie, réputation.
+4. **Un cycle, pas un nettoyage.** Partir des enjeux métier, cibler, établir les règles, contrôler, fixer la cible, nettoyer, surveiller, puis recommencer en élargissant ; sinon, c'est le panier percé.
+5. **L'observabilité surveille le parcours.** Fraîcheur, volume, variabilité, schéma et lineage détectent les anomalies là où elles naissent, sur des plateformes de plus en plus complexes.
+</Takeaways>

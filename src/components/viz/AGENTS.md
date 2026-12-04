@@ -103,4 +103,13 @@ Dans une leçon (ou sur `/guide`) : build, puis rendu clair/sombre, 1440 px et 3
   chaque théorie morale) · `FreedomMap` (deux questions, quatre positions sur le libre arbitre) · `PrisonerDilemma`
   (dilemme du prisonnier, avec ou sans souverain qui punit : Hobbes) · `VeilOfIgnorance` (choisir une société puis lever
   le voile : Rawls, revenus illustratifs).
+- **FDDM** : `DataMap` (statique : carte des outils data de l'entreprise, prop `active` = briques en surbrillance parmi
+  `plateforme`, `echange`, `decisionnel`, `referentiels`, `qualite`, `metadonnees`, `sio`) · `ExchangePicker` (choisir une
+  couche d'échange selon copie, rythme, transformation, volume, consommateurs : MFT, ETL, ESB, streaming ou data
+  virtualisation) · `StarSchema` (modèle en étoile : choisir l'axe d'analyse, la mesure, un filtre, agrégat recalculé)
+  · `QualityCheck` (fichier clients fictif, six dimensions de qualité, cellules fautives et score) · `GoldenRecord`
+  (consolider trois enregistrements d'une cliente selon la règle choisie, golden record et transcodification)
+  · `DataCentric` (SI centré applications ou centré data : flux N × M contre N + M) · `DataOfficeModel` (data office
+  décentralisé, fédéré ou centralisé : rôle du CDO, stratégie, coordination) · `DataStrategyMatrix` (deux curseurs,
+  matrice Performeurs / Champions / Dépassés / Faiseurs de marchés, exemples fictifs).
 - **Génériques** : `Pipeline` · `BarChart` (valeurs formatées en `fr-FR` : passer des nombres, pas des chaînes).

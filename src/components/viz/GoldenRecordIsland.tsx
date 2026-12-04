@@ -78,7 +78,7 @@ export default function GoldenRecordIsland() {
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-line">
-        <table className="w-full min-w-[34rem] text-left text-xs">
+        <table className="w-full min-w-[34rem] whitespace-nowrap text-left text-xs">
           <thead className="bg-surface-2 text-ink-3">
             <tr>
               <th className="px-2 py-1.5 font-medium">Source</th>

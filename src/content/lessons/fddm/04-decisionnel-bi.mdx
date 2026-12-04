@@ -1,0 +1,387 @@
+---
+title: Le décisionnel (BI)
+subtitle: Des données emprisonnées aux décisions fiables
+subject: fddm
+session: 4
+description: "L'informatique décisionnelle : de l'infocentre au data warehouse, le modèle en étoile, l'architecture du SID, le lakehouse et le data vault, la dataviz, et ce que l'IA change à la BI."
+tags: [BI, data warehouse, infocentre, modèle en étoile, datamart, OLAP, data vault, dataviz]
+objectives:
+  - Expliquer le dilemme des décideurs et ce que la BI y répond.
+  - Distinguer un infocentre d'un data warehouse par leurs quatre propriétés.
+  - Construire un modèle en étoile et justifier ses avantages pour l'analyse.
+  - Décrire la chaîne d'un SID, des sources au dashboard (ETL, ODS, DWH, datamart, OLAP).
+  - Situer le lakehouse, le data vault et la BI augmentée par l'IA par rapport au data warehouse classique.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: "W. H. Inmon, « Building the Data Warehouse » (Wiley, 1992 ; 4e éd. 2005)"
+    url: https://www.wiley.com/en-us/Building+the+Data+Warehouse%2C+4th+Edition-p-9780764599446
+  - label: "Ralph Kimball, Margy Ross, « The Data Warehouse Toolkit », 3e éd. (Wiley, 2013)"
+    url: https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/data-warehouse-dw-toolkit/
+  - label: "Dan Linstedt, Michael Olschimke, « Building a Scalable Data Warehouse with Data Vault 2.0 » (Morgan Kaufmann, 2015)"
+    url: https://www.sciencedirect.com/book/9780128025109/building-a-scalable-data-warehouse-with-data-vault-2-0
+  - label: "Michael Armbrust et al., « Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics » (CIDR 2021)"
+    url: https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf
+updated: 2026-12-04
+---
+
+Une entreprise produit chaque jour des millions de données : ventes, factures, paies, stocks. Pourtant, ses dirigeants peinent à répondre à des questions simples comme « combien a-t-on vendu en Bretagne l'an dernier, et avec quelle marge ? ». Le **décisionnel**, ou *business intelligence* (BI), est la réponse historique à ce paradoxe : sortir les données des applications de production, les consolider, les modéliser pour l'analyse et les restituer aux décideurs. Cette session suit cette chaîne, de l'infocentre des années 1980 au data warehouse augmenté par l'IA générative.
+
+## Le décisionnel dans le paysage data
+
+<DataMap active={['decisionnel']} />
+
+Le décisionnel est la brique qui **consolide** : il reçoit les données des applications opérationnelles (ERP, CRM, TMS, front digital) par les briques d'échange et les range dans un **data warehouse** (DWH). Il dialogue avec les référentiels (pour parler des mêmes clients et des mêmes produits) et dépend de la qualité des données qu'il reçoit.
+
+### Le dilemme des décideurs
+
+Le support part d'un constat : **les décideurs croulent sous les données, mais ils ont soif d'informations pertinentes**. Plusieurs raisons à cela, qui se cumulent :
+
+<CardGrid cols={2}>
+  <Card kicker="Silos" title="Des données emprisonnées" tone="signal">
+    La plupart des données dorment dans des **bases de production spécialisées** (ventes, facturation, fournisseurs). Chaque base est conçue pour faire tourner un processus, pas pour être croisée avec les autres.
+  </Card>
+  <Card kicker="Volume" title="Toujours plus, depuis plus longtemps" tone="signal">
+    Production, comptabilité, finance, RH : les données s'accumulent, avec des **historiques profonds**.
+  </Card>
+  <Card kicker="Échelles" title="Plusieurs niveaux" tone="signal">
+    Les données sont réparties entre le **local** ou régional, le **national** et l'**international** : une même vente peut être comptée à chaque niveau, différemment.
+  </Card>
+  <Card kicker="Shadow IT" title="Les fichiers locaux foisonnent" tone="amber">
+    Chacun extrait et retravaille ses chiffres dans **son** tableur. Résultat : le phénomène des **« multiples vérités »**, des reportings sur un même sujet avec des résultats différents. Tout le monde mesure, mais sur des bases différentes.
+  </Card>
+</CardGrid>
+
+<KeyIdea>Comment améliorer, fiabiliser et sécuriser les décisions de l'entreprise ? C'est la question à laquelle répond le décisionnel.</KeyIdea>
+
+### Ce qu'est la BI
+
+<Callout type="definition" title="Informatique décisionnelle (business intelligence, BI)">
+  Un ensemble de **pratiques et d'outils dédiés à la prise de décision** en entreprise. Ses activités cœur : la **consolidation** des données, leur **modélisation**, les **analyses et traitements**, et la **présentation des résultats**.
+</Callout>
+
+La BI s'adressait au départ à une population restreinte : **les dirigeants et les décideurs opérationnels**. Avec la complexification des SI et des organisations, son usage s'est élargi à bien d'autres profils.
+
+Son périmètre suit la pyramide de pilotage de l'entreprise : plus on monte, plus les données sont **agrégées**.
+
+```mermaid
+flowchart TB
+  S["Pilotage stratégique<br/>indicateurs financiers consolidés, productivité, prospective"]
+  O["Pilotage opérationnel des activités<br/>indicateurs administratifs, indicateurs métiers"]
+  A["Activité opérationnelle<br/>opérations de production, fonctions support"]
+  A -->|agrégation croissante| O -->|agrégation croissante| S
+  classDef top fill:var(--signal-soft),stroke:var(--signal);
+  class S top;
+```
+
+En bas, l'activité produit des faits unitaires (une commande, une heure travaillée). Au milieu, on les regroupe en indicateurs par activité ou par fonction support. En haut, la direction ne regarde plus que des indicateurs **consolidés** à l'échelle de l'entreprise.
+
+## Les briques fondamentales
+
+### L'infocentre, « l'ancêtre »
+
+Première réponse historique : l'**infocentre**, une simple **copie de la base de production** sur laquelle on fait du reporting, le plus souvent sans historique. L'intérêt : interroger les données sans ralentir l'application de production, et permettre aux utilisateurs d'accéder à leurs données **dans leurs propres termes**.
+
+### Le data warehouse
+
+<Callout type="definition" title="Entrepôt de données (data warehouse, DWH)">
+  Un **stockage intermédiaire** des données issues des applications de production, que les utilisateurs exploitent avec des outils de restitution et d'analyse. Il donne une **vision intégrée et transversale** aux différentes fonctions de l'entreprise.
+</Callout>
+
+Les deux partagent l'orientation **sujet** ; tout le reste les oppose.
+
+<Compare leftTitle="Infocentre" rightTitle="Data warehouse">
+  <Fragment slot="left">
+    - **Orienté sujet** : ventes, achats, embauches…
+    - **Intégré**, plus ou moins poussé.
+    - **Actuel** : sert aux décisions opérationnelles, sur les valeurs courantes.
+    - **Volatile** : chaque nouvelle valeur **remplace** l'ancienne.
+  </Fragment>
+  <Fragment slot="right">
+    - **Orienté sujet** : ventes, achats, embauches…
+    - **Intégré** fortement : normalisation, un minimum de référentiel, de sémantique et de règles de gestion communes.
+    - **Historisé** : les nouvelles données s'ajoutent aux anciennes, sur un **axe temps**.
+    - **Non volatile** : chargé une fois pour toutes, **pas de suppression**.
+  </Fragment>
+</Compare>
+
+La différence décisive est le **temps**. Un infocentre te dit combien de clients tu as aujourd'hui ; un data warehouse te dit comment ce nombre a évolué depuis cinq ans, parce qu'il n'écrase jamais rien.
+
+<Quiz question="Le prix d'un produit passe de 40 € à 45 € dans l'ERP. Que se passe-t-il dans un data warehouse bien conçu ?" options={['Le prix est remplacé par 45 €, comme dans l’ERP', 'Le nouveau prix est ajouté avec sa date : 40 € reste visible pour la période passée', 'Rien : un data warehouse ne contient que des agrégats', 'Le produit est supprimé puis recréé']} answer={1}>
+  **Il est ajouté, daté.** Le DWH est **historisé et non volatile** : on ne supprime ni n'écrase, on empile sur l'axe temps. C'est ce qui permet de recalculer le chiffre d'affaires de l'an dernier au prix de l'an dernier. Le remplacement (première réponse) est le comportement d'un **infocentre** ou de la base de production : c'est précisément ce qui le rend inutilisable pour l'analyse historique.
+</Quiz>
+
+<DeepDive title="Les quatre propriétés viennent d'Inmon" level="approfondissement">
+  Les quatre adjectifs du support reprennent mot pour mot la définition de **Bill Inmon**, considéré comme le père du data warehouse (*Building the Data Warehouse*, 1992) : *subject-oriented, integrated, time-variant, non-volatile*. Inmon prône une approche **descendante** : un entrepôt d'entreprise normalisé (en troisième forme normale), d'où l'on dérive ensuite des datamarts. **Ralph Kimball** défend l'approche inverse, **ascendante** : construire directement des datamarts dimensionnels (en étoile), reliés par des **dimensions conformes** partagées (le *bus* de Kimball). Ce débat Inmon contre Kimball structure encore les projets d'entrepôt : l'architecture du support, avec un DWH puis des datamarts, est plutôt d'inspiration Inmon.
+</DeepDive>
+
+### La logique d'orientation « sujet »
+
+Les SI opérationnels sont **orientés applications et processus** : le site de vente en ligne gère la commande, l'usine gère la fabrication, chacun avec ses tables. Le data warehouse, lui, est **organisé autour des grands thèmes de l'entreprise et de ses métiers** : clients, ventes, achats, production.
+
+```mermaid
+flowchart TB
+  subgraph SIO[SI opérationnels, orientés applications]
+    direction LR
+    a1[Fabrication] ~~~ a2[Site de vente en ligne] ~~~ a3[ERP achats]
+  end
+  subgraph DWH[Data warehouse, orienté sujets]
+    direction LR
+    s1[Clients] ~~~ s2[Ventes] ~~~ s3[Achats] ~~~ s4[Production]
+  end
+  SIO --> DWH
+```
+
+On délaisse la logique applicative pour une **vue consolidée** par sujet métier. C'est tout son sens : analyser un sujet **transversalement**, indépendamment des silos fonctionnels et organisationnels. Le client qui a acheté en ligne et en magasin devient un seul client du sujet « Clients ». En pratique, le data warehouse est **segmenté en datamarts**, un par sujet ou par population d'utilisateurs.
+
+## Le modèle en étoile
+
+### Une table de faits, des dimensions, une granularité
+
+Pour l'analyse, on simplifie fortement le modèle en le **centrant sur une table de faits**.
+
+<Callout type="definition" title="Modèle en étoile">
+  **Une table de faits** (les mesures : quantité, chiffre d'affaires, marge) + **des tables de dimension** (les axes d'analyse : temps, produit, client) + **une granularité** définie dans la table de faits (par exemple, une ligne par commande client et par jour).
+</Callout>
+
+```mermaid
+erDiagram
+  TEMPS ||--o{ VENTES : "date de commande"
+  PRODUIT ||--o{ VENTES : "code produit"
+  CLIENT ||--o{ VENTES : "code client"
+  VENTES {
+    date date_commande
+    string code_produit
+    string code_client
+    int quantite
+    float chiffre_affaires
+    float marge_effective
+  }
+  TEMPS {
+    date date
+    string mois
+    string trimestre
+    int annee
+  }
+  PRODUIT {
+    string code_produit
+    string libelle
+    string gamme
+    float tarif
+    string famille
+    string sous_famille
+  }
+  CLIENT {
+    string code_client
+    string nom
+    string ville
+    string region
+    string pays
+  }
+```
+
+Les **faits** sont ce qu'on mesure et additionne. Les **dimensions** sont ce par quoi on découpe : chaque dimension porte ses niveaux de regroupement (date → mois → trimestre → année ; ville → région → pays ; produit → sous-famille → famille). Analyser, c'est choisir un axe et agréger les faits selon cet axe.
+
+<Figure caption="Manipule l'étoile : choisis la dimension qui sert d'axe, la mesure, et filtre par région. Données fictives.">
+  <StarSchema />
+</Figure>
+
+### Pourquoi dénormaliser ?
+
+Le modèle « traditionnel » d'une base de production est **normalisé** : chaque information n'est stockée qu'une fois, répartie entre de nombreuses tables. Parfait pour saisir, mauvais pour analyser.
+
+<Compare leftTitle="Modèle de données traditionnel" rightTitle="Modèle en étoile">
+  <Fragment slot="left">
+    **Avantages** : contrôle des saisies, pas de redondance, stockage optimisé.
+
+    **Limites** : grand nombre de tables et de jointures, temps de réponse longs, organisé pour le **stockage** et pas pour l'analyse, pas d'historisation (c'est une base de production).
+  </Fragment>
+  <Fragment slot="right">
+    **Avantages** : navigation facile dans les données, performances, gestion aisée des **agrégats** (les données souvent demandées), fiabilité des résultats : plus de « vérités multiples ».
+
+    **Limites** : **redondance** dans les tables de dimension (c'est le prix du peu de jointures) et procédure d'**alimentation complexe**.
+  </Fragment>
+</Compare>
+
+La redondance est assumée : la gamme « Vélos » est répétée sur chaque ligne de produit de la dimension, au lieu d'être dans une table à part. On paie un peu de stockage et une alimentation plus délicate pour gagner une requête à une seule jointure par axe, que tout le monde calcule de la même façon.
+
+<Quiz question="Pourquoi le modèle en étoile limite-t-il le phénomène des « vérités multiples » ?" options={['Parce qu’il supprime les doublons dans les dimensions', 'Parce que tous les indicateurs sont calculés à partir de la même table de faits, à une granularité définie, avec des axes partagés', 'Parce qu’il est plus rapide', 'Parce qu’il est normalisé']} answer={1}>
+  **Une seule table de faits, une seule granularité, des dimensions partagées.** Deux services qui calculent le chiffre d'affaires par région partent des mêmes faits et des mêmes définitions de « région » : ils tombent sur le même chiffre. Le piège : la rapidité (troisième réponse) est vraie, mais n'explique pas la cohérence. Et l'étoile est justement **dénormalisée**, avec de la redondance dans les dimensions.
+</Quiz>
+
+<DeepDive title="Kimball, le flocon et les dimensions qui changent" level="best-practice">
+  Le modèle en étoile a été popularisé par **Ralph Kimball** (*The Data Warehouse Toolkit*, 1996). Deux notions complètent le support. Le **modèle en flocon** (*snowflake*) normalise les dimensions (la gamme dans sa propre table) : moins de redondance, plus de jointures, et Kimball le déconseille sauf cas particulier. Les **dimensions à évolution lente** (*slowly changing dimensions*, SCD) traitent un client qui déménage : type 1, on écrase l'ancienne ville (on perd l'historique) ; type 2, on ajoute une nouvelle ligne datée (on garde les ventes passées rattachées à l'ancienne région). Le type 2 est le plus courant dans un DWH, puisqu'il respecte l'historisation.
+</DeepDive>
+
+## L'architecture du SID
+
+### La chaîne, des sources au dashboard
+
+Le **système d'information décisionnel** (SID) assemble toutes ces briques en une chaîne.
+
+<Figure caption="Architecture générique d'un système d'information décisionnel · Source : support FDDM">
+  <Pipeline loop={false} steps={[
+    { title: 'Sources', caption: 'ERP, CRM, etc.', detail: 'Les applications de production, chacune avec son modèle normalisé et ses propres codes.' },
+    { title: 'ETL', caption: 'Extract, Transform, Load', detail: 'Extrait les données des sources, les transforme (nettoyage, transcodification, agrégation) et les charge dans la chaîne décisionnelle. Généralement en batch, la nuit.' },
+    { title: 'ODS', caption: 'Operational Data Store', detail: 'Zone d’attente avant intégration dans le data warehouse : les données y sont posées, contrôlées, rapprochées.' },
+    { title: 'Data warehouse', caption: 'intégré, historisé', detail: 'Le stockage central, orienté sujets, historisé et non volatile.' },
+    { title: 'Datamarts', caption: 'marketing, ventes, production', detail: 'Sous-ensembles du data warehouse, dédiés à un sujet ou à une population, souvent modélisés en étoile ou en cubes OLAP.' },
+    { title: 'Dashboard', caption: 'restitution', detail: 'Rapports, tableaux de bord, analyses multidimensionnelles consultés par les utilisateurs.', tone: 'signal' },
+  ]} />
+</Figure>
+
+Sous toute la chaîne, une couche d'**administration**, fonctionnelle et technique, s'appuie sur le **référentiel** et les **métadonnées** : sans eux, impossible de savoir d'où vient un chiffre ni ce que veut dire « client actif ».
+
+<Callout type="definition" title="Trois sigles du SID">
+  - **OLAP** (*Online Analytical Processing*) : stockage et interrogation en **cube multidimensionnel**, où chaque axe est une dimension (temps × produit × région) et chaque cellule un agrégat précalculé.
+  - **ODS** (*Operational Data Store*) : la zone d'attente avant l'intégration dans le data warehouse.
+  - **Datamart** : un sous-ensemble des données du data warehouse (marketing, vente, production…).
+</Callout>
+
+### Un « cul-de-sac » par construction
+
+Le support souligne trois caractéristiques de cette architecture :
+
+1. Le SID est un **« cul-de-sac »** : c'est le propre d'une **architecture de consolidation**. Les données y entrent, s'y accumulent, et n'en ressortent que sous forme de rapports.
+2. Les cas de **réutilisation** des données du SID dans les applications de production sont **limités** (de l'affichage, ou une utilisation ponctuelle).
+3. L'architecture présentée est **généraliste** : on trouve des variantes, avec des datamarts indépendants, des couches d'échange placées ailleurs, une interaction plus ou moins forte avec les référentiels d'entreprise.
+
+<Quiz question="Dans la chaîne du SID, à quoi sert l'ODS ?" options={['À afficher les tableaux de bord', 'À servir de zone d’attente opérationnelle avant l’intégration dans le data warehouse', 'À remplacer le data warehouse pour les petites entreprises', 'À stocker les cubes OLAP']} answer={1}>
+  **C'est la zone d'attente.** Les données extraites par l'ETL y sont posées, encore proches des sources, avant d'être intégrées et historisées dans le DWH. Le piège : l'ODS ressemble à l'infocentre (des données récentes, proches de la production), d'où la tentation de le voir comme un DWH allégé. Mais il n'est pas historisé et ne sert pas à l'analyse finale.
+</Quiz>
+
+## Moderniser le data warehouse
+
+### Data lakehouse et data vault
+
+Le DWH classique a deux faiblesses : il coûte cher pour de gros volumes et il est rigide quand les sources changent. Le support présente deux approches de modernisation.
+
+<CardGrid cols={2}>
+  <Card kicker="Fusionner" title="Data lakehouse" tone="signal">
+    Fusionne les fonctionnalités des **entrepôts de données** et des **lacs de données** (*data lakes*, vus à la session suivante). Une seule plateforme au lieu de deux : l'architecture est simplifiée et la complexité des montages précédents réduite.
+  </Card>
+  <Card kicker="Historiser" title="Architecture Data Vault" tone="signal">
+    Un stockage **flexible, historique et auditable**, facilement adaptable aux évolutions des besoins métier et des sources. Deux éléments : le **hub**, entité métier unique et stable (client, produit) qui contient les clés de référence ; le **satellite**, entité de description (les caractéristiques d'un client) qui contient l'**historique**.
+  </Card>
+</CardGrid>
+
+L'idée du data vault : séparer ce qui ne change jamais (l'identité du client, sa clé) de ce qui change tout le temps (son adresse, son segment). Quand une nouvelle source arrive, on ajoute un satellite sans toucher au reste : le modèle grandit sans être refait.
+
+```mermaid
+flowchart TB
+  subgraph C[Objet Client]
+    direction LR
+    HC((Hub Client<br/>clé métier stable)) --- SC1[Satellite Client<br/>adresse, segment, dates]
+  end
+  subgraph P[Objet Produit]
+    direction LR
+    HP((Hub Produit<br/>clé métier stable)) --- SP[Satellite Produit<br/>libellé, prix, dates]
+  end
+  classDef hub fill:var(--signal-soft),stroke:var(--signal);
+  class HC,HP hub;
+```
+
+<DeepDive title="Le troisième élément du data vault : le lien" level="approfondissement">
+  Le support ne présente que les **hubs** et les **satellites**. La méthode de **Dan Linstedt** (Data Vault, années 2000 ; Data Vault 2.0 en 2013) en compte un troisième, indispensable : le **lien** (*link*), qui porte les **relations** entre hubs (une commande relie un client et un produit : c'est un lien entre le hub Client et le hub Produit du schéma ci-dessus). Les liens sont, comme les hubs, des tables d'association sans attributs descriptifs ; leurs éventuels attributs vont dans des satellites de lien. Le data vault sert en général de **couche d'intégration brute** : on construit encore des étoiles par-dessus pour la restitution, car interroger directement des hubs et des satellites demande beaucoup de jointures.
+</DeepDive>
+
+<DeepDive title="Le lakehouse, d'où ça vient" level="état-de-l-art">
+  Le terme a été popularisé par **Databricks** (Armbrust et al., CIDR 2021). Le principe technique : stocker les données dans des fichiers ouverts sur un stockage objet bon marché (comme un data lake), et ajouter par-dessus une **couche de table transactionnelle** (Delta Lake, Apache Iceberg, Apache Hudi) qui apporte ce qui manquait au lac : transactions ACID, schémas, versions (*time travel*), performances de requête. Les entrepôts cloud (Snowflake, BigQuery) ont convergé dans l'autre sens en lisant ces formats ouverts.
+</DeepDive>
+
+### Des frontières de plus en plus floues entre SIO et SID
+
+Le « cul-de-sac » se perce. Le **décisionnel opérationnel** consiste à **réintégrer** dans le SI opérationnel des indicateurs, des résultats de calculs et de croisements produits par le décisionnel.
+
+```mermaid
+flowchart TB
+  SIO[SI opérationnel<br/>applications legacy ERP, CRM, TMS<br/>et digital web, mobile]
+  DWH[(Décisionnel<br/>data warehouse)]
+  SIO -->|consolidation, calcul d'indicateurs| DWH
+  DWH -->|décisionnel opérationnel : réintégration d'indicateurs et de résultats| SIO
+```
+
+Exemples du support : le **profil client** calculé dans le DWH et affiché au conseiller dans le CRM, le **ciblage marketing**, le **ciblage de prévention santé**. Le flux devient une boucle : l'analyse ne sert plus seulement à décider au comité de direction, elle alimente directement l'action sur le terrain.
+
+## La data visualisation
+
+### Pourquoi la dataviz monte en puissance
+
+Pendant longtemps, la majorité des solutions décisionnelles sont restées **difficiles à utiliser**, **peu réactives** face à l'évolution des besoins et **lentes** à répondre. La data visualisation (*dataviz*) monte en puissance à mesure que la population de la BI s'élargit, avec des attentes différentes :
+
+<Compare leftTitle="Top management" rightTitle="Utilisateurs « basiques »">
+  <Fragment slot="left">
+    Peu de temps disponible : il faut un **visuel simple**, lisible d'un coup d'œil.
+  </Fragment>
+  <Fragment slot="right">
+    Une **consommation rapide, en autonomie**, avec de l'**interaction** (filtrer, zoomer, comparer) sans passer par la DSI.
+  </Fragment>
+</Compare>
+
+Les éditeurs ont désormais des stratégies très **orientées métier**, parfois en **contournant la DSI**, avec des restitutions et des visuels élaborés. C'est l'essor de la *self-BI*, la BI en libre-service : l'utilisateur métier construit lui-même ses rapports.
+
+### Les questions d'un design efficace
+
+Le support donne une grille de huit questions à se poser avant de concevoir une visualisation.
+
+<Steps>
+1. Quel est le **message** que tu essaies de transmettre ?
+2. À quel **public** la visualisation est-elle destinée ?
+3. Quelles sont les **questions** de ce public ?
+4. Quelles **réponses** lui donnes-tu ?
+5. Cette visualisation répond-elle à **toutes** ses questions ?
+6. Les données **les plus importantes** sont-elles mises en valeur ?
+7. Les vues sont-elles **intuitives** ?
+8. Peut-on comprendre la visualisation **en 30 secondes**, sans information supplémentaire ?
+</Steps>
+
+L'ordre compte : on part du message et du public, pas des données disponibles. Un tableau de bord qui affiche tout ce qu'on sait calculer ne répond à la question de personne.
+
+<Quiz question="Un directeur régional dispose de 2 minutes avant son comité. Quel tableau de bord respecte la grille du support ?" options={['Un rapport de 40 indicateurs exhaustif, exportable en Excel', 'Trois indicateurs clés comparés à l’objectif, l’écart mis en évidence, compréhensibles sans légende', 'Un cube OLAP où il peut naviguer librement', 'Un graphique 3D animé de toutes les ventes par produit']} answer={1}>
+  **Trois indicateurs, l'écart mis en valeur.** C'est le « visuel simple » du top management : message clair, données importantes mises en valeur, lisible en 30 secondes. Le rapport exhaustif et le cube attirent parce qu'ils « répondent à toutes les questions », mais ils supposent du temps et une démarche d'exploration que ce public n'a pas.
+</Quiz>
+
+## L'IA fait évoluer la BI
+
+### De la restitution à la stratégie
+
+Le support décrit quatre étapes par lesquelles l'IA (notamment l'IA générative) transforme la BI, de la plus simple à la plus ambitieuse.
+
+<Figure caption="Quatre usages de l'IA dans la BI · Source : support FDDM">
+  <Pipeline loop={false} steps={[
+    { title: 'Concevoir', caption: 'accélérer la conception', detail: 'Accélérer la conception des dashboards et renforcer encore la self-BI : l’IA propose les visuels, écrit les mesures, documente.' },
+    { title: 'Interroger', caption: 'le langage naturel', detail: 'Passer de la consommation d’un dashboard à l’interrogation en langage naturel. Exemple : « Quel était mon CA en Bretagne en 2024 ? »' },
+    { title: 'Croiser', caption: 'structuré + non structuré', detail: 'Enrichir les réponses en combinant les données structurées du data warehouse avec les données non structurées des documents : IA générative + BI + CRM + comptes rendus clients + données externes.' },
+    { title: 'Décider', caption: 'tactique, scénarios, stratégie', detail: 'Faire de la BI une aide à la tactique, aux scénarios et à la stratégie, et plus seulement un « push » d’indicateurs. Exemple : « Aide-moi à élaborer ma stratégie de vente sur les 3 régions françaises où mon CA est le plus faible. »', tone: 'signal' },
+  ]} />
+</Figure>
+
+Remarque le saut entre les deux exemples : « quel était mon CA ? » demande un chiffre qui existe déjà dans le DWH ; « aide-moi à élaborer ma stratégie » demande de croiser ce chiffre avec des comptes rendus, des données externes, et de raisonner. C'est le passage de la **restitution** à la **stratégie**.
+
+### Ce qui reste, ce qui bouge
+
+<Compare leftTitle="Socle incontournable" rightTitle="Questions ouvertes">
+  <Fragment slot="left">
+    **Le compute reste indispensable.** Le calcul de base ne disparaît pas : les données devront toujours être **calculées en multidimensionnel et stockées**. Un LLM ne remplace pas l'agrégation fiable de millions de faits.
+  </Fragment>
+  <Fragment slot="right">
+    **Architecture et BI « à chaud ».** Le data warehouse n'est pas voué à disparaître, mais son **couplage** avec le CRM, le documentaire et l'IA générative impose des évolutions d'architecture. La BI « à chaud », limitée à une application et avec peu de persistance, pourrait, elle, être bouleversée.
+  </Fragment>
+</Compare>
+
+<Quiz question="Un éditeur affirme : « avec notre assistant IA, plus besoin de data warehouse, le LLM lit directement vos bases ». Qu'en dit le support ?" options={['Il a raison : l’IA générative remplace le stockage multidimensionnel', 'Le compute et le stockage multidimensionnels restent un socle incontournable : le DWH évolue mais ne disparaît pas', 'Le support ne parle pas de l’IA', 'Il a raison pour les grandes entreprises seulement']} answer={1}>
+  **Le DWH reste le socle.** Pour répondre « quel était mon CA en Bretagne ? », il faut un chiffre calculé de façon fiable et reproductible : c'est le travail du DWH, pas d'un modèle probabiliste. L'IA se branche **par-dessus** (interroger, croiser, décider). Ce qui pourrait être bouleversé, selon le support, c'est la BI « à chaud » limitée à une application.
+</Quiz>
+
+<DeepDive title="Le text-to-SQL et la couche sémantique" level="best-practice">
+  L'interrogation en langage naturel repose en pratique sur un modèle qui traduit la question en SQL (*text-to-SQL*). Sans contexte, il se trompe souvent : il ne sait pas que « CA » se calcule hors taxes et hors avoirs, ni quelle table fait foi. D'où le retour en force de la **couche sémantique** (*semantic layer* : dbt Semantic Layer, LookML, modèles sémantiques Power BI) qui définit une fois pour toutes les mesures et les dimensions, et que l'IA interroge au lieu des tables brutes. C'est le modèle en étoile et le glossaire métier, rendus lisibles par une machine : la qualité de la modélisation conditionne directement la qualité des réponses de l'IA.
+</DeepDive>
+
+## À retenir
+
+<Takeaways>
+1. **Le dilemme des décideurs.** Beaucoup de données, peu d'information pertinente, et des « vérités multiples » : la BI consolide, modélise, analyse et restitue pour fiabiliser les décisions.
+2. **Infocentre ou data warehouse.** Tous deux orientés sujet, mais le DWH est fortement intégré, historisé et non volatile, là où l'infocentre est actuel et volatile.
+3. **Le modèle en étoile.** Une table de faits, des dimensions, une granularité : dénormalisé et redondant, mais facile à naviguer, performant et sans vérités multiples.
+4. **La chaîne du SID.** Sources → ETL → ODS → data warehouse → datamarts → dashboard, sur un socle de référentiel et de métadonnées ; une architecture de consolidation en « cul-de-sac », que le décisionnel opérationnel commence à percer.
+5. **La BI évolue sans disparaître.** Lakehouse et data vault modernisent le stockage, la dataviz démocratise l'usage, l'IA fait passer de la restitution à la stratégie, mais le compute multidimensionnel reste le socle.
+</Takeaways>

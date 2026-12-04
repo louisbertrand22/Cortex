@@ -29,6 +29,8 @@ import PriorityMatrix from '../viz/PriorityMatrix.astro';
 import RagTriangle from '../viz/RagTriangle.astro';
 import Layers from '../viz/Layers.astro';
 import DataMap from '../viz/DataMap.astro';
+import QualityCheck from '../viz/QualityCheck.astro';
+import StarSchema from '../viz/StarSchema.astro';
 import ExchangePicker from '../viz/ExchangePicker.astro';
 import DataCentric from '../viz/DataCentric.astro';
 import GoldenRecord from '../viz/GoldenRecord.astro';
@@ -130,6 +132,8 @@ export const components = {
   RagTriangle,
   Layers,
   DataMap,
+  QualityCheck,
+  StarSchema,
   ExchangePicker,
   DataCentric,
   GoldenRecord,
