@@ -1,0 +1,257 @@
+---
+title: Vous avez dit data ?
+subtitle: Enjeux, diversité, complexité
+subject: fddm
+session: 1
+description: "Ce qu'est une donnée, ce qui la distingue de l'information, pourquoi elle est si difficile à gérer pour une entreprise et comment classer le patrimoine de données."
+tags: [donnée, information, datasphère, typologie des données, données de référence, métadonnées, valeur de la donnée]
+objectives:
+  - Distinguer une donnée d'une information et expliquer ce qui transforme l'une en l'autre.
+  - Expliquer pourquoi les données sont par nature complexes à gérer pour une organisation.
+  - Identifier les obstacles qui empêchent de tirer toute la valeur des données (la partie immergée de l'iceberg).
+  - Classer les données d'une entreprise selon la typologie du cours et ses dimensions sous-jacentes.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: "David Reinsel, John Gantz, John Rydning, « The Digitization of the World: From Edge to Core », IDC / Seagate (novembre 2018)"
+    url: https://www.seagate.com/files/www-content/our-story/trends/files/idc-seagate-dataage-whitepaper.pdf
+  - label: "Russell L. Ackoff, « From Data to Wisdom », Journal of Applied Systems Analysis (1989)"
+  - label: "DAMA International, « DAMA-DMBOK: Data Management Body of Knowledge », 2e édition (2017)"
+    url: https://www.dama.org/cpages/body-of-knowledge
+updated: 2026-12-04
+---
+
+Tout le monde parle de data, peu savent dire ce que c'est. Cette première session pose le décor du module : ce qu'est une donnée, en quoi elle diffère d'une information, pourquoi la gérer est **beaucoup plus difficile qu'il n'y paraît**, et comment ranger la masse hétérogène de données qu'une entreprise produit. C'est la base de tout le reste : on ne gouverne, n'échange ni ne valorise correctement ce qu'on ne sait pas nommer.
+
+## Pourquoi ce module
+
+Le module poursuit cinq objectifs, qui donnent aussi le plan des sessions à venir :
+
+<CardGrid cols={2}>
+  <Card kicker="Technique" title="Maîtriser les fondamentaux" tone="signal">
+    Les briques et concepts de base des données d'entreprise : bases, modèles, échanges, décisionnel, référentiels, catalogues.
+  </Card>
+  <Card kicker="Architecture" title="Intégrer la data au SI" tone="signal">
+    Faire entrer la composante data dans l'architecture du système d'information et dans les projets SI et métiers : c'est l'**urbanisme de la donnée**.
+  </Card>
+  <Card kicker="Organisation" title="Un asset métier avant tout" tone="signal">
+    À côté de la technique, comprendre les enjeux organisationnels de la gestion de l'information : la data appartient d'abord au métier.
+  </Card>
+  <Card kicker="Tendances" title="Comprendre l'IT qui vient" tone="signal">
+    IoT, ouverture des données, digital, IA : maîtriser ces nouveautés passe par une maîtrise de la data.
+  </Card>
+</CardGrid>
+
+Le dernier objectif les résume : appréhender la data **de manière globale**, avec toutes ses facettes. Ce n'est pas un sujet « à la marge » réservé à quelques spécialistes, mais un sujet complet qui traverse le SI et l'organisation.
+
+<KeyIdea>
+  L'ambition du cours : faire de toi un « dataphile », armé pour intégrer la donnée dans ton parcours professionnel, quel que soit ton futur poste.
+</KeyIdea>
+
+## De la donnée à l'information
+
+### Deux mots qu'on confond
+
+On emploie souvent « donnée » et « information » l'un pour l'autre. Le cours les distingue nettement.
+
+<Compare leftTitle="Donnée" rightTitle="Information">
+  <Fragment slot="left">
+    La **matière première** de l'information. Dans un environnement numérique, c'est une **valeur stockée et utilisée numériquement** : `42`, `2026-12-04`, `Dupond`.
+
+    Seule, elle ne dit pas grand-chose : 42 quoi ? pour qui ? quand ?
+  </Fragment>
+  <Fragment slot="right">
+    Des données **traitées** et **mises en regard de leur contexte**. C'est sur elle que reposent les **décisions** et les **actions**.
+
+    « Le client Dupond a passé 42 commandes en 2026, deux fois plus qu'en 2025 » : là, on peut décider.
+  </Fragment>
+</Compare>
+
+Entre les deux, il y a tout un travail d'**exploitation** : collecter, traiter, transformer, stocker, mettre à disposition. Ce travail est précisément l'objet du data management.
+
+```mermaid
+flowchart TB
+  D[(Donnée : valeur brute stockée)]
+  subgraph EX[Exploitation]
+    direction LR
+    c[Collecte] --> t[Traitement et transformation] --> s[Stockage] --> m[Mise à disposition]
+  end
+  I[Information : donnée en contexte]
+  A[Décision, action]
+  D --> EX --> I --> A
+```
+
+<DeepDive title="La pyramide DIKW" level="approfondissement">
+  Cette distinction vient d'une représentation classique en sciences de l'information, la **pyramide DIKW** (*Data, Information, Knowledge, Wisdom*), popularisée par Russell Ackoff en 1989. Chaque étage ajoute du sens au précédent : les **données** sont des symboles, l'**information** répond à « qui, quoi, où, quand », la **connaissance** au « comment », la **sagesse** au « pourquoi ». Le modèle est discuté (les frontières entre étages sont floues), mais il rappelle que la valeur ne vient pas de la donnée brute, mais de ce qu'on en fait.
+</DeepDive>
+
+### Pourquoi les données sont complexes à gérer
+
+Le support liste sept propriétés qui rendent la donnée **difficile à gérer par nature** pour une organisation. Elles expliquent pourquoi on ne gère pas des données comme on gère un stock de chaises.
+
+<CardGrid cols={2}>
+  <Card kicker="01" title="Elles se multiplient" tone="signal">
+    Utiliser des données en crée d'autres (un calcul produit un indicateur, un indicateur nourrit un rapport). On en acquiert aussi auprès de tiers (marketing, services financiers). La croissance porte à la fois sur la **quantité** et sur la **variété des types**.
+  </Card>
+  <Card kicker="02" title="Plus complexes qu'elles n'en ont l'air" tone="signal">
+    Les gérer mobilise plusieurs disciplines : modélisation, valorisation, stockage, exploration, exposition, préparation… Aucune personne seule ne les maîtrise toutes.
+  </Card>
+  <Card kicker="03" title="Subtiles et nuancées" tone="signal">
+    Elles deviennent un **dialecte**, lié au vocabulaire managérial de l'entreprise (une *SKU*, *Stock Keeping Unit*, l'unité de gestion de stock d'un article). Chaque département a son point de vue et ses nuances sur un même mot.
+  </Card>
+  <Card kicker="04" title="Elles créent de la valeur en mouvement" tone="signal">
+    Une donnée qui dort dans une base ne rapporte rien. **Plus elle circule**, plus elle est réutilisée, plus elle crée de valeur.
+  </Card>
+  <Card kicker="05" title="Partagées, perdues, volées" tone="amber">
+    Parce qu'elles circulent, elles s'échappent : fuites, copies non maîtrisées, pertes. Leur sécurité est un sujet permanent.
+  </Card>
+  <Card kicker="06" title="Pas détruites par l'usage" tone="signal">
+    Contrairement à une matière première physique, une donnée **n'est pas consommée** quand on l'utilise : on peut l'exploiter mille fois. Mais elle s'accumule aussi indéfiniment.
+  </Card>
+</CardGrid>
+
+<Card kicker="07" title="Des biens intangibles et spécifiques" tone="muted">
+  Données et informations sont **immatérielles**, et chaque organisation possède son propre lot, unique. On ne peut ni les toucher, ni les inventorier comme un actif physique, ni les acheter toutes faites : c'est un patrimoine propre à chaque entreprise.
+</Card>
+
+<Quiz question="Un service marketing calcule un score d'appétence à partir de l'historique d'achats, puis l'envoie au CRM. Laquelle des propriétés du cours ce cas illustre-t-il le mieux ?" options={['Les données sont des biens tangibles', 'Utiliser des données en crée d’autres, et elles prennent de la valeur en circulant', 'Les données sont détruites une fois consommées', 'Les données sont identiques pour tous les départements']} answer={1}>
+  **Utiliser des données en crée d'autres.** Le score est une donnée nouvelle, née du traitement de l'historique, et il ne sert que parce qu'il circule vers le CRM. Le piège « détruites une fois consommées » est l'inverse de ce que dit le cours : l'historique d'achats est toujours là après le calcul.
+</Quiz>
+
+## Pourquoi est-il si difficile d'en tirer de la valeur ?
+
+### Ce que disent les métiers
+
+Le support rassemble cinq plaintes qu'on entend dans toutes les entreprises. Chacune pointe un problème de fond, qui sera traité par une brique du cours.
+
+| Ce qu'on entend | Le problème de fond | Où on le traite |
+| --- | --- | --- |
+| « La donnée n'est pas connue, cartographiée, située dans le SI. » | **Connaissance** du patrimoine | Métadonnées, catalogue, cartographie (sessions 8 et 11) |
+| « Les données ne sont pas disponibles pour mes équipes, et gérées en silo par d'autres. » | **Accès** et **partage** | Échanges et exposition (session 3) |
+| « La qualité requise pour mes use cases n'est pas au rendez-vous. » | **Qualité** | Gestion de la qualité (session 6) |
+| « Les réactualisations ont lieu chaque nuit, alors que nous avons besoin de temps réel. » | **Fraîcheur** et mode d'échange | Middleware, streaming (session 3) |
+| « Nous ne donnons pas la même signification à une même donnée, il nous manque un vocabulaire commun. » | **Sémantique** partagée | Référentiels, glossaire (sessions 7 et 8) |
+
+### La partie immergée de l'iceberg
+
+Ce que les métiers voient, c'est la **pointe** : des données exposées qui répondent à leurs usages, des usages innovants (IA, nouveaux services), des usages transverses. Ce qui rend tout cela possible est **sous la ligne de flottaison**, invisible et rarement financé spontanément.
+
+```mermaid
+flowchart TB
+  subgraph V[Partie visible : les usages]
+    direction LR
+    v1[Données exposées pour les métiers] ~~~ v2[Usages innovants] ~~~ v3[Usages transverses]
+  end
+  subgraph I[Partie immergée : le socle]
+    direction LR
+    i1[Sécurisation et conformité] ~~~ i2[Gestion des référentiels] ~~~ i3[Socle méthodo et techno]
+    i4[Mise en qualité] ~~~ i5[Connaissance des données] ~~~ i6[Propriété et responsabilité]
+  end
+  S[(Sources)]
+  S --> I --> V
+```
+
+<KeyIdea>
+  Un cas d'usage data spectaculaire repose toujours sur un socle invisible : sécurité, référentiels, qualité, connaissance des données, responsabilités clairement attribuées. Sauter le socle, c'est construire sur l'eau.
+</KeyIdea>
+
+<Quiz question="Une direction veut lancer un projet d'IA de recommandation en trois mois, sans budget pour « la plomberie ». D'après l'iceberg, quel est le risque principal ?" options={['Le modèle d’IA sera trop puissant', 'Les usages visibles reposeront sur un socle (qualité, référentiels, connaissance des données) inexistant', 'Les métiers n’utiliseront pas les recommandations', 'Le projet coûtera moins cher que prévu']} answer={1}>
+  **Le socle manque.** La recommandation est la pointe de l'iceberg ; sans données de qualité, référentiel produit propre et connaissance des sources, le modèle apprend sur du bruit. L'adoption par les métiers est un vrai sujet, mais c'est une conséquence : on n'adopte pas un outil qui se trompe.
+</Quiz>
+
+## La donnée, un patrimoine divers en croissance
+
+### De l'ERP aux capteurs
+
+Historiquement, les données étaient produites par les **applications de gestion** : l'ERP (*Enterprise Resource Planning*, le progiciel de gestion intégré qui gère comptabilité, achats, stocks…) et le CRM (*Customer Relationship Management*, la gestion de la relation client). La transformation numérique a ouvert **d'autres canaux** : sites web, applications mobiles, e-mails, documents, cloud. Et les **capteurs** de l'IoT (*Internet of Things*, les objets connectés) produisent désormais des données **à échelle industrielle**.
+
+### La datasphère
+
+Les analystes parlent de **datasphère** pour désigner l'ensemble des données produites et stockées dans le monde. Tous les secteurs économiques sont concernés, même si les volumes varient selon les industries.
+
+<Figure caption="Taille annuelle de la datasphère mondiale, en zettaoctets (Zo), projection de 2018 · Source : IDC / Seagate, Data Age 2025 (novembre 2018), repris dans le support">
+  <BarChart unit=" Zo" data={[
+    { label: '2010', value: 2 },
+    { label: '2015', value: 16 },
+    { label: '2018', value: 33 },
+    { label: '2020', value: 50 },
+    { label: '2025', value: 175, highlight: true },
+  ]} />
+</Figure>
+
+<p class="text-sm text-ink-3">Valeurs approximatives lues sur le graphique du support ; 33 Zo (2018) et 175 Zo (2025) sont les chiffres de l'étude IDC. Un zettaoctet vaut mille milliards de gigaoctets.</p>
+
+<DeepDive title="175 Zo : une projection, pas une mesure" level="approfondissement">
+  Le graphique du support vient de l'étude IDC *Data Age 2025* (sponsorisée par Seagate, novembre 2018). Les barres après 2018 sont des **projections**, et elles mesurent les données **créées ou répliquées** dans l'année, pas ce qui est conservé : l'essentiel de cette masse est éphémère (flux vidéo, données de capteurs jamais stockées). IDC a révisé ses projections depuis, mais l'ordre de grandeur, quelques centaines de zettaoctets par an au milieu des années 2020, reste le bon. Retiens surtout la pente : une croissance exponentielle, tirée par la vidéo, l'IoT et le cloud.
+</DeepDive>
+
+## Typologie des données
+
+### Comment classer les données d'entreprise ?
+
+Face à cette diversité, il faut des catégories. Le support en propose neuf, souvent rencontrées en entreprise. Elles ne sont pas exclusives : une même donnée peut relever de plusieurs familles.
+
+<CardGrid cols={3}>
+  <Card kicker="Réseaux sociaux" title="Données des réseaux sociaux">
+    Le contenu des échanges sur les réseaux sociaux. *Ex.* un post Instagram qui mentionne la marque, les avis clients sur les produits.
+  </Card>
+  <Card kicker="Horodatées" title="Données horodatées">
+    Indexées à une **fréquence déterminée**, souvent produites par des objets ou machines connectés. *Ex.* débit d'une valve, relevés de température, passages en magasin.
+  </Card>
+  <Card kicker="Transactions" title="Données transactionnelles">
+    Elles décrivent des **événements** internes ou externes, des **actes de gestion**. *Ex.* ordre de vente, facture, bon d'achat, commande.
+  </Card>
+  <Card kicker="Tiers" title="Données de sources externes">
+    Fournies par des **tiers de référence**, parfois en *open data*. *Ex.* statistiques de marché, météo, références administratives.
+  </Card>
+  <Card kicker="Documents" title="Données documentaires">
+    Contenues dans des **documents textuels** (Word, PDF…). *Ex.* documentation réglementaire, fiscale, technique.
+  </Card>
+  <Card kicker="Agrégats" title="Données consolidées">
+    Produites par **agrégation** de faits ou de valeurs unitaires. *Ex.* données de reporting, de BI.
+  </Card>
+  <Card kicker="Master data" title="Données de référence" tone="signal">
+    **Très partagées**, elles décrivent les **objets métier centraux** de l'entreprise. *Ex.* clients, employés, fournisseurs, produits, classifications internes.
+  </Card>
+  <Card kicker="Archives" title="Données historiques">
+    Faits et objets **antérieurs**, qu'on ne peut plus modifier. *Ex.* archives, produits d'anciennes collections.
+  </Card>
+  <Card kicker="Méta" title="Métadonnées" tone="signal">
+    Des **données qui décrivent d'autres données**. *Ex.* glossaire métier (définition, propriétaire), description technique (format, application).
+  </Card>
+</CardGrid>
+
+Deux familles reviendront tout au long du cours : les **données de référence** (session 7, le MDM) et les **métadonnées** (session 8, le catalogue).
+
+### Les dimensions sous-jacentes
+
+Pourquoi ces neuf catégories et pas d'autres ? Parce que chacune croise plusieurs **dimensions** plus fondamentales. Le support en cite cinq ; ce sont elles qui permettent de classer une donnée qu'on n'a jamais vue.
+
+<CardGrid cols={3}>
+  <Card kicker="Format" title="Sous quelle forme ?">Structurée (table), semi-structurée (JSON, XML), non structurée (texte, image, son). *Documentaire* = non structuré.</Card>
+  <Card kicker="Source" title="D'où vient-elle ?">Interne ou externe, applicative, capteur, réseau social. *Sources externes* ou *réseaux sociaux* se définissent par là.</Card>
+  <Card kicker="Granularité" title="À quelle maille ?">Unitaire (une transaction) ou agrégée (un total mensuel). *Consolidées* se définissent par là.</Card>
+  <Card kicker="Cycle de vie" title="Vivante ou figée ?">Stable (référence), courante (transaction), close (historique). *Historiques* se définissent par là.</Card>
+  <Card kicker="Usage" title="À quoi sert-elle ?">Opérer, décider, décrire. *Métadonnées* et *consolidées* se définissent par leur usage.</Card>
+</CardGrid>
+
+<Quiz question="Le relevé de température d'une valve, pris toutes les secondes, puis moyenné par jour pour un rapport mensuel. Dans quelles familles successives passe-t-il ?" options={['Référence, puis métadonnée', 'Horodatée, puis consolidée', 'Transactionnelle, puis historique', 'Documentaire, puis externe']} answer={1}>
+  **Horodatée, puis consolidée.** Le relevé brut est indexé à une fréquence fixe : c'est la définition d'une donnée horodatée. La moyenne journalière est un agrégat de valeurs unitaires : une donnée consolidée. Ce qui a changé, c'est la **granularité** : c'est l'intérêt de raisonner par dimensions. « Transactionnelle » attire parce que la mesure est un « événement », mais une transaction décrit un acte de gestion, pas une mesure physique.
+</Quiz>
+
+<Quiz question="Le code d'un client dans le CRM, le libellé « Client : personne ou société ayant passé au moins une commande » dans le glossaire. Lequel est une métadonnée ?" options={['Le code client', 'La définition dans le glossaire', 'Les deux', 'Aucun des deux']} answer={1}>
+  **La définition.** Elle décrit une autre donnée (ce qu'est un « client ») : c'est une métadonnée. Le code client, lui, décrit un objet métier central et partagé : c'est une donnée de référence. Le piège est de croire qu'une donnée « technique » (un code) serait forcément une métadonnée.
+</Quiz>
+
+<DeepDive title="Les typologies des référentiels de data management" level="best-practice">
+  Le **DAMA-DMBOK** (le corpus de référence de l'association internationale des data managers) propose une autre grille, plus courante dans les entreprises : **données de référence** au sens strict (*reference data* : listes de codes comme les pays ou les devises), **données maîtres** (*master data* : clients, produits, fournisseurs), **données transactionnelles**, **métadonnées**, et données **non structurées**. Le support regroupe reference data et master data sous « données de référence », ce qui est fréquent en France. Dans un projet, prends le temps de fixer la grille utilisée : deux équipes qui n'ont pas la même typologie se disputent vite sur ce qui relève du MDM.
+</DeepDive>
+
+## À retenir
+
+<Takeaways>
+1. **Donnée ≠ information.** La donnée est la matière première, une valeur stockée ; l'information est la donnée traitée et mise en contexte, sur laquelle reposent décisions et actions.
+2. **Une matière complexe par nature.** Les données se multiplient, sont nuancées, prennent de la valeur en circulant, ne s'usent pas, peuvent fuir, et sont propres à chaque organisation.
+3. **L'iceberg.** Les usages visibles reposent sur un socle immergé : sécurité, référentiels, qualité, connaissance des données, propriété.
+4. **Un patrimoine en explosion.** Des applications de gestion aux capteurs IoT, la datasphère croît de façon exponentielle (175 Zo projetés pour 2025 par IDC).
+5. **Classer pour gérer.** Neuf familles (de la transactionnelle aux métadonnées), qui se lisent selon cinq dimensions : format, source, granularité, cycle de vie, usage.
+</Takeaways>

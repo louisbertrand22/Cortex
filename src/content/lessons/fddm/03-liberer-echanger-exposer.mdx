@@ -1,0 +1,385 @@
+---
+title: Libérer, échanger, exposer les données
+subtitle: Middleware, data virtualisation, API et open data
+subject: fddm
+session: 3
+description: "Sortir les données de leurs silos : couches d'échange (MFT, ETL, ESB, streaming), data virtualisation, API, puis l'open data, son cadre juridique et ses critères, jusqu'au marché des données."
+tags: [middleware, ETL, ESB, data streaming, data virtualisation, API, open data, Etalab]
+objectives:
+  - Expliquer pourquoi l'accès aux données est devenu primordial et ce que « libérer » une donnée implique.
+  - Choisir une couche d'échange (MFT, ETL, ESB, data streaming) selon le besoin, et situer la data virtualisation.
+  - Définir l'open data, ses objectifs, son cadre juridique français et européen, et ses critères de qualité.
+  - Décrire ce qu'attendent les utilisateurs d'une offre de services de données, au-delà des jeux de données.
+  - Distinguer données first party, second party et third party.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: "Loi n° 2016-1321 du 7 octobre 2016 pour une République numérique (Légifrance)"
+    url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000033202746
+  - label: "Directive (UE) 2019/1024 du 20 juin 2019 concernant les données ouvertes et la réutilisation des informations du secteur public (EUR-Lex)"
+    url: https://eur-lex.europa.eu/eli/dir/2019/1024/oj
+  - label: "Open Knowledge Foundation, « The Open Definition » 2.1"
+    url: https://opendefinition.org/od/2.1/en/
+  - label: "Sunlight Foundation, « Ten Principles for Opening Up Government Information » (2010)"
+    url: https://sunlightfoundation.com/policy/documents/ten-open-data-principles/
+  - label: "Tim Berners-Lee, « 5-star Open Data » (5stardata.info)"
+    url: https://5stardata.info/en/
+  - label: "data.europa.eu, « Open Data Maturity Report 2024 »"
+    url: https://data.europa.eu/en/open-data-maturity/2024
+  - label: "Martin Kleppmann, « Designing Data-Intensive Applications », chapitre 11 « Stream Processing », O'Reilly (2017)"
+updated: 2026-12-04
+---
+
+Une donnée enfermée dans l'application qui l'a produite ne sert qu'à cette application. Cette session ouvre la partie 2 du cours, consacrée aux briques du SI data, par la plus fondamentale : **faire circuler** les données. Comment les sortir de leurs silos, avec quels outils les échanger, comment les exposer à d'autres, à l'intérieur de l'entreprise puis au monde entier avec l'**open data**.
+
+## Pourquoi l'accès est devenu primordial
+
+<DataMap active={['echange']} />
+
+Avant d'entrer dans les briques, le support pose une carte qui reviendra à chaque session de cette partie : le **SI opérationnel** (applications legacy comme l'ERP, le CRM ou le TMS, le *Transport Management System*, et le digital : web, mobile) produit les données ; les **référentiels**, le **décisionnel** et la **plateforme de données** les reprennent ; le **catalogue** et la **qualité** couvrent l'ensemble. Et au milieu, ce qui relie tout : les **briques d'échange**, objet de cette session.
+
+### Le phénomène digital
+
+Trois forces rendent l'accès aux données critique :
+
+<CardGrid cols={3}>
+  <Card kicker="Utilisateurs" title="Toujours plus d'utilisateurs et d'outils" tone="signal">Le digital multiplie les personnes et les applications qui ont besoin des mêmes données.</Card>
+  <Card kicker="Stock" title="Un stock d'informations grandissant" tone="signal">Les entreprises accumulent des données dans un nombre croissant de systèmes.</Card>
+  <Card kicker="Usages" title="L'information au cœur des processus" tone="signal">Les processus métiers et les décisions reposent de plus en plus sur l'information.</Card>
+</CardGrid>
+
+<Callout type="note" title="Forrester, « Search + BI = Unified Information Access »">
+  Deux citations du cabinet Forrester (Boris Evelson, Matthew Brown) résument l'attente : « Les collaborateurs veulent avoir accès à l'information métier **peu importe où celle-ci se trouve** », et il faut « commencer à avoir une **vue holistique** sur la donnée ».
+</Callout>
+
+## Libérer les données de leurs silos
+
+### Un exemple : la solution core RH
+
+Le support montre les flux de données autour d'une **solution core RH** (le système central de gestion des collaborateurs). À gauche, une poignée de sources l'alimentent ; à droite, une vingtaine d'applications consomment ses données : paie, gestion des accès, formation, annuaire, outils métiers… Une donnée saisie une fois dans le core RH (l'arrivée d'un collaborateur, son poste, son site) part ensuite irriguer tout le SI.
+
+```mermaid
+flowchart TB
+  subgraph S[Quelques sources]
+    direction LR
+    s1[Recrutement] ~~~ s2[Organisation] ~~~ s3[Contrats]
+  end
+  CORE[Solution core RH]
+  subgraph C[Une vingtaine d'applications consommatrices]
+    direction LR
+    c1[Paie] ~~~ c2[Gestion des accès] ~~~ c3[Formation] ~~~ c4[Annuaire] ~~~ c5[Outils métiers]
+  end
+  S --> CORE --> C
+```
+
+**Libérer** une donnée, c'est cela : la rendre utilisable **en dehors de son silo applicatif d'origine**, par des clients internes ou externes à l'organisation.
+
+### Coordonner les échanges
+
+Libérer ne se résume pas à ouvrir un robinet. Le support identifie quatre chantiers, qui suivent le chemin de la donnée de la source jusqu'à l'usage :
+
+```mermaid
+flowchart TB
+  subgraph A[Source X]
+    direction LR
+    a[Articulation avec la source]
+  end
+  subgraph B[Environnement plus large]
+    direction LR
+    b[Environnement dédié aux données libérées]
+  end
+  subgraph U[Usages]
+    direction LR
+    u[Exposition pour l'utilisation]
+  end
+  A --> B --> U
+  T[Sur l'ensemble : coordination et coûts] -.- A
+  T -.- B
+  T -.- U
+```
+
+<Steps>
+1. **L'articulation avec la source.** Le mécanisme de fourniture, l'éventuelle **normalisation** des données pour qu'on puisse les croiser avec d'autres, la gestion des **évolutions** de la source (que se passe-t-il quand elle change de format ?), et les **périmètres de responsabilité** : qui répond de quoi.
+2. **L'environnement dédié aux données libérées.** Le **dictionnaire des données** et sa gouvernance, les technologies et règles de construction et de découpage des entrepôts, l'exploitation et l'hébergement, la structuration des données, la gestion des changements.
+3. **L'exposition pour l'utilisation.** Les mécanismes d'exposition (fichier, API, requête), la gestion de la **confidentialité**, le **contrôle** et la **traçabilité** des accès.
+4. **Sur l'ensemble du mécanisme.** La **coordination** entre tous les acteurs, le **coût de mise en place**, et le coût d'évolution de l'existant.
+</Steps>
+
+## Les couches d'échange : le middleware
+
+### Un outil essentiel
+
+Pour relier des applications, des bases, des entrepôts, des systèmes de messagerie et des formats propriétaires (comme les formats EDI, *Electronic Data Interchange*, d'échange de documents commerciaux entre entreprises), on intercale une couche logicielle dédiée : le **middleware**. Plutôt que chaque système parle directement à chacun des autres, chacun parle au middleware.
+
+<Callout type="definition" title="API (Application Programming Interface)">
+  Le support montre aussi la forme la plus simple d'exposition : une **API**, une interface qui reçoit la **requête** d'un client ou d'une application, interroge la base de données et renvoie la **réponse**. Le consommateur ne voit jamais la base, seulement le contrat de l'API.
+</Callout>
+
+### Quatre types de couches d'échange
+
+Le support classe les solutions selon leur **principe** d'échange :
+
+<CardGrid cols={2}>
+  <Card kicker="Point à point" title="MFT · Managed File Transfer" tone="signal">
+    Transfert « à plat » de fichiers d'un point A à un point B, **sans aucune transformation**. Les formats en sortie et en entrée doivent donc déjà être compatibles.
+  </Card>
+  <Card kicker="Batch" title="ETL · Extract, Transform, Load" tone="signal">
+    Extraction de A et B, **transformation et agrégation** (A+B), puis chargement. Généralement pour les échanges entre **SI opérationnels et SI décisionnels**, par lots (souvent la nuit).
+  </Card>
+  <Card kicker="Événementiel" title="ESB · Enterprise Service Bus" tone="signal">
+    Un bus qui **transforme**, **route** et **sécurise** des messages. Intégration distribuée vers plusieurs consommateurs (1-N) via des conteneurs de services ; les consommateurs agissent en fonction des messages reçus ; gestion de processus et couche sécurité.
+  </Card>
+  <Card kicker="Flux continu" title="Data streaming" tone="signal">
+    Des sources (IoT, logs, applications) **publient** des flux d'événements dans une file de messages ; les consommateurs s'**abonnent** et les lisent (services, alertes, analytics). Ingestion, transport, traitement des flux, stockage.
+  </Card>
+</CardGrid>
+
+Le streaming mérite une précision. Ses trois caractéristiques le distinguent de l'ESB : la donnée est traitée **en continu, en temps réel** ; les consommateurs **lisent les flux** au lieu de recevoir des messages routés ; et la consommation est **asynchrone**, indépendante du rythme de production des sources. Il est conçu pour de **très gros volumes** (logs, IoT, *clickstream*, la trace des clics d'un site).
+
+```mermaid
+flowchart TB
+  subgraph P[Sources, en push]
+    direction LR
+    p1[IoT] ~~~ p2[Logs] ~~~ p3[Applications]
+  end
+  Q[(File de messages : publication)]
+  subgraph C[Consommateurs, en pull, par abonnement]
+    direction LR
+    c1[Services] ~~~ c2[Alertes] ~~~ c3[Analytics]
+  end
+  P --> Q --> C
+```
+
+À toi de jouer : règle le besoin, l'outil recommandé s'adapte.
+
+<Figure caption="Choisir une couche d'échange selon le besoin · D'après les types de middleware du support">
+  <ExchangePicker />
+</Figure>
+
+<Quiz question="Chaque nuit, les ventes de 300 magasins doivent être agrégées par produit et par jour, puis chargées dans le data warehouse. Quelle couche d'échange ?" options={['MFT', 'ETL', 'ESB', 'Data streaming']} answer={1}>
+  **ETL.** Le rythme est un lot nocturne, et il faut **agréger** : c'est le cas d'école de l'échange SI opérationnel vers SI décisionnel. Le MFT attire parce qu'il « envoie des fichiers la nuit », mais il ne transforme rien. Le streaming serait surdimensionné pour un besoin qui n'est pas temps réel.
+</Quiz>
+
+<DeepDive title="ESB et streaming : smart pipes contre dumb pipes" level="approfondissement">
+  L'ESB et le streaming ne diffèrent pas seulement par le volume. Un ESB est un **tuyau intelligent** : la logique de routage et de transformation vit dans le bus, ce qui le rend central et parfois difficile à faire évoluer. Une plateforme de streaming comme Apache Kafka est un **journal** (*log*) d'événements, ordonné et persistant : le tuyau est « bête », chaque consommateur garde la trace de sa position de lecture et peut **relire** le passé. C'est ce qui permet d'ajouter un consommateur des mois plus tard sans rien changer chez le producteur. Martin Kleppmann détaille ce modèle dans *Designing Data-Intensive Applications* (chapitre 11).
+</DeepDive>
+
+## Une nouvelle manière d'échanger : la data virtualisation
+
+Les outils classiques d'intégration exigent en général de **répliquer**, transférer et stocker physiquement les données plusieurs fois, ce qui est **long et coûteux**. La data virtualisation prend le contre-pied.
+
+<Callout type="definition" title="Data virtualisation">
+  L'application de la logique de virtualisation à la donnée : une **surcouche** qui se connecte aux différentes sources en faisant **abstraction des formats et des technologies**, pour combiner, intégrer et présenter les données en temps (quasi) réel.
+</Callout>
+
+Sa particularité : **la copie n'est pas le mécanisme principal**, c'est l'**accès direct aux sources**. Cela la distingue à la fois des middlewares de type ETL (qui copient en transformant) et du *data lake* (qui copie tout pour stocker). Elle rassemble des données d'origines multiples (applications de gestion, cloud, big data, fournisseurs tiers, réseaux sociaux) et les présente **dans un seul format**.
+
+<Compare leftTitle="Intégration classique (ETL, data lake)" rightTitle="Data virtualisation">
+  <Fragment slot="left">
+    Les données sont **copiées** dans une cible, puis lues dans la cible. Répliquer, transférer, stocker : plusieurs fois.
+
+    La donnée lue a l'âge du dernier chargement.
+  </Fragment>
+  <Fragment slot="right">
+    Les données **restent dans les sources**. La surcouche traduit la requête, interroge les sources et assemble la réponse.
+
+    La donnée lue est celle de la source, en (quasi) temps réel.
+  </Fragment>
+</Compare>
+
+Les deux approches ne s'excluent pas : la data virtualisation peut **s'appuyer sur un middleware classique** (ETL, ESB) pour certaines sources.
+
+<Quiz question="Un tableau de bord doit croiser le CRM (SaaS), l'ERP (sur site) et un fichier partenaire, avec des chiffres à jour à la minute, sans créer un nouvel entrepôt. Que proposer ?" options={['Un ETL nocturne vers un data warehouse', 'Un MFT depuis chaque source', 'Une couche de data virtualisation', 'Un ESB qui copie tout dans le CRM']} answer={2}>
+  **La data virtualisation.** Pas de nouvel entrepôt (donc pas de copie), plusieurs sources hétérogènes, besoin de fraîcheur : c'est exactement son terrain. L'ETL attire parce qu'il « croise des sources », mais il impose une copie et un rythme par lots incompatible avec « à jour à la minute ».
+</Quiz>
+
+## Un exemple d'initiative : France API et l'API Thinking
+
+L'**API** est devenue le mode d'exposition privilégié. Le support cite le collectif **API Thinking**, qui « regroupe toutes celles et ceux qui œuvrent au quotidien autour des API et qui partagent un point commun : avoir déjà initié une démarche d'API ou avoir pour projet de le faire ». L'idée : une API n'est pas un projet technique isolé mais une **démarche** d'entreprise, qui se partage entre pairs (conception, documentation, gouvernance, sécurité).
+
+## L'open data
+
+### Définitions
+
+Deux définitions de référence se complètent :
+
+<Compare leftTitle="The Open Definition" rightTitle="Charte internationale des données ouvertes">
+  <Fragment slot="left">
+    « *Open means anyone can freely access, use, modify and share for any purpose.* »
+
+    Ouvert signifie que **quiconque** peut librement accéder, utiliser, modifier et partager, **pour n'importe quelle finalité**.
+  </Fragment>
+  <Fragment slot="right">
+    « Données numériques accessibles dont les caractéristiques **techniques et juridiques** permettent la libre utilisation, réutilisation et redistribution par quiconque, **en tout temps, en tout lieu**. »
+  </Fragment>
+</Compare>
+
+Les deux insistent sur un point : l'ouverture est **technique** (un format lisible) **et juridique** (une licence qui autorise la réutilisation). Une donnée publiée sans licence n'est pas ouverte.
+
+### Open data, big data, open government
+
+Le support situe l'open data au croisement de deux autres notions : le **big data** (les très grands jeux de données) et l'**open government** (la transparence et la participation citoyenne). Les intersections dessinent six cas :
+
+| Type de jeu de données | Big data | Open data | Open government |
+| --- | :-: | :-: | :-: |
+| Larges jeux de données privées (usagers, clients, entreprise) | ✓ | | |
+| Larges jeux de données ouvertes d'origine privée (recherche, médias…) | ✓ | ✓ | |
+| Jeux de données publiques massifs | ✓ | ✓ | ✓ |
+| Jeux de données publiques de l'État ou d'une collectivité | | ✓ | ✓ |
+| Données ouvertes privées, les « données business » | | ✓ | |
+| Programmes d'engagement citoyen (indépendants de la donnée) | | | ✓ |
+
+Retiens deux choses : l'open data n'est **pas réservé au public** (des entreprises ouvrent aussi leurs données), et tout big data n'est **pas ouvert** (l'essentiel des données clients reste privé).
+
+### Relever les défis de l'ouverture
+
+L'ouverture poursuit **trois objectifs** : la **transparence** de l'action publique ; **stimuler l'économie**, et pas seulement la création de services par des start-up ; **améliorer les structures publiques** elles-mêmes, qui découvrent leurs propres données en les ouvrant.
+
+Le support en tire plusieurs leçons :
+
+<CardGrid cols={2}>
+  <Card kicker="Découverte" title="On ne connaît pas ses données avant de les libérer">Beaucoup de données n'étaient pas connues avant d'être ouvertes : l'ouverture oblige à faire l'inventaire.</Card>
+  <Card kicker="Usage" title="La valeur vient de l'usage">Une donnée n'a de valeur que lorsqu'on s'en sert. Et **plus on s'en sert, plus elle s'améliore** : les réutilisateurs signalent les erreurs.</Card>
+  <Card kicker="Mesure" title="Mesurer la richesse créée est ardu">La valeur créée est très discutable et difficile à chiffrer. Le support propose de raisonner à l'inverse : « Comment seraient impactées les activités économiques si le cadastre, l'Insee ou Météo-France disparaissaient ? »</Card>
+  <Card kicker="Éthique" title="L'éthique des données est politique">Par exemple, le droit d'un citoyen à obtenir l'**explication du fonctionnement d'un algorithme** public qui le concerne.</Card>
+</CardGrid>
+
+### Le cadre juridique français
+
+```mermaid
+flowchart TB
+  subgraph F1[1978]
+    direction LR
+    a[Loi CADA : accès aux documents administratifs]
+  end
+  subgraph F2[2003 et 2007]
+    direction LR
+    b[Directives européennes PSI puis INSPIRE : droit à la réutilisation]
+  end
+  subgraph F3[2016]
+    direction LR
+    c[Loi Lemaire, République numérique : ouverture par défaut]
+  end
+  F1 --> F2 --> F3
+```
+
+<Steps>
+1. **1978, la loi CADA**, première étape et loi fondatrice de l'open data français. Elle impose la mise à disposition des **documents administratifs**, définis légalement comme « tout ensemble cohérent d'informations […] produit ou reçu dans l'exercice de missions de service public ». CADA est la *Commission d'accès aux documents administratifs*, qui veille à ce droit.
+2. **2003 et 2007, les directives européennes.** La directive **PSI** (*Public Sector Information*, 2003) puis **INSPIRE** (2007, sur l'information géographique) visent à instaurer un véritable **droit à la réutilisation** des données publiques, au-delà du simple droit d'accès.
+3. **2016, la loi Lemaire** (loi pour une République numérique) instaure l'**ouverture des données par défaut**. Selon le support, elle impose aussi la mise à disposition de données dites « personnelles » à tous les organismes publics, et propose des standards pour aider les entreprises dans leur transition vers la « République numérique ».
+</Steps>
+
+Le support résume l'ambition de l'État en **deux objectifs** : devenir **leader européen du numérique** grâce à une politique d'open data, et adopter une stratégie progressiste en **donnant les clés au citoyen**. Et en **trois axes** de construction : la circulation des données et des savoirs, la protection des individus dans la société numérique, l'accès au numérique pour tous.
+
+<DeepDive title="Loi Lemaire et données personnelles, directive PSI : deux mises au point" level="approfondissement">
+  **Données personnelles.** La loi pour une République numérique (n° 2016-1321, promulguée le **7 octobre 2016**) n'impose pas l'ouverture de données personnelles, c'est même l'inverse. Elle pose le principe d'**ouverture par défaut** des documents et données publics des administrations (au-delà de 50 agents) et des collectivités de plus de 3 500 habitants. Les documents comportant des **données personnelles** n'en font partie que s'ils ont fait l'objet d'un traitement permettant de les **anonymiser**, sauf exceptions prévues par la loi. Son volet « protection des individus » porte, lui, des droits nouveaux pour les personnes (mort numérique, portabilité). Attention aussi à la date : un tableau plus loin dans le support (session 10) la date du 7 octobre 2018, c'est bien **2016**.
+
+  **Directive PSI.** La directive de 2003, révisée en 2013, a été remplacée par la **directive (UE) 2019/1024** dite « Open Data ». Elle étend le champ aux entreprises publiques et aux données de la recherche, et crée la notion de **données de forte valeur** (géographie, météo, statistiques, mobilité…), à publier gratuitement et par API, listées par un règlement d'exécution de 2023.
+</DeepDive>
+
+### Qu'est-ce qu'une donnée ouverte ? Les 10 critères
+
+En 2007, un groupe de travail sur le gouvernement ouvert (l'*Open Government Working Group*, cité par le support comme « Open data group ») a fixé **8 critères** pour qu'une donnée soit dite ouverte. En 2010, la **Sunlight Foundation**, association pour l'open government, en a ajouté **2** : **permanente** et **gratuite**, pour souligner la pérennité de la donnée et distinguer l'open data, exclusivement gratuit, des « offres data » commerciales.
+
+<CardGrid cols={2}>
+  <Card kicker="1" title="Complètes">L'intégralité de ce qui est collecté sur un sujet, avec des métadonnées qui expliquent **comment** elles ont été collectées.</Card>
+  <Card kicker="2" title="Primaires">Non agrégées, telles que collectées à la source : la **granularité de collecte**.</Card>
+  <Card kicker="3" title="Fraîches">Publiées dès que possible.</Card>
+  <Card kicker="4" title="Accessibles">Sans enregistrement préalable pour les télécharger.</Card>
+  <Card kicker="5" title="Exploitables">Exploitables **automatiquement**, par une machine.</Card>
+  <Card kicker="6" title="Non discriminatoires">Tous les usagers doivent pouvoir y accéder, y compris les citoyens peu équipés en informatique.</Card>
+  <Card kicker="7" title="Non propriétaires">Pas de format propriétaire (le support cite Excel) : un format ouvert que tout logiciel lit.</Card>
+  <Card kicker="8" title="Libres de droit">Sous une licence ouverte, comme la **Licence Ouverte / Open Licence** conçue par Etalab pour faciliter la réutilisation des données publiques gratuites.</Card>
+  <Card kicker="+ 9" title="Permanentes" tone="synapse">Archivées, avec les versions précédentes conservées.</Card>
+  <Card kicker="+ 10" title="Gratuites" tone="synapse">L'accès **et** la réutilisation sont gratuits.</Card>
+</CardGrid>
+
+<Quiz question="Une mairie publie le budget municipal en PDF scanné, librement téléchargeable sous Licence Ouverte. Quel critère de donnée ouverte n'est clairement pas respecté ?" options={['Accessible', 'Libre de droit', 'Exploitable automatiquement', 'Gratuite']} answer={2}>
+  **Exploitable.** Un PDF scanné est une image : une machine ne peut pas en extraire les montants sans reconnaissance de caractères. Accès libre, licence ouverte et gratuité sont réunis, ce qui donne l'illusion que « c'est de l'open data ». C'en est au sens juridique, pas au sens technique, et les deux sont exigés.
+</Quiz>
+
+### La maturité : les 5 étoiles de Tim Berners-Lee
+
+Pour mesurer la qualité d'une publication, le support reprend l'**échelle à cinq étoiles** de Tim Berners-Lee, l'inventeur du Web. Chaque étoile s'ajoute aux précédentes :
+
+<Pipeline steps={[
+  { title: '★', caption: 'Publiée, licence ouverte', detail: 'Données publiées, quel que soit le format (un PDF), avec une licence ouverte.' },
+  { title: '★★', caption: 'Structurée', detail: 'Publiée sous licence ouverte et structurée : lisible par les machines (un tableur XLS).' },
+  { title: '★★★', caption: 'Format non propriétaire', detail: 'Librement exploitable, notamment juridiquement : publication dans un format non propriétaire (CSV).' },
+  { title: '★★★★', caption: 'Standards W3C', detail: 'Publiée selon les standards du W3C, RDF et SPARQL : chaque élément a un identifiant sur le Web.' },
+  { title: '★★★★★', caption: 'Linked data', detail: 'Données liées à d’autres données sur le Web : le « linked data ».' },
+]} />
+
+Le support montre aussi le **classement européen de maturité open data** (*Open Data Maturity Report 2024*), qui évalue chaque pays sur ses politiques, son portail, la qualité et l'impact de ses données : la **France y figure en tête**.
+
+<DeepDive title="Le baromètre européen de maturité" level="approfondissement">
+  Le rapport annuel *Open Data Maturity*, publié par le portail **data.europa.eu** pour la Commission européenne, note les pays sur quatre dimensions : **politique** (stratégie, gouvernance), **impact** (usages mesurés), **portail** (fonctionnalités de la plateforme nationale) et **qualité** (métadonnées, conformité au standard DCAT-AP). La France est régulièrement dans le groupe de tête, dit des *trend-setters*, porté par data.gouv.fr. Le rapport fournit aussi une auto-évaluation utile à une collectivité ou une entreprise qui veut se situer.
+</DeepDive>
+
+### Une offre de services, pas seulement des données
+
+Mettre des données à disposition **ne suffit pas** : les utilisateurs attendent autant une **manière de consommer** la donnée que la donnée elle-même. Le support liste les composants fonctionnels de base d'une offre de services de données :
+
+<CardGrid cols={3}>
+  <Card kicker="Socle" title="Jeux de données à disposition" tone="signal">Le cœur de l'offre.</Card>
+  <Card kicker="Comprendre" title="Métadonnées et sémantique" tone="signal">Ce que contient chaque jeu, comment il a été produit, ce que veut dire chaque colonne.</Card>
+  <Card kicker="Trouver" title="Recherche de données" tone="signal">Un moteur pour trouver le bon jeu parmi des milliers.</Card>
+  <Card kicker="Voir" title="Outils de visualisation" tone="signal">Graphiques et tableaux pour explorer sans télécharger.</Card>
+  <Card kicker="Exploiter" title="Traitements et analyse" tone="signal">Filtrer, agréger, croiser en ligne.</Card>
+  <Card kicker="Récupérer" title="Accès et téléchargement" tone="signal">Téléchargement de fichiers et accès par API.</Card>
+</CardGrid>
+
+À quoi s'ajoutent les **liens avec des contenus externes** (documentation, publications). L'exemple du support est **DiDo**, le service de diffusion de données du service statistique du ministère de la Transition écologique : un **catalogue** filtrable par thème (43 jeux de données sur l'énergie, les transports, l'environnement…), des **graphiques** interactifs sur les résultats d'enquêtes, et une **API de diffusion** documentée (points d'accès pour les métadonnées et pour les jeux de données).
+
+### Etalab
+
+En France, **Etalab** est un département de la **DINUM** (direction interministérielle du numérique), dont les missions et l'organisation sont fixées par un texte de fin octobre 2019. Il coordonne la conception et la mise en œuvre de la **stratégie de l'État dans le domaine de la donnée** : c'est lui qui opère data.gouv.fr et qui a conçu la Licence Ouverte.
+
+### Des exemples dans le retail
+
+Le support présente deux plateformes de distributeurs.
+
+<Compare leftTitle="Carrefour Links" rightTitle="MyRetailink (Fnac Darty)">
+  <Fragment slot="left">
+    Une plateforme de **retail media** et de performance, qui doit permettre aux partenaires de Carrefour (les marques) de développer une meilleure expérience client.
+
+    Elle se nourrit des données de **80 millions de clients** dans le monde, dont **50 millions** détiennent une carte de fidélité. Ces données ont permis de constituer un **data lake** de **6 milliards de transactions**, dont Carrefour Links tire profit.
+  </Fragment>
+  <Fragment slot="right">
+    La plateforme data et retail media de la régie publicitaire du groupe, avec deux services complémentaires :
+
+    - **Insights** : partage de données omnicanales de vente, de stock, de distribution et de profil client, pour les **fournisseurs**.
+    - **Activation média** : les marques ciblent, programment et mesurent leurs campagnes sur fnac.com, darty.com et ailleurs sur le web.
+
+    Accessible en **self-service** aux partenaires captifs (qui vendent sur les sites du groupe), aux annonceurs non captifs et à leurs agences.
+  </Fragment>
+</Compare>
+
+<DeepDive title="Open data ou monétisation ?" level="approfondissement">
+  Le support range ces deux exemples sous « Open data : quelques exemples ». Au sens strict, ce n'en est pas : selon l'*Open Definition*, une donnée ouverte est accessible à **quiconque**, réutilisable **pour toute finalité**, et (critère Sunlight) **gratuite**. Carrefour Links et MyRetailink donnent accès à des données sous **contrat**, à des **partenaires choisis**, contre rémunération : c'est de la **monétisation de données** et du *retail media* (vendre de l'espace publicitaire ciblé grâce aux données clients). Ce sont en revanche de très bons exemples de **libération et d'exposition** des données hors de leur silo d'origine, et de ce que la slide suivante appelle « faire son marché ».
+</DeepDive>
+
+## Échanger les données… et faire son marché
+
+La dernière slide de la partie distingue trois façons d'obtenir des données, selon **qui les collecte** :
+
+<CardGrid cols={3}>
+  <Card kicker="1st party" title="First party data" tone="signal">Tu collectes toi-même les données de tes utilisateurs, sur **tes propres plateformes** (site, application, carte de fidélité).</Card>
+  <Card kicker="2nd party" title="Second party data" tone="signal">Toi et une **entreprise partenaire** échangez vos données : les first party data de l'un deviennent les second party data de l'autre.</Card>
+  <Card kicker="3rd party" title="Third party data" tone="signal">Un **vendeur de données** (*data broker*) collecte des données de multiples sources, les agrège et les **revend**.</Card>
+</CardGrid>
+
+Carrefour Links illustre le passage de l'un à l'autre : les données de fidélité, first party pour Carrefour, deviennent des données partagées avec les marques partenaires.
+
+<Quiz question="Une marque de céréales achète à un courtier un segment « familles avec enfants, intéressées par le sport » constitué à partir de dizaines de sites web. De quel type de données s'agit-il pour la marque ?" options={['First party', 'Second party', 'Third party', 'Open data']} answer={2}>
+  **Third party.** Un intermédiaire a collecté et agrégé des données de multiples sources, puis les vend. Second party attire parce qu'il y a « un partenaire », mais en second party, les données sont celles que le partenaire a lui-même collectées auprès de ses propres utilisateurs, échangées directement. Et payer exclut l'open data.
+</Quiz>
+
+## À retenir
+
+<Takeaways>
+1. **Libérer une donnée**, c'est la rendre utilisable hors de son silo d'origine : articulation avec la source, environnement dédié, exposition (confidentialité, traçabilité), coordination et coûts.
+2. **Quatre couches d'échange.** MFT (fichiers à plat, sans transformation), ETL (batch, transformation et agrégation vers le décisionnel), ESB (messages routés et transformés vers plusieurs consommateurs), streaming (flux continus, gros volumes, asynchrone).
+3. **La data virtualisation** accède directement aux sources sans les copier, et présente les données en quasi temps réel dans un format unique.
+4. **L'open data est technique et juridique** : 10 critères (complètes, primaires, fraîches, accessibles, exploitables, non discriminatoires, non propriétaires, libres de droit, permanentes, gratuites), 5 étoiles de maturité, et un cadre qui va de la loi CADA (1978) à la loi Lemaire (2016).
+5. **Exposer, c'est offrir un service** (recherche, métadonnées, visualisation, API), et l'échange de données ouvre un marché : first, second et third party data.
+</Takeaways>

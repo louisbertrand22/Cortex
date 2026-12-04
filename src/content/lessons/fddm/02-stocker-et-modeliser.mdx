@@ -1,0 +1,359 @@
+---
+title: Stocker et modéliser les données
+subtitle: Bases de données, théorème CAP et modèles de données
+subject: fddm
+session: 2
+description: "Bases relationnelles, NoSQL et vectorielles, le théorème CAP pour choisir, puis les trois niveaux de modélisation (MCD, MLD, MPD) et les standards Merise, UML et entité-association."
+tags: [SQL, NoSQL, base vectorielle, théorème CAP, modèle de données, MCD, Merise, UML]
+objectives:
+  - Distinguer bases relationnelles, non relationnelles et vectorielles, et associer chacune à ses cas d'usage.
+  - Expliquer le théorème CAP et positionner une base de données dans le triangle.
+  - Décrire les tendances du marché des bases de données.
+  - Distinguer modèle conceptuel, logique et physique, et lire un modèle entité, attribut, relation, cardinalité.
+  - Comparer Merise, UML et le modèle entité-association, et situer graphes et ontologies.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: "Seth Gilbert, Nancy Lynch, « Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services », ACM SIGACT News (2002)"
+    url: https://dl.acm.org/doi/10.1145/564585.564601
+  - label: "Eric Brewer, « CAP Twelve Years Later: How the \"Rules\" Have Changed », IEEE Computer (2012)"
+    url: https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/
+  - label: "Daniel Abadi, « Consistency Tradeoffs in Modern Distributed Database System Design » (PACELC), IEEE Computer (2012)"
+    url: https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf
+  - label: "Peter Chen, « The Entity-Relationship Model: Toward a Unified View of Data », ACM TODS (1976)"
+    url: https://dl.acm.org/doi/10.1145/320434.320440
+  - label: "W3C, « RDF 1.1 Concepts and Abstract Syntax » et « OWL 2 Web Ontology Language » (recommandations)"
+    url: https://www.w3.org/TR/rdf11-concepts/
+updated: 2026-12-04
+---
+
+Une donnée doit vivre quelque part, et sous une forme décidée à l'avance. Cette session répond à deux questions qui se posent au démarrage de tout projet : **dans quel type de base** ranger les données (relationnelle, NoSQL, vectorielle), et **comment décrire** leur organisation pour que métiers, architectes et développeurs parlent de la même chose. Le premier choix est technique, le second est un langage commun.
+
+## Bases relationnelles et non relationnelles
+
+### Deux familles, deux philosophies
+
+<Compare leftTitle="Bases relationnelles (SQL)" rightTitle="Bases non relationnelles (NoSQL)">
+  <Fragment slot="left">
+    Les données sont rangées dans des **tables** selon un **schéma prédéfini**, et reliées entre elles par des **relations** (clés étrangères). Le moteur garantit l'**intégrité référentielle** (pas de commande pointant vers un client inexistant) et la **cohérence**.
+
+    Cas d'usage : les applications « traditionnelles » d'entreprise, **ERP, CRM, e-commerce**, c'est-à-dire tout ce qui fait des **transactions** : acheter, commander, recruter.
+  </Fragment>
+  <Fragment slot="right">
+    *Not only SQL* : on renonce au schéma rigide et aux jointures pour gagner en souplesse et en capacité à passer à l'échelle. Le support cite trois familles :
+
+    - **Time series** : séries temporelles indexées par l'horodatage (capteurs, métriques).
+    - **Documentaires** : chaque enregistrement est un document (JSON) au contenu libre.
+    - **Clé-valeur** : un dictionnaire géant, une clé donne une valeur, très rapide.
+  </Fragment>
+</Compare>
+
+Le choix n'est pas idéologique : il découle de la **forme** des données et de l'**usage**. Une facture a une structure stable et doit rester cohérente avec le client et le produit : relationnel. Un flux de mesures toutes les secondes, qu'on lit par plage de temps : time series.
+
+### Les bases de données vectorielles
+
+C'est la famille la plus récente, poussée par l'IA générative. Une base vectorielle stocke des données sous forme de **vecteurs** : des listes de nombres, représentations mathématiques d'un texte, d'une image ou d'un son.
+
+<Callout type="definition" title="Recherche par similarité">
+  Au lieu de chercher une valeur exacte (`WHERE nom = 'Dupond'`), on cherche les vecteurs **les plus proches** de celui d'une requête ou d'un *prompt*. Deux textes de sens voisin ont des vecteurs voisins : on retrouve donc des contenus **par le sens**, pas par les mots.
+</Callout>
+
+Ces vecteurs vivent dans des espaces de **grande dimension** (des centaines ou des milliers de coordonnées). Comparer la requête à chaque document un par un serait trop lent ; la base utilise des **structures d'index optimisées** pour identifier directement les **plus proches voisins** dans l'espace vectoriel.
+
+<Pipeline steps={[
+  { title: 'Chargement', caption: 'Texte, image, vidéo…', detail: 'On ingère les contenus non structurés : documents, pages web, images, transcriptions.' },
+  { title: 'Découpage en chunks', caption: 'Morceaux séquentiels', detail: 'Un document est découpé en morceaux (chunks) assez petits pour porter une idée chacun : paragraphes, sections, fenêtres de quelques centaines de mots.' },
+  { title: 'Vectorisation', caption: '…, 0.25, 0.14, 0.94, …', detail: 'Un modèle d’IA (modèle d’embedding) transforme chaque chunk en vecteur qui capture son sens et son contexte.' },
+  { title: 'Stockage vectoriel', caption: 'Index des plus proches voisins', detail: 'Les vecteurs sont rangés dans la base vectorielle avec un lien vers le chunk d’origine, prêts pour la recherche par similarité.' },
+]} />
+
+C'est **l'IA et l'apprentissage machine** qui rendent cette transformation possible : elles convertissent des données non structurées en représentations numériques qui saisissent le sens et le contexte. Tu retrouveras ce mécanisme en session 5, au cœur des usages de l'IA générative sur les documents d'entreprise.
+
+<Quiz question="Un chatbot interne doit retrouver la bonne procédure quand un salarié demande « comment je pose un congé parental ? », alors que la procédure s'intitule « Demande d'absence longue durée ». Quelle base est la plus adaptée ?" options={['Une base clé-valeur', 'Une base relationnelle avec une recherche LIKE', 'Une base vectorielle', 'Une base time series']} answer={2}>
+  **Une base vectorielle.** Les mots de la question et ceux du titre ne se recoupent pas : une recherche exacte ou par mot-clé échoue. La recherche par similarité compare le **sens**, et « congé parental » est proche d'« absence longue durée ». Le `LIKE` attire parce qu'il « cherche dans le texte », mais il ne cherche que des chaînes de caractères.
+</Quiz>
+
+## Choisir une base : le théorème CAP
+
+### Trois garanties, deux au plus
+
+Dès qu'une base est **distribuée** sur plusieurs machines (plusieurs nœuds reliés par un réseau), un résultat théorique s'impose : le **théorème CAP**, aussi appelé théorème de Brewer. Il dit qu'il est impossible de garantir **en même temps** les trois propriétés suivantes.
+
+<CardGrid cols={3}>
+  <Card kicker="C · Consistency" title="Cohérence" tone="signal">Tous les nœuds voient **exactement les mêmes données au même moment**. Une lecture renvoie toujours la dernière écriture.</Card>
+  <Card kicker="A · Availability" title="Disponibilité" tone="signal">**Toute requête reçoit une réponse**, même si certains nœuds sont en panne.</Card>
+  <Card kicker="P · Partition" title="Distribution" tone="signal">Aucune panne ne doit empêcher le système de répondre correctement, **sauf une coupure totale du réseau**.</Card>
+</CardGrid>
+
+Pourquoi pas les trois ? Imagine deux nœuds, à Paris et à Lyon, et le lien entre eux qui tombe. Un client écrit à Paris, un autre lit à Lyon. Soit Lyon répond avec sa vieille valeur (on garde **A**, on perd **C**), soit Lyon refuse de répondre tant qu'il n'a pas resynchronisé (on garde **C**, on perd **A**). Pour garder les deux, il faudrait que le réseau ne tombe jamais, c'est-à-dire renoncer à **P**.
+
+```mermaid
+flowchart TB
+  subgraph CA[C + A]
+    direction LR
+    r[Bases relationnelles : MySQL, PostgreSQL]
+  end
+  subgraph CP[C + P]
+    direction LR
+    m[Certaines NoSQL : MongoDB, BigTable de Google]
+  end
+  subgraph AP[A + P]
+    direction LR
+    n[Majorité des NoSQL : Cassandra de Facebook, Voldemort de LinkedIn]
+  end
+```
+
+<p class="text-sm text-ink-3">Positionnement des bases dans le triangle CAP, d'après le support.</p>
+
+Lecture pratique : une base relationnelle sur un seul serveur privilégie cohérence et disponibilité, mais ne se distribue pas bien. Les bases NoSQL, conçues pour être réparties sur des centaines de machines, doivent choisir : MongoDB ou BigTable refusent de répondre plutôt que de servir une donnée périmée (CP), Cassandra répond toujours, quitte à servir une valeur pas encore à jour (AP).
+
+<Quiz question="Un réseau social affiche le nombre de « likes » d'un post. Pendant quelques secondes, deux utilisateurs voient 1 203 et 1 205. Quel couple CAP ce comportement révèle-t-il ?" options={['C + A', 'C + P', 'A + P', 'Les trois à la fois']} answer={2}>
+  **A + P.** Le service répond toujours (disponible) et tolère les coupures entre nœuds, au prix d'une cohérence temporaire : les deux nœuds ne voient pas la même valeur au même moment. Pour un compteur de likes, c'est acceptable ; pour un solde bancaire, non. « Les trois à la fois » est précisément ce que le théorème interdit.
+</Quiz>
+
+<DeepDive title="« Consistancy », le P de CAP et ce qu'est devenu le théorème" level="approfondissement">
+  Deux approximations dans le support. D'abord la coquille : c'est ***Consistency***, pas « Consistancy ». Ensuite la définition de **P** : ce n'est pas la « distribution » en général mais la **tolérance au partitionnement** (*Partition tolerance*), c'est-à-dire la capacité à continuer de fonctionner quand le réseau se coupe **en morceaux qui ne communiquent plus**. Dans un système réellement distribué, les partitions arrivent : P n'est donc pas une option. Le vrai choix, pendant une coupure, est entre C et A, et le placement « CA » des bases relationnelles n'a de sens que pour une base **non distribuée**.
+
+  Énoncé par Eric Brewer en 2000 et démontré par Gilbert et Lynch en 2002, le théorème a été nuancé par Brewer lui-même en 2012 : hors panne, on peut avoir C et A. Daniel Abadi l'a prolongé avec **PACELC** : en cas de Partition, choisir entre A et C ; *Else*, choisir entre **latence** et **cohérence**. C'est ce second arbitrage, permanent, qui pèse le plus au quotidien.
+</DeepDive>
+
+## Le marché des bases de données
+
+Le support s'appuie sur le classement Gartner des parts de marché des systèmes de gestion de bases de données (SGBD) de 2011 à 2022. Trois tendances s'en dégagent :
+
+<CardGrid cols={3}>
+  <Card kicker="Tendance 1" title="Le NoSQL monte">Les bases non relationnelles gagnent en puissance et en parts de marché (MongoDB, Redis, Databricks, Snowflake progressent dans le classement).</Card>
+  <Card kicker="Tendance 2" title="Le cloud remplace l'on-premise">De plus en plus d'entreprises s'équipent en mode **cloud** plutôt qu'en installant les bases sur leurs propres serveurs (*on-premise*).</Card>
+  <Card kicker="Tendance 3" title="L'innovation est cloud">Les SGBD innovants privilégient le cloud : ils naissent en service managé.</Card>
+</CardGrid>
+
+Le graphique le montre de façon spectaculaire : en 2011, le haut du classement est tenu par les éditeurs historiques (Oracle, IBM, Microsoft, SAP) ; en 2022, **Amazon Web Services** est en tête, suivi de Microsoft, Oracle et Google Cloud. Les hyperscalers ont pris le marché des bases de données.
+
+<Figure caption="Haut du classement Gartner des parts de marché DBMS, 2011 et 2022 · Source : Gartner, Market Share: All Software Markets, Worldwide, 2022 (avril 2023), repris dans le support">
+  <Compare leftTitle="2011" rightTitle="2022">
+    <Fragment slot="left">
+      1. Oracle
+      2. IBM
+      3. Microsoft
+      4. SAP
+    </Fragment>
+    <Fragment slot="right">
+      1. Amazon Web Services
+      2. Microsoft
+      3. Oracle
+      4. Google Cloud Platform
+    </Fragment>
+  </Compare>
+</Figure>
+
+## Décrire et organiser les données : le modèle de données
+
+### Ce qu'est un modèle
+
+<Callout type="definition" title="Modèle de données">
+  Une **représentation simplifiée de la réalité**, qui décrit comment les données s'organisent entre elles, en vue d'un traitement informatique.
+</Callout>
+
+Le modèle est d'abord une **forme de documentation** et un **outil de communication** : c'est par lui que l'entreprise exprime ses besoins en données, entre l'informatique, les analystes et les architectes d'un côté, les concepteurs et développeurs de bases de l'autre. Il se lit avec quatre notions.
+
+<CardGrid cols={2}>
+  <Card kicker="Entité" title="Un objet du monde réel" tone="signal">`GROUPE`, `SOCIÉTÉ`, `CONTACT`, `UTILISATEUR` : les « choses » dont on veut garder la trace.</Card>
+  <Card kicker="Attribut" title="Une caractéristique" tone="signal">`Nom`, `Prénom`, `Fonction` pour un contact ; `Id`, `Profil` pour un utilisateur.</Card>
+  <Card kicker="Relation" title="Un lien entre entités" tone="signal">Un groupe *contient* des sociétés, une société *emploie* des contacts.</Card>
+  <Card kicker="Cardinalité" title="Combien de chaque côté ?" tone="signal">1 groupe pour n sociétés ; 1 contact pour 1 utilisateur. C'est elle qui dit si une relation est « un à un », « un à plusieurs » ou « plusieurs à plusieurs ».</Card>
+</CardGrid>
+
+L'exemple du support, transcrit :
+
+```mermaid
+erDiagram
+  GROUPE ||--o{ SOCIETE : "contient"
+  SOCIETE ||--o{ CONTACT : "emploie"
+  CONTACT ||--|| UTILISATEUR : "dispose de"
+  CONTACT {
+    string Nom
+    string Prenom
+    string Fonction
+  }
+  UTILISATEUR {
+    string Id
+    string Profil
+  }
+```
+
+*Notation « patte de corbeau » : `||` = exactement un, `o{` = zéro ou plusieurs.*
+
+### Trois niveaux d'abstraction : MCD, MLD, MPD
+
+On ne modélise pas une seule fois. Trois modèles se succèdent, qui **ne s'opposent pas** : ils représentent **le même patrimoine d'information** à des niveaux d'abstraction différents.
+
+<Steps>
+1. **Modèle conceptuel (MCD) : capturer la réalité métier.** Il décrit les objets d'information métier, leurs attributs et leurs relations, **indépendamment de toute technique**, et formalise un langage commun. Simple et compréhensible par des non-experts, il met en avant les choix de modélisation.
+2. **Modèle logique (MLD) : préparer la conception.** Il traduit le MCD en une structure exploitable par un système d'information (des tables, des clés), sans encore entrer dans les contraintes d'un produit précis. Complet et détaillé, il équivaut à une **expression de besoin**.
+3. **Modèle physique (MPD) : construire réellement.** Il décrit l'implémentation concrète dans une base donnée : tables, types, formats, index, liens, en tenant compte de la **technologie utilisée** (PostgreSQL n'est pas Oracle).
+</Steps>
+
+Exemple : une même règle métier, « un client possède un ou plusieurs comptes », vue aux trois niveaux.
+
+<CardGrid cols={3}>
+  <Card kicker="MCD" title="Métier">`CLIENT` 1,N — *posséder* — 1,1 `COMPTE`. On lit : un client possède au moins un compte, un compte appartient à exactement un client.</Card>
+  <Card kicker="MLD" title="Logique">`CLIENT(idClient, nom, prénom)` et `COMPTE(idCompte, iban, dateOuverture, #idClient)`. La relation est devenue une clé étrangère `#idClient`.</Card>
+  <Card kicker="MPD" title="Physique">`CREATE TABLE compte (id_compte BIGINT PRIMARY KEY, iban CHAR(27), date_ouverture DATE, id_client BIGINT REFERENCES client)` : types et syntaxe du SGBD choisi.</Card>
+</CardGrid>
+
+<Quiz question="Un responsable métier relit un schéma pour valider que « un contrat peut couvrir plusieurs produits ». Quel modèle doit-on lui montrer ?" options={['Le MPD, car il est le plus précis', 'Le MCD, car il est indépendant de la technique et lisible par un non-expert', 'Le MLD, car il contient les clés étrangères', 'Le script SQL de création des tables']} answer={1}>
+  **Le MCD.** C'est le niveau fait pour capturer la réalité métier et servir de langage commun. Le MPD attire parce qu'il est « le plus complet », mais types, index et syntaxe SQL noient la règle métier sous des détails qu'il n'a pas à valider.
+</Quiz>
+
+## Les grands standards de modélisation
+
+### Merise, UML, entité-association
+
+Trois standards dominent. Ils décrivent les mêmes choses avec des notations et des philosophies différentes.
+
+<CardGrid cols={3}>
+  <Card kicker="France" title="Merise" tone="signal">
+    Méthode historique **française** de conception de SI.
+
+    **Forces** : les trois niveaux (MCD, MLD, MPD) sont possibles ; approche très structurée ; très présente en France.
+
+    **Limites** : parfois perçue comme trop rigide ; très peu connue à l'international.
+  </Card>
+  <Card kicker="International" title="UML" tone="signal">
+    *Unified Modeling Language*, langage standard international. Pour la donnée, on utilise le **diagramme de classes**.
+
+    **Forces** : les trois niveaux sont possibles ; universel, considéré comme un standard moderne ; polyvalent.
+
+    **Limites** : moins intuitif pour les métiers ; moins « data centric » que Merise.
+  </Card>
+  <Card kicker="Fondation" title="Modèle entité-association (ER)" tone="signal">
+    *Entity Relationship model*, le modèle conceptuel de base.
+
+    **Forces** : simple, universel, très pédagogique.
+
+    **Limites** : ne couvre que le niveau **conceptuel**.
+  </Card>
+</CardGrid>
+
+<DeepDive title="Merise et ER : une même filiation" level="approfondissement">
+  Le modèle entité-association a été publié par **Peter Chen** en 1976. Merise, conçue en France à la fin des années 1970 (à l'initiative du ministère de l'Industrie), en reprend le cœur pour son MCD, avec sa propre notation des cardinalités (le couple « min,max » placé côté entité, ex. `1,N`), alors que la notation « patte de corbeau » d'Information Engineering place le maximum de l'autre côté. Conséquence pratique : avant de lire une cardinalité, vérifie **de quel côté** la notation la place, c'est l'erreur de lecture la plus fréquente quand on passe d'un standard à l'autre.
+</DeepDive>
+
+### Un même cas, trois notations : l'ouverture de compte
+
+Le support modélise le même cas pratique bancaire, l'ouverture d'un compte, dans les trois standards. Six entités : le **client**, le **compte**, le **titulaire** (le rôle d'un client sur un compte, avec son pourcentage de détention), le **produit** bancaire, l'**agence** et le **contrat**. Voici le modèle transcrit en notation entité-association :
+
+<Figure caption="Cas pratique « ouverture de compte », transcrit du support (MCD Merise, diagramme de classes UML et modèle ER du même cas)">
+
+```mermaid
+erDiagram
+  CLIENT ||--|{ COMPTE : "possede"
+  CLIENT ||--|{ TITULAIRE : "est titulaire"
+  COMPTE }|--|| PRODUIT : "concerne"
+  AGENCE ||--o{ COMPTE : "ouvre"
+  TITULAIRE ||--o{ CONTRAT : "genere"
+  PRODUIT ||--o{ CONTRAT : "genere"
+  CLIENT {
+    string idClient PK
+    string nom
+    string prenom
+    date dateNaissance
+    string email
+    string telephone
+  }
+  COMPTE {
+    string idCompte PK
+    string iban
+    date dateOuverture
+    string statut
+    string devise
+  }
+  TITULAIRE {
+    string idTitulaire PK
+    string role
+    decimal pourcentageDetention
+  }
+  PRODUIT {
+    string idProduit PK
+    string libelle
+    string typeProduit
+    string description
+  }
+  AGENCE {
+    string idAgence PK
+    string nomAgence
+    string codeAgence
+    string ville
+  }
+  CONTRAT {
+    string idContrat PK
+    date dateContrat
+    string modeSignature
+    string statutContrat
+  }
+```
+
+</Figure>
+
+Ce que le support fait remarquer sur chaque version :
+
+<Compare leftTitle="Merise (MCD)" rightTitle="UML (diagramme de classes)">
+  <Fragment slot="left">
+    Séparation claire entre **entités** (les objets) et **associations** (les relations, dessinées comme des ovales : *posséder*, *concerner*, *ouvrir*, *générer*). Les **cardinalités** sont explicites de chaque côté (`1,N`, `1,1`, `0,N`). Le modèle est indépendant de toute implémentation technique.
+  </Fragment>
+  <Fragment slot="right">
+    Vision **orientée objet** : les entités deviennent des **classes** (les objets métier), avec des **attributs typés** (`nom: String`, `dateOuverture: Date`). Les associations sont nommées, avec des **multiplicités** à chaque extrémité (`1`, `1..*`, `0..*`).
+  </Fragment>
+</Compare>
+
+Le modèle **ER** du support, lui, dessine les entités en rectangles, les relations en losanges et les attributs en ellipses : un modèle conceptuel **simple et universel**, où entités, relations et attributs sont clairement identifiés et où les cardinalités (1, N) portent les **contraintes métier**.
+
+<Quiz question="Dans le cas bancaire, pourquoi avoir créé une entité TITULAIRE au lieu de relier directement CLIENT et COMPTE ?" options={['Pour respecter une règle de Merise qui interdit les relations directes', 'Parce que le fait d’être titulaire porte ses propres attributs (rôle, pourcentage de détention)', 'Parce qu’UML ne sait pas représenter un lien entre deux classes', 'Pour réduire le nombre de tables']} answer={1}>
+  **Le lien porte de l'information.** Un compte joint a deux titulaires à 50 % ; un mineur a un titulaire et un représentant légal. Le rôle et le pourcentage n'appartiennent ni au client seul ni au compte seul, mais à leur **lien** : on le modélise donc à part. Les autres réponses inventent des contraintes de notation qui n'existent pas.
+</Quiz>
+
+### D'autres représentations : graphes et ontologies
+
+Le modèle relationnel n'est pas la seule façon de représenter des données. Le support montre deux autres formes.
+
+<Compare leftTitle="Graphe de données" rightTitle="Ontologie (graphe de connaissances)">
+  <Fragment slot="left">
+    Des **nœuds** (une personne, un film, un utilisateur) reliés par des **arêtes** typées et porteuses de propriétés : *ACTED_IN* avec le rôle joué, *RATED* avec la note donnée. C'est l'exemple du support : acteurs, films et spectateurs.
+
+    Idéal quand **les relations sont la donnée** : recommandations, réseaux sociaux, détection de fraude.
+  </Fragment>
+  <Fragment slot="right">
+    On sépare deux niveaux : la **vue ontologie** (les **concepts** et leurs liens généraux : un *Artist* est une *Person*, une *City* est située dans un *State*) et la **vue instances** (les **entités** réelles : Barack Obama, né à Honolulu, diplômé de Columbia).
+
+    Le schéma porte du **sens** : une machine peut en déduire des faits non écrits (Obama est une *Person*, puisque c'est un *Politician*).
+  </Fragment>
+</Compare>
+
+```mermaid
+flowchart TB
+  subgraph O[Vue ontologie : concepts]
+    direction LR
+    P[Person] --- Pol[Politician]
+    C[City] --- S[State]
+  end
+  subgraph I[Vue instances : entités]
+    direction LR
+    BO[Barack Obama] -->|was_born_in| H[Honolulu]
+  end
+  BO -.->|is_a| Pol
+  H -.->|is_a| C
+  Pol -.->|is_a| P
+```
+
+<DeepDive title="Les standards du graphe : RDF, OWL, property graphs" level="approfondissement">
+  Deux écoles coexistent. Les **property graphs** (Neo4j, requêtes en Cypher ou en GQL, normalisé par l'ISO en 2024) ressemblent à l'exemple acteurs-films : nœuds et arêtes portent des propriétés. Le **Web sémantique** du W3C représente tout en triplets sujet-prédicat-objet (**RDF**), décrit les concepts avec **OWL** et s'interroge en **SPARQL**. C'est ce second monde qui porte les ontologies et le *linked data*, que tu retrouveras en session 3 avec les « 5 étoiles » de l'open data. Les graphes de connaissances reviennent en force avec l'IA générative (*GraphRAG*), pour donner à un LLM des relations explicites que la recherche vectorielle seule ne capte pas.
+</DeepDive>
+
+## À retenir
+
+<Takeaways>
+1. **Trois familles de bases.** Relationnelles (schéma, relations, intégrité, transactions ERP/CRM), NoSQL (time series, documentaires, clé-valeur, souplesse et échelle), vectorielles (recherche par similarité de sens, au service de l'IA).
+2. **Théorème CAP.** Une base distribuée ne garantit pas à la fois cohérence, disponibilité et tolérance au partitionnement ; le choix positionne la base (SQL en CA, MongoDB en CP, Cassandra en AP).
+3. **Un marché qui bascule.** Montée du NoSQL et du cloud : en dix ans, les hyperscalers sont passés en tête des ventes de bases de données.
+4. **MCD, MLD, MPD.** Le même patrimoine à trois niveaux : capturer la réalité métier, préparer la conception, construire réellement dans une technologie donnée.
+5. **Merise, UML, ER.** Merise structurée et française, UML universel et orienté objet, ER simple mais seulement conceptuel ; graphes et ontologies quand les relations et le sens priment.
+</Takeaways>
