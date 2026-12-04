@@ -1,0 +1,322 @@
+---
+title: GreenOps, enfin du concret pour réduire l'empreinte carbone de l'IT ?
+subtitle: POV 17 · Florent Jin et Amalraj Soupramanien
+subject: pit
+session: 17
+description: "Ce qu'est le GreenOps, comment il s'applique (mesurer, optimiser, gouverner, le cas UBS), ce qu'il permet vraiment et ses limites : mesure, greenwashing, effet rebond."
+tags: [GreenOps, FinOps, Green IT, empreinte carbone, carbon-aware, CSRD, greenwashing, effet rebond]
+objectives:
+  - Expliquer ce qu'est le GreenOps et le situer entre Green IT et FinOps.
+  - Décrire la démarche en trois étapes (mesurer, optimiser, gouverner) sur un cas réel.
+  - Expliquer la planification carbon-aware et ce qu'elle change réellement.
+  - Distinguer émissions location-based et market-based, et repérer le greenwashing.
+  - Juger les limites du GreenOps (mesure, propriété, effet rebond, périmètre).
+sources:
+  - label: Exposé POV 17 « GreenOps, enfin du concret pour réduire l'empreinte carbone de l'IT ? » — Florent Jin et Amalraj Soupramanien, EPITA SIGL 2027 (4 décembre 2026)
+  - label: GHG Protocol, « Corporate Accounting and Reporting Standard » et « Scope 2 Guidance » (2015)
+    url: https://ghgprotocol.org/scope-2-guidance
+  - label: Green Software Foundation, « Software Carbon Intensity (SCI) Specification », normalisée ISO/IEC 21031:2024
+    url: https://sci.greensoftware.foundation/
+  - label: The Guardian, « Data center emissions probably 662% higher than big tech claims » (15 septembre 2024)
+    url: https://www.theguardian.com/technology/2024/sep/15/data-center-gas-emissions-tech
+  - label: Loi n° 2021-1485 du 15 novembre 2021 visant à réduire l'empreinte environnementale du numérique en France (REEN)
+    url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000044327272
+  - label: William Stanley Jevons, « The Coal Question » (1865)
+updated: 2026-12-04
+---
+
+Le numérique pollue, chacun le sait ; la vraie question est ce qu'une entreprise peut **faire**, concrètement, dès lundi. Le GreenOps promet une réponse opérationnelle : réduire l'empreinte carbone du cloud et de l'infrastructure en optimisant les ressources, sans dégrader l'expérience utilisateur. L'exposé teste cette promesse en quatre temps : ce qu'est le GreenOps, comment il marche en pratique, ce qu'il permet (« faire plus avec moins »), puis un examen critique de ses limites, avant de répondre à la question du titre.
+
+<Callout type="note" title="Un exposé d'étudiants, pas un cours magistral">
+  Les chiffres ci-dessous sont ceux de l'exposé, présenté le 4 décembre 2026, et restitués tels quels. Beaucoup proviennent de fournisseurs (constructeurs, hyperscalers) qui communiquent sur leurs propres produits : à lire comme des ordres de grandeur annoncés, pas comme des mesures indépendantes. Quand un point mérite d'être nuancé, un encadré « pour aller plus loin » le signale.
+</Callout>
+
+Quatre objectifs : comprendre ce qu'est le GreenOps et pourquoi il compte, comprendre comment il se pratique, porter un regard critique sur ses leviers et ses limites, et donner une réponse finale à la question.
+
+## Pourquoi le GreenOps ?
+
+### Le contexte
+
+Plusieurs pressions se rejoignent sur la DSI :
+
+<CardGrid cols={3}>
+  <Stat value="3,8 %" label="des émissions mondiales de CO₂ dues au secteur IT" hint="étude GreenIT, 2019" />
+  <Stat value="94 %" label="des entreprises utilisent le cloud" />
+  <Card title="Et aussi" kicker="Les autres moteurs">Le développement rapide de l'IA, le coût élevé de l'énergie des datacenters, la pression réglementaire (ESG, CSRD), l'image auprès des partenaires, et la difficulté à délimiter le périmètre des émissions.</Card>
+</CardGrid>
+
+La question que pose l'exposé : **comment éviter d'avoir à choisir entre performance, écologie et conformité ?**
+
+<Callout type="definition" title="ESG et CSRD">
+  **ESG** désigne les critères environnementaux, sociaux et de gouvernance qui servent à évaluer une entreprise au-delà de ses résultats financiers. La **CSRD** (*Corporate Sustainability Reporting Directive*) est la directive européenne qui oblige certaines entreprises à publier un rapport de durabilité normé et audité, émissions de gaz à effet de serre comprises.
+</Callout>
+
+## Qu'est-ce que le GreenOps ?
+
+### Une définition
+
+Le **GreenOps** est un ensemble de bonnes pratiques pour réduire l'empreinte carbone du cloud et de l'infrastructure en optimisant les ressources, sans compromettre l'expérience utilisateur. Le mot accole *Green* (l'objectif environnemental) à *Ops* (les opérations au quotidien), et se traduit par des gestes très concrets :
+
+- **éteindre les instances inutilisées** (un serveur de test oublié tourne et consomme 24 h sur 24) ;
+- **ajuster CPU et RAM aux besoins réels**, au lieu de surdimensionner « au cas où » ;
+- **mettre en place un suivi** pour savoir ce qui consomme.
+
+### Entre Green IT et FinOps
+
+Le GreenOps se situe entre deux disciplines voisines, avec lesquelles il partage une partie de son périmètre :
+
+<CardGrid cols={3}>
+  <Card title="Green IT" kicker="Le plus large">Le matériel, la politique RSE (responsabilité sociétale), les ressources humaines, la fin de vie des équipements.</Card>
+  <Card title="GreenOps" kicker="Au milieu" tone="signal">L'infrastructure et le cloud : faire tourner moins, mieux, au bon endroit et au bon moment.</Card>
+  <Card title="FinOps" kicker="L'argent">Les coûts du cloud et leur refacturation (*chargeback*) aux équipes qui les consomment.</Card>
+</CardGrid>
+
+Le lien avec le FinOps est naturel : une ressource éteinte ne coûte rien et n'émet rien. Mais les deux ne se confondent pas, comme on le verra dans les limites.
+
+### Qui est concerné ?
+
+Le GreenOps ne concerne pas que l'IT : il vise toute organisation qui veut optimiser à la fois son impact environnemental et ses coûts cloud. Les secteurs concernés vont de l'immobilier à l'industrie robotisée, en passant par le commerce, le public et les services. Il implique de nombreux rôles et trois niveaux de responsabilité :
+
+| Niveau | Responsabilité | Rôles typiques |
+| --- | --- | --- |
+| **Opérationnel** | Optimiser les ressources | DevOps, cloud, architectes ; data et ML engineers |
+| **Tactique** | Piloter coûts et empreinte carbone | Équipes FinOps, contrôle de gestion IT |
+| **Stratégique** | Aligner métier, IT et RSE | RSE / ESG, directions métier (produit, digital) |
+
+### Les promesses
+
+<CardGrid cols={3}>
+  <Card title="Moins de carbone" kicker="1" tone="signal">Optimiser les ressources réduit l'empreinte de l'infrastructure.</Card>
+  <Card title="Des coûts plus bas" kicker="2">Des économies indirectes grâce à un usage plus malin et moins de gaspillage.</Card>
+  <Card title="De meilleures performances" kicker="3">Moins de gaspillage, des systèmes plus rapides et plus efficaces.</Card>
+  <Card title="Une meilleure image" kicker="4">Une réputation renforcée dans un monde où la durabilité compte.</Card>
+  <Card title="Prêt pour la réglementation" kicker="5">Prendre de l'avance sur la CSRD et les exigences environnementales à venir.</Card>
+</CardGrid>
+
+<KeyIdea>Le GreenOps aligne l'efficacité technique et la responsabilité environnementale : gagnant pour l'entreprise et pour la planète, du moins sur le papier.</KeyIdea>
+
+## Comment ça marche ?
+
+### Une démarche en trois étapes
+
+<Pipeline steps={[
+  { title: '01 · Mesurer et nettoyer', caption: 'Savoir ce qui tourne', detail: "Étiqueter (tag) et inventorier les ressources, supprimer les services inutilisés, suivre la consommation d'énergie. On ne réduit que ce qu'on mesure." },
+  { title: '02 · Optimiser en tenant compte du carbone', caption: 'Moins, ailleurs, au bon moment', detail: "Réduire les ressources surdimensionnées, déplacer les charges vers des régions à électricité bas carbone, ne faire tourner que quand c'est nécessaire." },
+  { title: '03 · Gouverner et passer à l’échelle', caption: 'Rendre durable', detail: "Suivre des indicateurs carbone, automatiser et imposer des règles, partager des objectifs de coût et de carbone entre équipes." },
+]} />
+
+<KeyIdea>La ressource la plus verte est celle qu'on n'utilise pas.</KeyIdea>
+
+### Le cas UBS : le GreenOps en action
+
+La banque UBS a appliqué la démarche à **ACQA** (*Advanced Compute Quantum Analytics*), sa plateforme de calcul de risques, qui tourne sur **Azure Batch** (le service Microsoft de calcul par lots). L'idée : beaucoup de calculs de risque ne sont pas urgents, on peut donc choisir **quand** les lancer.
+
+```mermaid
+flowchart TB
+  subgraph A[Démarche GreenOps d'UBS]
+    direction LR
+    S["Sources<br/>jobs Azure Batch<br/>intensité carbone WattTime"] --> M["Mesurer et nettoyer<br/>carbone des jobs passés<br/>repérer les jobs décalables"]
+    M --> O["Optimiser<br/>planification carbon-aware<br/>plus tard : changer de région"]
+    O --> G["Gouverner<br/>suivi Power BI<br/>pilote avant industrialisation"]
+  end
+  G --> R["Résultats<br/>intensité carbone en baisse<br/>visibilité du carbone<br/>peut-être plusieurs tonnes évitées par an"]
+  R -. boucle d'amélioration continue .-> M
+  classDef r fill:var(--signal-soft),stroke:var(--signal);
+  class R r;
+```
+
+<Callout type="definition" title="Intensité carbone et planification carbon-aware">
+  L'**intensité carbone** de l'électricité (en grammes d'équivalent CO₂ par kilowattheure, gCO₂e/kWh) varie selon l'heure et le lieu : elle baisse quand le solaire, l'éolien ou le nucléaire dominent, et monte quand les centrales à gaz ou à charbon prennent le relais. La **planification carbon-aware** consiste à lancer les calculs décalables dans les heures où l'électricité est la moins carbonée. Des services comme WattTime fournissent ces données en temps réel et en prévision.
+</Callout>
+
+Sur l'exemple présenté, l'effet est mesurable :
+
+<Figure caption="Intensité carbone de l'électricité consommée par un job, en gCO₂e/kWh · Source : exposé POV 17, cas UBS">
+  <BarChart unit=" g/kWh" data={[{ label: 'Job historique', value: 710 }, { label: 'Meilleure fenêtre prévue', value: 659 }, { label: 'Job optimisé', value: 642, highlight: true }]} />
+</Figure>
+
+Soit environ **9,6 % d'amélioration** sur cet exemple, pour exactement le même calcul. À toi d'essayer : un job arrive à 18 h, en plein pic du soir.
+
+<Figure caption="Choisis la durée du job, sa marge avant échéance et son heure de lancement : la même énergie, une électricité plus ou moins carbonée. Courbe illustrative.">
+  <CarbonAwareShift />
+</Figure>
+
+<KeyIdea>Décaler un calcul ne réduit pas l'énergie consommée : cela change l'électricité qui l'alimente.</KeyIdea>
+
+<Quiz question="Un job de calcul doit absolument être terminé dans l'heure. Que peut lui apporter la planification carbon-aware ?" options={['Une réduction de son énergie consommée', 'Rien, ou presque : sans marge, il n\'y a pas de fenêtre plus verte à choisir', 'Une réduction de 9,6 % garantie', 'Un passage automatique au nucléaire']} answer={1}>
+  Le levier repose sur la flexibilité : il faut une marge pour attendre un creux d'intensité carbone. Un job urgent ne peut que changer de région (l'autre levier d'UBS, prévu pour plus tard). Le chiffre de 9,6 % attire parce qu'il vient du cas UBS, mais il vaut pour cet exemple de job décalable, pas en général.
+</Quiz>
+
+## Faire plus avec moins
+
+### Infrastructures : la preuve par les chiffres
+
+L'exposé cite deux constructeurs qui optimisent l'énergie au niveau du datacenter :
+
+<Compare leftTitle="Dell : des serveurs plus denses et plus sobres" rightTitle="Schneider Electric : piloter le datacenter">
+  <Fragment slot="left">
+    - **60 à 74 %** d'énergie de refroidissement en moins.
+    - **4 fois** plus de GPU par serveur.
+    - **30 %** de performance en plus.
+    - **54 %** d'énergie en moins que la concurrence pour le même volume.
+  </Fragment>
+  <Fragment slot="right">
+    - Des **capteurs et un logiciel DCIM** collectent les mesures du datacenter.
+    - **20 %** d'énergie de refroidissement en moins.
+    - **30 %** de temps de déploiement en moins.
+    - Au total, **30 %** d'économie d'énergie.
+  </Fragment>
+</Compare>
+
+<Callout type="definition" title="DCIM">
+  *Data Center Infrastructure Management* : un logiciel qui centralise les mesures d'un datacenter (températures, consommation électrique, occupation des baies) pour piloter le refroidissement et l'énergie au plus juste.
+</Callout>
+
+### Les hyperscalers comparés
+
+| Indicateur | AWS | Azure | Google Cloud |
+| --- | --- | --- | --- |
+| **PUE 2024** | 1,15 | 1,12 à 1,2 | 1,10 |
+| **Intensité carbone** | 210 gCO₂/kWh | 152 gCO₂/kWh | 100 gCO₂/kWh |
+| **Objectif climat** | Net zéro carbone en 2040 | Carbone négatif en 2030 | Net zéro émission en 2030 |
+| **Stratégie énergie** | Achat d'énergie renouvelable | Renouvelable + retrait de carbone | Énergie décarbonée 24 h sur 24, 7 jours sur 7 |
+| **Outil client** | Customer Carbon Footprint Tool | Emission Impact Dashboard | Carbon Footprint, Region Picker |
+
+<Callout type="definition" title="PUE">
+  Le *Power Usage Effectiveness* est le rapport entre l'énergie totale consommée par un datacenter et celle consommée par les seuls équipements informatiques. Un PUE de 1,10 signifie que pour 100 kWh de calcul, 10 kWh partent dans le refroidissement, l'éclairage et les pertes électriques. Le minimum théorique est 1.
+</Callout>
+
+La différence entre « 24/7 » et « achat de renouvelable » est importante : acheter autant d'électricité verte qu'on en consomme sur l'année n'empêche pas de tourner au gaz un soir sans vent ; viser une énergie décarbonée heure par heure, si. C'est la question de la mesure, qui revient plus loin.
+
+<KeyIdea>Le GreenOps transforme l'engagement environnemental en levier de performance, d'économies et de conformité.</KeyIdea>
+
+### Réglementation et fiscalité : le carbone devient un coût
+
+Les cadres climatiques se traduisent en dépenses pour l'entreprise :
+
+<CardGrid cols={2}>
+  <Card title="ETS" kicker="Marché européen du carbone">Le système d'échange de quotas d'émission (*Emissions Trading System*) : les industriels les plus émetteurs doivent acheter un droit par tonne de CO₂. Son prix a fortement grimpé entre 2009 et 2022.</Card>
+  <Card title="Taxe carbone" kicker="Fiscalité">Un prix fixé par l'État sur les énergies fossiles, qui renchérit l'énergie carbonée.</Card>
+  <Card title="CSRD" kicker="Reporting européen">L'obligation de publier un rapport de durabilité audité, émissions comprises.</Card>
+  <Card title="Loi REEN" kicker="France">La loi visant à **R**éduire l'**E**mpreinte **E**nvironnementale du **N**umérique : sensibilisation, écoconception, durée de vie des terminaux, datacenters moins énergivores, stratégies numériques responsables des territoires.</Card>
+</CardGrid>
+
+<KeyIdea>Avec une réglementation qui transforme le carbone en coût, le GreenOps devient le moyen de transformer une conformité obligatoire en efficacité IT.</KeyIdea>
+
+<DeepDive title="La CSRD revue à la baisse, la loi REEN en détail" level="état-de-l-art">
+  La **loi REEN** est la loi n° 2021-1485 du 15 novembre 2021 ; elle a notamment créé l'obligation pour les grandes collectivités d'adopter une stratégie numérique responsable et un référentiel d'écoconception des services numériques. La **CSRD**, elle, a été largement resserrée par le paquet « Omnibus » proposé par la Commission européenne en février 2025 : report des premières obligations pour les entreprises des vagues suivantes, puis accord politique de décembre 2025 pour réserver l'obligation aux entreprises de plus de 1 000 salariés et 450 M€ de chiffre d'affaires. La pression réglementaire reste réelle pour les grands groupes, mais beaucoup d'entreprises moyennes en sortent : la « pression réglementaire » de l'exposé est donc plus forte pour les grands comptes que pour les ETI.
+</DeepDive>
+
+## Les limites
+
+### Mesurer l'invisible
+
+Pour réduire, il faut mesurer ; or mesurer est difficile. Les émissions se répartissent en trois **scopes** :
+
+<CardGrid cols={3}>
+  <Card title="Scope 1" kicker="Direct">Les émissions des sources possédées par l'entreprise : chaudières, véhicules, groupes électrogènes.</Card>
+  <Card title="Scope 2" kicker="Énergie achetée">Les émissions de la production de l'électricité, de la chaleur ou du froid achetés.</Card>
+  <Card title="Scope 3" kicker="Chaîne de valeur" tone="signal">Toutes les autres émissions, en amont et en aval : fournisseurs, fabrication du matériel, transport, usage des produits. Pour un client du cloud, les serveurs de l'hyperscaler sont ici.</Card>
+</CardGrid>
+
+Trois difficultés s'enchaînent : un **problème de transparence**, qui crée une **dépendance aux fournisseurs** (on ne connaît son scope 3 cloud que par les chiffres de l'hyperscaler) et des **données inexactes et incohérentes** d'un fournisseur à l'autre. Exemple typique : l'entreprise fait tourner un ERP, mais il est **impossible de savoir exactement combien de ressources consomme réellement son application** sur une infrastructure partagée.
+
+<DeepDive title="Mesurer le logiciel : la spécification SCI" level="best-practice">
+  La Green Software Foundation propose le **SCI** (*Software Carbon Intensity*), normalisé en 2024 sous la référence ISO/IEC 21031. Il calcule un taux d'émission par unité fonctionnelle (par utilisateur, par requête, par job) : `SCI = ((E × I) + M) par R`, où E est l'énergie consommée par le logiciel, I l'intensité carbone de l'électricité au moment et au lieu de consommation, M la part d'émissions de fabrication du matériel utilisé, et R l'unité fonctionnelle. Deux intérêts : l'indicateur ne peut baisser qu'en réduisant réellement l'énergie, l'intensité ou le matériel (l'achat de certificats n'y entre pas), et il permet de comparer deux versions d'une même application.
+</DeepDive>
+
+### Le scandale du greenwashing
+
+Microsoft, Amazon, Google, Apple et Meta publient des émissions officielles très basses pour leurs datacenters. Le secret tient dans la méthode de calcul du scope 2 :
+
+<Compare leftTitle="Location-based : le mix réel du réseau" rightTitle="Market-based : ce que l'entreprise achète">
+  <Fragment slot="left">
+    Le datacenter consomme l'électricité du **réseau local**, avec son mix réel (gaz, charbon, nucléaire, renouvelable). On compte les émissions de cette électricité-là.
+  </Fragment>
+  <Fragment slot="right">
+    L'entreprise achète des **contrats et certificats d'énergie renouvelable**, qu'elle déduit de son bilan. Sur le papier, le datacenter devient vert, même s'il consomme physiquement l'électricité du réseau.
+  </Fragment>
+</Compare>
+
+Recalculées en location-based, les émissions réelles des datacenters de ces géants seraient **662 % plus élevées** que leurs chiffres officiels, selon l'analyse reprise par l'exposé (graphique du *Guardian*).
+
+<KeyIdea>Le GreenOps a besoin d'une réalité mesurable, pas d'un reporting optimisé.</KeyIdea>
+
+<DeepDive title="D'où vient le chiffre de 662 %" level="approfondissement">
+  L'analyse du *Guardian* (septembre 2024) compare, pour 2020-2022, les émissions de scope 2 location-based des datacenters de Google, Microsoft, Meta et Apple à leurs chiffres market-based officiels : le total réel serait environ 7,62 fois plus élevé, soit +662 %. Le GHG Protocol impose pourtant depuis 2015 de publier **les deux** chiffres ; l'écart vient de ce que la communication met en avant le market-based, qui intègre les certificats d'énergie renouvelable non liés à la consommation réelle (achetés ailleurs ou à un autre moment). C'est ce qui pousse Google et d'autres vers l'objectif « 24/7 » : faire correspondre chaque heure de consommation à une production décarbonée sur le même réseau.
+</DeepDive>
+
+<Quiz question="Une entreprise affiche « 100 % d'électricité renouvelable » pour son datacenter. Qu'est-ce que cela garantit ?" options={['Que le datacenter ne consomme physiquement que de l\'électricité renouvelable', 'Seulement, le plus souvent, qu\'elle a acheté autant de certificats renouvelables qu\'elle a consommé d\'électricité : un chiffre market-based', 'Que ses émissions location-based sont nulles', 'Que son PUE est égal à 1']} answer={1}>
+  Le chiffre est en général market-based : il dit ce que l'entreprise a acheté, pas ce que le réseau lui a fourni à chaque heure. Le piège est de lire « renouvelable » comme une description physique ; c'est exactement l'écart que révèlent les +662 %.
+</Quiz>
+
+### Pourquoi les organisations peinent
+
+<CardGrid cols={2}>
+  <Card title="Pas de propriétaire" kicker="01">Les responsabilités GreenOps ne sont pas clairement attribuées : **sans propriétaire, pas d'action**. S'y ajoute l'**effet rebond**.</Card>
+  <Card title="Une valeur difficile à mesurer" kicker="02">Quantifier la valeur métier des efforts GreenOps reste difficile, ce qui rend l'investissement dur à justifier.</Card>
+  <Card title="Confondu avec le FinOps" kicker="03">Le GreenOps est souvent vu comme une sous-branche du FinOps. Mais **réduire les coûts ne veut pas toujours dire devenir plus vert**.</Card>
+  <Card title="Peu d'outils et d'incitations" kicker="04">Hors hyperscalers, les entreprises sur cloud privé manquent d'outils GreenOps dédiés et de pression concurrentielle pour les adopter.</Card>
+</CardGrid>
+
+Deux de ces points méritent d'être développés.
+
+L'**effet rebond** : quand une ressource devient plus efficace ou moins chère, on en consomme davantage. Un calcul deux fois moins coûteux en énergie incite à en lancer deux fois plus, et le gain disparaît.
+
+**Coûts et carbone divergent** : déplacer une charge vers une région moins chère peut l'envoyer sur un réseau plus carboné ; à l'inverse, la région la plus verte n'est pas toujours la moins chère. Un tableau de bord FinOps seul ne voit pas la différence.
+
+<KeyIdea>Sans propriétaire, sans indicateurs et sans incitations, le GreenOps reste difficile à exploiter.</KeyIdea>
+
+<DeepDive title="Le paradoxe de Jevons" level="approfondissement">
+  L'effet rebond porte le nom de l'économiste William Stanley Jevons, qui observe en 1865 dans *The Coal Question* que les machines à vapeur plus efficaces de James Watt n'ont pas réduit la consommation de charbon britannique, mais l'ont fait exploser : en rendant la vapeur rentable pour de nouveaux usages, l'efficacité a multiplié la demande. Le numérique en offre des exemples récents : chaque gain d'efficacité des puces d'IA a été absorbé par des modèles plus grands et plus d'usages. D'où l'intérêt de fixer des objectifs en **émissions absolues**, et pas seulement en efficacité (émissions par requête).
+</DeepDive>
+
+## Ce qui pourrait changer la donne
+
+Trois pistes, portées par trois grands acteurs, pourraient lever une partie de ces limites :
+
+<CardGrid cols={3}>
+  <Card title="Une couche de confiance carbone à preuve à divulgation nulle" kicker="IBM" tone="synapse">Vérifier l'empreinte carbone d'un fournisseur sans qu'il expose ses données sensibles. Enjeu : **70 %** des données de la chaîne d'approvisionnement restent inaccessibles pour des raisons de confidentialité.</Card>
+  <Card title="Le carbone comme indicateur de premier rang" kicker="Amazon" tone="synapse">Faire du carbone une variable de décision en temps réel, au même titre que le coût ou la latence. Selon Amazon, son infrastructure est conçue pour être jusqu'à **3,6 fois** plus efficace énergétiquement qu'un datacenter sur site.</Card>
+  <Card title="Le calcul carbon-aware" kicker="Google" tone="synapse">Adapter dynamiquement les charges à l'intensité carbone de l'énergie : **30 à 40 %** d'émissions en moins pour certaines charges.</Card>
+</CardGrid>
+
+<Callout type="definition" title="Preuve à divulgation nulle de connaissance">
+  En anglais *zero-knowledge proof* : une technique cryptographique qui permet de prouver qu'une affirmation est vraie (« mes émissions sont inférieures à tel seuil ») sans révéler les données qui la fondent. Appliquée au carbone, elle permettrait à un fournisseur de prouver son bilan à un client sans dévoiler ses procédés ni ses volumes.
+</Callout>
+
+<KeyIdea>Ces pistes font passer le carbone de la déclaration à la décision au moment de l'exécution.</KeyIdea>
+
+## Conclusion : enfin du concret ?
+
+La réponse de l'exposé est nuancée :
+
+<Compare leftTitle="Oui" rightTitle="Non">
+  <Fragment slot="left">
+    - **Infrastructure et cloud** : des gains réels et mesurés (UBS, constructeurs, hyperscalers).
+    - **Des outils concrets** : planification carbon-aware, tableaux de bord des fournisseurs.
+    - **La pression réglementaire** rend la démarche nécessaire.
+  </Fragment>
+  <Fragment slot="right">
+    - **L'effet rebond** absorbe les gains.
+    - **Moins compétitif** : un coût et un effort pas toujours rentables à court terme.
+    - **Le risque de greenwashing**, tant que la mesure reste optimisée.
+    - **Un périmètre limité** : l'infrastructure et le cloud, pas tout le numérique.
+  </Fragment>
+</Compare>
+
+Verdict des exposants : **pas à la hauteur des attentes**. Le GreenOps est un ensemble de pratiques qui fait du bien à la planète et au budget, mais ce n'est pas encore une solution concrète à l'échelle du problème.
+
+<Quiz question="Pourquoi les exposants concluent-ils que le GreenOps n'est « pas à la hauteur des attentes », malgré des gains réels ?" options={['Parce que ses gains sont nuls', 'Parce que ses gains, réels sur l\'infrastructure, restent limités en périmètre, exposés à l\'effet rebond et au greenwashing, et portés par peu d\'organisations', 'Parce que la réglementation l\'interdit', 'Parce qu\'il coûte toujours plus cher que de ne rien faire']} answer={1}>
+  Les gains existent (9,6 % chez UBS, refroidissement optimisé) : le « non » porte sur l'échelle et la fiabilité, pas sur l'existence des gains. Le piège « gains nuls » caricature la conclusion ; l'exposé dit « pas à la hauteur », pas « inutile ».
+</Quiz>
+
+## À retenir
+
+<Takeaways>
+1. **Le GreenOps** réduit l'empreinte du cloud et de l'infrastructure en optimisant les ressources (éteindre, redimensionner, suivre), entre Green IT et FinOps.
+2. **Trois étapes** : mesurer et nettoyer, optimiser en tenant compte du carbone, gouverner et passer à l'échelle. La ressource la plus verte est celle qu'on n'utilise pas.
+3. **Le carbon-aware décale les jobs flexibles** vers une électricité moins carbonée : UBS gagne environ 9,6 % d'intensité carbone sur un exemple, à énergie égale.
+4. **La mesure est le point faible** : scope 3 opaque, dépendance aux fournisseurs, et écart location-based / market-based (+662 %) qui nourrit le greenwashing.
+5. **Verdict : pas à la hauteur des attentes** : propriété floue, valeur difficile à prouver, confusion avec le FinOps, effet rebond et périmètre limité.
+</Takeaways>

@@ -51,6 +51,8 @@ import LockInCheck from '../viz/LockInCheck.astro';
 import AutonomyGate from '../viz/AutonomyGate.astro';
 import SimulationCost from '../viz/SimulationCost.astro';
 import KillChainControls from '../viz/KillChainControls.astro';
+import CarbonAwareShift from '../viz/CarbonAwareShift.astro';
+import SovereigntySorter from '../viz/SovereigntySorter.astro';
 import CapTheorem from '../viz/CapTheorem.astro';
 import SyncAsync from '../viz/SyncAsync.astro';
 import ApiStyles from '../viz/ApiStyles.astro';
@@ -144,6 +146,8 @@ export const components = {
   AutonomyGate,
   SimulationCost,
   KillChainControls,
+  CarbonAwareShift,
+  SovereigntySorter,
   CapTheorem,
   SyncAsync,
   ApiStyles,

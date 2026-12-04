@@ -1,0 +1,383 @@
+---
+title: La souveraineté numérique pour les nuls
+subtitle: POV 22 · Brian Perret et Raphaël Ye
+subject: pit
+session: 22
+description: "Pourquoi une infrastructure sécurisée peut rester dépendante, les pièges juridiques, financiers et logiciels du SI, et les stratégies d'un DSI : cloud de confiance, portabilité, communs numériques."
+tags: [souveraineté numérique, CLOUD Act, SecNumCloud, vendor lock-in, Kubernetes, communs numériques, DORA, réversibilité]
+objectives:
+  - Distinguer souveraineté et cybersécurité, et expliquer pourquoi un SI sécurisé peut rester dépendant.
+  - Identifier les pièges juridiques, financiers, logiciels et d'IA d'un SI d'entreprise.
+  - Choisir un niveau de cloud (sur site, public, de confiance, souverain) selon le risque que l'on accepte de porter.
+  - Expliquer pourquoi la portabilité et les communs numériques protègent mieux que le multi-cloud.
+  - Segmenter un SI selon sa criticité plutôt que viser une souveraineté totale.
+sources:
+  - label: Exposé POV 22 « La souveraineté pour les nuls ! » — Brian Perret et Raphaël Ye, EPITA SIGL, groupe 3 (4 décembre 2026)
+  - label: CJUE, arrêt C-311/18 « Schrems II » (16 juillet 2020)
+    url: https://curia.europa.eu/juris/liste.jsf?num=C-311/18
+  - label: Conseil d'État, ordonnance n° 450163 du 12 mars 2021 (Doctolib, AWS)
+    url: https://www.conseil-etat.fr/fr/arianeweb/CE/decision/2021-03-12/450163
+  - label: ANSSI, référentiel SecNumCloud 3.2 (2022)
+    url: https://cyber.gouv.fr/secnumcloud-pour-les-fournisseurs-de-services-cloud
+  - label: OpenTofu, « The OpenTofu Manifesto » (août 2023)
+    url: https://opentofu.org/manifesto/
+  - label: CISA, alerte sur la porte dérobée de XZ Utils, CVE-2024-3094 (29 mars 2024)
+    url: https://www.cisa.gov/news-events/alerts/2024/03/29/reported-supply-chain-compromise-affecting-xz-utils-data-compression-library-cve-2024-3094
+updated: 2026-12-04
+---
+
+La souveraineté se pose partout : alimentation, énergie, défense, industrie, et désormais numérique. Pour une entreprise, la question n'est pas abstraite : **qui peut décider à la place de ton système d'information** (lire tes données, couper ton service, tripler ta facture) **et combien de temps survis-tu s'il décide contre toi ?** L'exposé, volontairement pédagogique (« pour les nuls »), avance en cinq phases : de quoi dépend-on, pourquoi la dépendance compte, quelles stratégies, à quel prix, et quel rôle pour le DSI.
+
+<Callout type="note" title="Un exposé d'étudiants, pas un cours magistral">
+  Les chiffres, textes et événements ci-dessous sont ceux de l'exposé, présenté le 4 décembre 2026, et restitués tels quels ; plusieurs portent sur des textes européens annoncés ou proposés en 2026. Quand un point mérite d'être corrigé ou nuancé, un encadré « pour aller plus loin » le signale.
+</Callout>
+
+Quatre objectifs : **distinguer** cybersécurité et souveraineté (une infrastructure sécurisée peut rester stratégiquement dépendante), **évaluer** les vulnérabilités du SI d'entreprise (pièges juridiques, financiers et de chaîne logicielle), **concevoir** des solutions résilientes (environnements portables, communs numériques), et **changer de culture** : passer de consommateur passif de technologie à stratège conscient du risque.
+
+## Phase 1 : de quoi dépend-on ?
+
+### Pourquoi maintenant ?
+
+L'externalisation de l'IT a changé de nature en quinze ans. D'une simple réduction de coûts, elle est devenue une **dépendance systémique** :
+
+<Pipeline steps={[
+  { title: '2010s · Externalisation', caption: 'Une ligne de budget', detail: "L'infrastructure part chez les hyperscalers. La dépendance est économique : l'investissement (CAPEX) devient une dépense de fonctionnement (OPEX)." },
+  { title: '2013 · Snowden', caption: 'La crise de confiance', detail: "Les révélations d'Edward Snowden font prendre conscience de l'interception mondiale des données." },
+  { title: '2018 · CLOUD Act', caption: "L'arme juridique", detail: "La loi américaine formalise une juridiction extraterritoriale sur les données des fournisseurs américains. La dépendance devient une exposition juridique." },
+  { title: '2022 · Ukraine', caption: 'Les sanctions', detail: "Des services IT critiques (ERP, bases de données) sont coupés en Russie : le kill switch est prouvé. La dépendance devient un risque de continuité." },
+  { title: '2024 · IA et puces', caption: "L'étranglement", detail: "Calcul, puces et modèles se concentrent chez quelques acteurs : la dépendance devient stratégique." },
+  { title: '2026 · La loi, et un produit', caption: 'La souveraineté se vend', detail: "Paquet européen pour la souveraineté technologique (CADA, Chips Act 2.0) ; le cloud souverain européen d'AWS ouvre." },
+]} />
+
+<KeyIdea>L'externalisation historique de l'IT est passée de la simple réduction de coûts à une dépendance systémique critique.</KeyIdea>
+
+<Callout type="definition" title="Kill switch">
+  L'interrupteur qui permet à un fournisseur (ou à l'État dont il dépend) de couper à distance un service, une licence ou un compte. En 2022, des éditeurs occidentaux ont suspendu leurs services en Russie : des entreprises ont perdu l'accès à leur ERP ou à leur base de données du jour au lendemain, sans incident technique.
+</Callout>
+
+### Qu'est-ce que la souveraineté ?
+
+La formule de l'exposé : **souveraineté = autonomie de décision**. Elle se joue sur trois couches d'architecture :
+
+<CardGrid cols={3}>
+  <Card title="Technologique" kicker="Portabilité et capacité de sortie" tone="signal">Sommes-nous libres de migrer vers un autre fournisseur ?</Card>
+  <Card title="Opérationnelle" kicker="Administration maîtrisée" tone="signal">Le SI est-il à l'abri d'une intervention d'un opérateur étranger ?</Card>
+  <Card title="Données et droit" kicker="Indépendance juridictionnelle" tone="signal">Où sont stockées les données, qui y a accès, sous quelle juridiction tombent-elles ?</Card>
+</CardGrid>
+
+<KeyIdea>La souveraineté numérique n'est pas un produit binaire que l'on achète : c'est un état d'architecture, un contrôle à travers les frontières juridiques, opérationnelles et techniques.</KeyIdea>
+
+### Souveraineté et cybersécurité
+
+Les deux se recouvrent sans se confondre. La cybersécurité demande **comment protéger** ; la souveraineté demande **qui contrôle**.
+
+```mermaid
+flowchart TB
+  subgraph S[Souveraineté : qui contrôle ?]
+    direction LR
+    s1[Localisation des données et lois] --- s2[Indépendance juridictionnelle] --- s3["Exploitation par du personnel local ou européen"] --- s4[Immunité au CLOUD Act]
+  end
+  subgraph C[Zone commune]
+    direction LR
+    c1[Gestion des accès IAM] --- c2[Gestion des clés KMS] --- c3[Audit et traçabilité]
+  end
+  subgraph Y[Cybersécurité : comment protéger ?]
+    direction LR
+    y1[Chiffrement] --- y2[Détection d'intrusion] --- y3[Pare-feu et WAF] --- y4[Gestion des vulnérabilités] --- y5[Réponse à incident]
+  end
+  S --- C --- Y
+  classDef c fill:var(--signal-soft),stroke:var(--signal);
+  class C c;
+```
+
+Un exemple fait la différence : des données chiffrées et parfaitement protégées chez un fournisseur américain sont **sécurisées**, mais un juge américain peut exiger leur communication ; elles ne sont pas **souveraines**. La zone commune (qui gère les accès, **qui détient les clés**, qui trace) est le point de rencontre.
+
+Le constat des exposants : **le fossé de gouvernance**. La cybersécurité a un responsable dédié (le RSSI) et un budget ; la souveraineté n'a ni l'un ni l'autre, c'est un risque stratégique que personne ne porte.
+
+### La marguerite géopolitique
+
+Chaque grande région a une stratégie numérique, et les fournisseurs héritent de l'ADN stratégique de leur région :
+
+<CardGrid cols={3}>
+  <Card title="États-Unis : dominer le marché" kicker="Exporter des monopoles privés">Exporter des monopoles privés et les standards des hyperscalers. Exemple : JWCC, le contrat cloud de la défense américaine, 9 Md$.</Card>
+  <Card title="Chine : l'autonomie d'État" kicker="Un écosystème fermé">Bâtir un écosystème numérique fermé et contrôlé par l'État. Exemple : la grande muraille numérique, les clones BATX (Baidu, Alibaba, Tencent, Xiaomi).</Card>
+  <Card title="Inde : l'infrastructure publique" kicker="Des couches de base publiques">L'État construit les couches de base qui permettent l'innovation privée. Exemples : Aadhaar (identité numérique), UPI (paiement instantané).</Card>
+  <Card title="Europe : réguler le marché" kicker="La taille du marché comme levier">Utiliser la taille du marché de consommation pour imposer la conformité. Exemples : RGPD, AI Act, DMA.</Card>
+  <Card title="France : la sécurité opérationnelle" kicker="Sous le parapluie européen">Des labels de souveraineté et des programmes d'investissement. Exemples : SecNumCloud, France 2030.</Card>
+</CardGrid>
+
+<KeyIdea>« Nous ne décrivons pas des pays, nous décrivons des stratégies de fournisseurs. » Comprendre l'origine d'un fournisseur est le premier pas pour gérer sa dépendance.</KeyIdea>
+
+## Phase 2 : pourquoi la dépendance compte-t-elle ?
+
+### De quelle souveraineté as-tu vraiment besoin ?
+
+Tous les secteurs ne courent pas le même risque, donc pas la même stratégie. C'est une **modélisation de la menace** appliquée à la souveraineté :
+
+| Secteur | Risque dominant | Objectif | Moyens |
+| --- | --- | --- | --- |
+| **Défense et administrations** | Juridique et cyber, extrême | **Immunité absolue** | SecNumCloud, sites isolés (*darksites*), *air-gap* |
+| **Finance et banque** (régulées par DORA) | Réglementaire, extrême | **Réversibilité technique et portabilité** | Plans de sortie, portabilité, tests de continuité |
+| **Commerce, industrie, services** | Surtout financier : enfermement, hausses de prix | **Architecture agnostique et maîtrise des coûts** | Portabilité Kubernetes, communs numériques, SLA multifournisseurs |
+
+<Callout type="definition" title="Air-gap">
+  Un système *air-gapped* est physiquement isolé de tout réseau extérieur, Internet compris : aucune connexion, donc aucune injonction ni coupure à distance possible, au prix d'une exploitation très lourde.
+</Callout>
+
+<KeyIdea>Ta stratégie de souveraineté doit correspondre aux risques et aux priorités métier de ton secteur.</KeyIdea>
+
+### Les pièges structurels : le droit et l'oligopole
+
+<Compare leftTitle="Le droit extraterritorial" rightTitle="L'oligopole du marché">
+  <Fragment slot="left">
+    **Le risque** : une loi étrangère peut atteindre tes données au-delà de leur lieu d'hébergement physique.
+
+    **33 500+** comptes visés par des ordonnances FISA de contenu chez Microsoft, en six mois.
+
+    **Doctolib, 2021** : les données sont chiffrées avec des clés détenues par un tiers français ; AWS ne peut pas les lire.
+  </Fragment>
+  <Fragment slot="right">
+    **Le risque** : un marché du cloud concentré affaiblit le pouvoir de négociation du client.
+
+    **70 %** du marché européen du cloud est contrôlé par les hyperscalers américains.
+
+    **Le contrat AWS** : même les grands clients acceptent souvent des SLA standardisés, à responsabilité limitée en cas de panne.
+  </Fragment>
+</Compare>
+
+<Callout type="definition" title="FISA et CLOUD Act">
+  Le **FISA** (*Foreign Intelligence Surveillance Act*), notamment sa section 702, autorise le renseignement américain à collecter, via des fournisseurs américains, les communications de personnes non américaines. Le **CLOUD Act** (2018) oblige un fournisseur sous contrôle américain à communiquer les données qu'il détient sur requête de la justice américaine, **où qu'elles soient stockées dans le monde**. Héberger en France chez un fournisseur américain ne protège donc pas de ces lois.
+</Callout>
+
+<KeyIdea>La souveraineté se perd quand on confond le lieu d'hébergement avec l'immunité juridique.</KeyIdea>
+
+<DeepDive title="Schrems II n'a pas « confirmé » le CLOUD Act, et l'affaire Doctolib" level="approfondissement">
+  L'exposé écrit que le CLOUD Act a été « confirmé par Schrems II (2020) ». C'est inexact : l'arrêt **Schrems II** de la Cour de justice de l'Union européenne (16 juillet 2020) ne porte pas sur le CLOUD Act. Il **invalide le Privacy Shield**, l'accord de transfert de données vers les États-Unis, parce que les programmes de surveillance américains (section 702 du FISA, décret 12333) ne garantissent pas une protection équivalente à celle du RGPD. Ce qu'il confirme, c'est l'exposition, pas la loi. Côté Doctolib, le Conseil d'État (ordonnance du 12 mars 2021) a refusé de suspendre le partenariat avec AWS pour la prise de rendez-vous de vaccination contre la Covid, en relevant notamment que les données de santé étaient chiffrées avec des clés détenues par un tiers en France et supprimées au bout de trois mois. La garantie vient des clés, pas de l'hébergeur.
+</DeepDive>
+
+### Les pièges opérationnels : le verrou, la chaîne logicielle, l'IA
+
+<CardGrid cols={3}>
+  <Card title="L'enfermement financier" kicker="Le verrou" tone="signal">**Le risque** : les coûts de changement rendent la sortie économiquement impossible. **+300 à +500 %** de hausse des licences après l'enfermement. **VMware** : de grandes banques ont fait face à des coûts de migration de plusieurs millions d'euros après le changement de licences.</Card>
+  <Card title="La chaîne logicielle" kicker="La dépendance invisible" tone="signal">**Le risque** : une seule dépendance invisible peut compromettre toute la pile. **80+** dépendances open source par application d'entreprise en moyenne. **XZ Utils, 2024** : une porte dérobée cachée dans un petit paquet amont, repérée à la dernière minute.</Card>
+  <Card title="La dépendance cognitive à l'IA" kicker="Le raisonnement externalisé" tone="signal">**Le risque** : la capacité d'IA dépend de modèles, de clouds et de calcul étrangers. **90 %+** des meilleurs modèles tournent sur des clouds américains et des GPU NVIDIA. **Mistral et Microsoft** : les champions européens de l'IA s'appuient encore sur les hyperscalers pour passer à l'échelle.</Card>
+</CardGrid>
+
+<KeyIdea>La souveraineté meurt quand les couches centrales (hyperviseurs, code, logique d'IA) sont des boîtes noires.</KeyIdea>
+
+<DeepDive title="XZ Utils : deux ans de patience" level="terrain">
+  XZ Utils est une bibliothèque de compression présente dans presque toutes les distributions Linux. Un contributeur se présentant comme « Jia Tan » y a gagné la confiance du mainteneur unique, épuisé, sur environ deux ans, jusqu'à devenir co-mainteneur, puis a glissé en février 2024 une porte dérobée visant le serveur SSH (CVE-2024-3094). Elle a été découverte le 29 mars 2024 par Andres Freund, ingénieur chez Microsoft, qui enquêtait sur une lenteur d'une demi-seconde à la connexion SSH, avant que les versions piégées n'atteignent les distributions stables. La leçon rejoint celle des communs : un projet critique porté par une seule personne non financée est une dépendance fragile, même sous licence libre.
+</DeepDive>
+
+<Quiz question="Une entreprise héberge ses données chez un hyperscaler américain, dans une région située à Paris, avec un chiffrement géré par le fournisseur. Est-elle souveraine ?" options={['Oui : les données sont en France', 'Oui : elles sont chiffrées', 'Non : le fournisseur reste soumis au CLOUD Act et détient les clés ; la localisation n\'est pas l\'immunité', 'Non, parce que le chiffrement est interdit en France']} answer={2}>
+  Le lieu d'hébergement ne change pas la juridiction du fournisseur, et le chiffrement ne protège que si l'entreprise (ou un tiers de confiance) détient les clés, comme dans le cas Doctolib. Les deux premières réponses attirent parce qu'elles confondent sécurité et souveraineté : les données sont protégées, mais pas contrôlées.
+</Quiz>
+
+## Phase 3 : quelles stratégies ?
+
+### La souveraineté devient obligatoire
+
+La réglementation européenne transforme la souveraineté d'un choix stratégique en exigence de conformité :
+
+<CardGrid cols={2}>
+  <Card title="NIS2 · 2022" kicker="Responsabilité">Les dirigeants supervisent le risque cyber, de chaîne d'approvisionnement et de tiers. Ils en sont personnellement responsables.</Card>
+  <Card title="DORA · 2022" kicker="Réversibilité">Les entreprises financières doivent prouver leur continuité et une capacité de sortie crédible de leurs fournisseurs IT critiques.</Card>
+  <Card title="SecNumCloud · 2022" kicker="Confiance">La qualification française de cloud à haut niveau de sécurité, avec protection contre l'exposition extraterritoriale.</Card>
+  <Card title="CADA · 2026" kicker="Souveraineté publique">Proposition européenne qui renforce les garanties de souveraineté pour l'usage du cloud par le secteur public.</Card>
+</CardGrid>
+
+<Callout type="definition" title="NIS2, DORA, SecNumCloud">
+  **NIS2** est la directive européenne sur la sécurité des réseaux et des systèmes d'information, étendue à de nombreux secteurs et à leur chaîne d'approvisionnement. **DORA** (*Digital Operational Resilience Act*) est le règlement européen sur la résilience opérationnelle numérique du secteur financier. **SecNumCloud** est le référentiel de l'ANSSI (l'Agence nationale de la sécurité des systèmes d'information) : un prestataire qualifié doit notamment avoir son siège et son contrôle dans l'Union européenne, ce qui le soustrait aux lois extraterritoriales non européennes.
+</Callout>
+
+### Stratégie n° 1 : choisir un cloud, c'est choisir quel droit s'applique
+
+Quatre niveaux, et à chaque niveau un risque différent qu'on garde pour soi :
+
+| | Niveau 0 : sur site | Niveau 1 : cloud public | Niveau 2 : cloud de confiance | Niveau 3 : cloud souverain |
+| --- | --- | --- | --- | --- |
+| **Risque que tu portes** | Opérationnel | Juridique | Technologique | Fonctionnel |
+| **Qui peut lire** | Tes équipes, personne d'autre | Les ingénieurs du fournisseur, sauf si tu détiens les clés (SSE-C) | Le personnel de la coentreprise française | Du personnel européen uniquement, sous règles auditées par l'ANSSI |
+| **Ce que tu obtiens** | Le contrôle total des clés et de l'interrupteur | Innovation maximale, élasticité, puissance brute pour l'IA | Une technologie américaine exploitée sous droit français | L'immunité juridique face au CLOUD Act |
+| **Ta garantie** | Toi-même | Un contrat que tu n'as pas négocié | Un opérateur français, visant SecNumCloud | Une certification auditée par l'État (ANSSI) |
+| **Encore exposé à** | Tout le risque opérationnel, environ 150 jours de délai de livraison du matériel, la pénurie de talents | Le droit extraterritorial, une suspension qui frappe tout le compte, des prix fixés unilatéralement | La propriété intellectuelle reste américaine : si la licence s'arrête, que tourne demain ? | Un catalogue plus restreint, pas d'IA de pointe, du matériel non européen, la viabilité du fournisseur |
+
+<Callout type="definition" title="SSE-C et cloud de confiance">
+  **SSE-C** (*Server-Side Encryption with Customer-provided keys*) : le fournisseur chiffre les données avec une clé que le client fournit à chaque requête et qu'il ne conserve pas. Un **cloud de confiance** associe la technologie d'un hyperscaler américain à une coentreprise de droit français qui l'exploite, pour sortir l'opérateur du champ des lois extraterritoriales.
+</Callout>
+
+<KeyIdea>Aucun de ces modèles n'élimine le risque : ils le redistribuent entre les couches juridique, technique et opérationnelle.</KeyIdea>
+
+<DeepDive title="Les clouds de confiance français" level="approfondissement">
+  Deux coentreprises incarnent le niveau 2 en France : **S3NS**, entre Thales et Google Cloud, et **Bleu**, entre Orange, Capgemini et Microsoft. Toutes deux exploitent la technologie de l'hyperscaler depuis une société de droit français et visent la qualification SecNumCloud. Leur faiblesse est celle que pointe l'exposé : le code reste propriété du partenaire américain, et la continuité du service dépend de la licence qu'il accorde. Le niveau 3 regroupe des acteurs européens qualifiés SecNumCloud sur leur propre technologie, au prix d'un catalogue de services plus restreint.
+</DeepDive>
+
+### Stratégie n° 2 : la portabilité, pas le multi-cloud
+
+<Compare leftTitle="L'erreur courante : le multi-cloud public (AWS + Azure)" rightTitle="Le standard recommandé : la portabilité par Kubernetes">
+  <Fragment slot="left">
+    - Gérer plusieurs API propriétaires **incompatibles**.
+    - **Double** la dépendance et la complexité.
+    - Une **illusion d'architecture**, pas de la souveraineté.
+  </Fragment>
+  <Fragment slot="right">
+    - Tourne **partout** : AWS, OVHcloud, Scaleway, ou des serveurs sur site.
+    - **Un seul** code.
+    - Entièrement portable, **sans enfermement**.
+  </Fragment>
+</Compare>
+
+Pourquoi le multi-cloud échoue-t-il ? Parce qu'une application écrite pour les services propriétaires d'AWS, puis réécrite pour ceux d'Azure, dépend de deux fournisseurs au lieu d'un. La portabilité vient d'une **couche commune** (ici Kubernetes, l'orchestrateur de conteneurs) qui se pose sur n'importe quelle infrastructure : on peut alors partir, et c'est cette possibilité qui rend la négociation possible.
+
+### Stratégie n° 3 : les communs numériques
+
+Trois modèles de propriété, et un seul qui ne peut pas t'être retiré :
+
+<CardGrid cols={3}>
+  <Card title="Propriétaire" kicker="VMware, Oracle…" tone="danger">**Dépendance absolue** : tu paies, tu subis. **Ta sortie** : aucune, sauf à reconstruire toute l'architecture.</Card>
+  <Card title="Open source d'entreprise" kicker="Terraform, HashiCorp" tone="amber">**La promesse** : licence ouverte (MPL 2.0), code public, des années de contributions. **Ce qui s'est passé** : le 10 août 2023, HashiCorp passe à la licence BUSL. Du jour au lendemain, beaucoup d'usages deviennent problématiques, certains illégaux.</Card>
+  <Card title="Communs numériques" kicker="Linux, OpenTofu, Kubernetes" tone="synapse">**Qui possède** : une fondation neutre ; aucune entité ne peut changer la licence seule. **Ce qui s'est passé** : OpenTofu est créé à partir de la dernière version ouverte de Terraform, rejoint la Linux Foundation en septembre 2023, prêt pour la production en janvier 2024.</Card>
+</CardGrid>
+
+<Callout type="definition" title="BUSL">
+  La *Business Source License* est une licence « à source visible » : le code reste lisible, mais son usage en production est restreint (ici, interdit pour proposer un produit concurrent de HashiCorp). Elle n'est pas considérée comme une licence open source.
+</Callout>
+
+Ce n'est pas la licence qui protège, c'est **la gouvernance**. Le test des exposants tient en trois questions :
+
+<Steps>
+1. Y a-t-il des **contributions extérieures** au sponsor principal ?
+2. Existe-t-il une **vraie communauté d'utilisateurs** ?
+3. La communauté a-t-elle **déjà imposé un changement** au mainteneur ?
+</Steps>
+
+**Trois oui : c'est un commun. Moins : c'est l'open source d'un éditeur, et la licence peut se refermer demain.**
+
+<Quiz question="Une entreprise a bâti toute son infrastructure as code sur Terraform en 2022, rassurée par sa licence open source MPL 2.0. Qu'est-ce que l'épisode de 2023 lui apprend ?" options={['Que l\'open source est toujours plus risqué que le propriétaire', 'Que la licence ne suffit pas : un projet contrôlé par un seul éditeur peut changer de licence, seule une gouvernance neutre protège', 'Qu\'il fallait utiliser deux clouds au lieu d\'un', 'Que la BUSL est une licence open source']} answer={1}>
+  HashiCorp possédait le projet : il a pu changer la licence seul. La communauté a dû forker (OpenTofu) et confier le fork à une fondation neutre pour retrouver un commun. Le piège « open source plus risqué » tire la mauvaise leçon : le fork n'a été possible que parce que le code était ouvert, ce qui est impossible avec un logiciel propriétaire.
+</Quiz>
+
+## Phase 4 : combien ça coûte ?
+
+### Les limites de la souveraineté
+
+La souveraineté est un **arbitrage métier** : plus de contrôle protège l'autonomie stratégique, mais crée du coût, de la complexité et un ralentissement de l'innovation.
+
+<CardGrid cols={2}>
+  <Card title="Le coût financier" kicker="1">Investissements d'infrastructure, de migration et d'ingénierie ; des coûts de transition plus élevés.</Card>
+  <Card title="Les compétences" kicker="2">Expertise en plateforme, sécurité et architecture ; un effort de recrutement et de formation.</Card>
+  <Card title="La complexité opérationnelle" kicker="3">Maintenance, intégration et continuité de service ; une responsabilité opérationnelle accrue.</Card>
+  <Card title="Le compromis d'innovation" kicker="4">Un choix plus restreint de services SaaS et PaaS managés ; une mise sur le marché potentiellement plus lente.</Card>
+</CardGrid>
+
+<KeyIdea>L'autonomie a un prix : le DSI doit mettre en balance le coût du contrôle et la performance de l'entreprise.</KeyIdea>
+
+### L'Europe : colonie numérique ou challenger ?
+
+Plus de **80 %** des produits numériques critiques viennent de l'extérieur de l'Union ; trois entreprises américaines détiennent environ **70 %** de son marché du cloud. Sur le papier, une colonie numérique. Mais l'Europe a changé de méthode : de 2018 à 2025, elle ne faisait que **réguler** ; en 2026, elle ajoute **l'argent**.
+
+<Pipeline steps={[
+  { title: '2018 · RGPD', caption: 'Réguler', detail: "Les données personnelles sont protégées ; leurs transferts hors de l'Union sont restreints." },
+  { title: '2024 · NIS2', caption: 'Réguler', detail: "Les dirigeants deviennent responsables de la sécurité de la chaîne d'approvisionnement." },
+  { title: '2025 · DORA, Data Act', caption: 'Réguler', detail: "Plans de sortie prouvés ; droit de changer de fournisseur cloud, fin des frais de sortie de données (egress)." },
+  { title: 'Janv. 2026 · Gigausines d’IA', caption: 'Construire', detail: "Une capacité GPU publique pour cesser de louer le calcul à AWS. Plus de 20 Md€ visés." },
+  { title: 'Avr. 2026 · 180 M€ sur 6 ans', caption: 'Acheter', detail: "Quatre fournisseurs européens remportent le cloud des institutions de l'Union." },
+  { title: '3 juin 2026 · Paquet souveraineté', caption: 'Réguler, construire, acheter', detail: "CADA, première loi cloud européenne contraignante ; Chips Act 2.0 pour le matériel ; stratégie open source et produits de substitution." },
+]} />
+
+Trois leviers se succèdent : **réguler** avec l'arme de la taille du marché, **construire** une politique industrielle (mais avec des GPU NVIDIA), **acheter** en utilisant la commande publique comme levier.
+
+L'analyse des exposants : l'Europe a enfin compris qu'**on ne peut pas réguler une dépendance qu'on ne produit pas**. Mais les gigausines d'IA seront construites avec des GPU NVIDIA : l'étranglement s'est déplacé, il n'a pas disparu. Pour un DSI, il y a pour la première fois quelque chose d'européen à mettre dans un appel d'offres, et **le budget décisif n'est pas celui de Bruxelles, c'est le sien**.
+
+## Phase 5 : quel rôle pour le DSI ?
+
+### D'acheteur passif à architecte stratégique
+
+<Compare leftTitle="Hier : le DSI « acheteur »" rightTitle="Aujourd'hui : le DSI « architecte »">
+  <Fragment slot="left">
+    **Rôle** : externaliser le risque par les achats.
+
+    1. Acheter le leader du marché pour transférer la responsabilité.
+    2. S'appuyer sur des écosystèmes propriétaires et l'enfermement.
+    3. Subir l'inflation des prix et la feuille de route du fournisseur.
+  </Fragment>
+  <Fragment slot="right">
+    **Rôle** : préserver le pouvoir de décision dès la conception.
+
+    1. Cartographier les dépendances et chiffrer les coûts de sortie.
+    2. Bâtir sur des standards ouverts et portables, des systèmes agnostiques.
+    3. Investir le budget IT dans les compétences de développement internes.
+  </Fragment>
+</Compare>
+
+<KeyIdea>La souveraineté exige de passer de la gestion de contrats à la conception d'architecture stratégique.</KeyIdea>
+
+### La souveraineté est une discipline du risque
+
+La souveraineté totale est impossible ; une souveraineté **proportionnée** vient de devenir obligatoire.
+
+<Compare leftTitle="Arrête de demander" rightTitle="Commence à demander">
+  <Fragment slot="left">
+    « **Ce fournisseur est-il souverain ?** » Une question à réponse oui ou non, sans réponse honnête.
+  </Fragment>
+  <Fragment slot="right">
+    « **Quel est mon coût de sortie, en euros et en mois ?** » Un chiffre, qui va dans le registre des risques.
+  </Fragment>
+</Compare>
+
+Le mot honnête n'est pas « souveraineté » mais **autonomie stratégique** : connaître ses dépendances, et choisir celles qu'on accepte.
+
+**Segmenter plutôt que purifier.** Un groupe international ne sera jamais souverain partout : il doit être conforme dans toutes ses juridictions à la fois, et son architecture le montrera. Il découpe donc son SI, selon un ordre de grandeur proposé par les exposants (pas une mesure) :
+
+<Figure caption="Range chaque élément d'une entreprise industrielle fictive dans une zone. Exemples illustratifs ; les pourcentages sont le cadre proposé par l'exposé POV 22.">
+  <SovereigntySorter />
+</Figure>
+
+Trois gestes, **dès lundi** :
+
+<Steps>
+1. **Segmenter et isoler** : cartographier les données par criticité. Tout ne mérite pas un bunker.
+2. **Immuniser** : posséder ses clés ; des sauvegardes isolées et immuables.
+3. **Standardiser et contribuer** : bâtir sur les communs numériques, et les financer.
+</Steps>
+
+Et la suite : **en 2010, nous avons externalisé nos serveurs ; en 2026, nous externalisons notre raisonnement.** La dépendance cognitive à l'IA est le prochain front.
+
+<KeyIdea>La souveraineté ne dépend pas de l'endroit où sont tes données, mais de qui peut décider pour ton système, et du temps que tu tiens s'il décide contre toi.</KeyIdea>
+
+<Quiz question="Selon les exposants, quelle question un DSI doit-il poser à propos d'un fournisseur ?" options={['« Ce fournisseur est-il souverain ? »', '« Quel est mon coût de sortie, en euros et en mois ? »', '« Ce fournisseur est-il le leader du marché ? »', '« Ses données sont-elles hébergées en France ? »']} answer={1}>
+  Le coût de sortie est un chiffre qui entre dans le registre des risques et se compare d'un fournisseur à l'autre. « Est-il souverain ? » attire parce que c'est la question habituelle, mais elle n'a pas de réponse honnête par oui ou non ; et la localisation, on l'a vu, n'est pas l'immunité.
+</Quiz>
+
+## Annexe : les textes à connaître
+
+L'exposé recense les principaux textes, dans leur état au 4 décembre 2026 :
+
+| Texte | Portée |
+| --- | --- |
+| **RGPD** (règl. 2016/679, 2018) | Données personnelles : base légale, droits des personnes, restrictions des transferts hors UE |
+| **NIS2** (dir. 2022/2555, 2024) | Gestion du risque cyber des entités essentielles, étendue à la chaîne d'approvisionnement, responsabilité des dirigeants |
+| **DORA** (règl. 2022/2554, 2025) | Finance : résilience opérationnelle, supervision des prestataires IT critiques, plans de sortie prouvés |
+| **Data Act** (règl. 2023/2854, 2025) | Droit de changer de fournisseur cloud : clauses de sortie et fin des frais de sortie de données |
+| **Cyber Resilience Act** (règl. 2024/2847, 2027) | Obligations de sécurité des produits numériques, dont une nomenclature logicielle (SBOM) |
+| **AI Act** (règl. 2024/1689) | Règles fondées sur le risque, des usages interdits aux obligations des modèles à usage général |
+| **DMA** (règl. 2022/1925) | Obligations des plateformes « contrôleurs d'accès » : interopérabilité, pas d'autopréférence |
+| **CADA** (proposé en juin 2026) | *Cloud and AI Development Act* : première loi cloud européenne contraignante, pour le secteur public et non les entreprises privées |
+| **Chips Act 2.0** (proposé en juin 2026) | Capacités de production de semi-conducteurs, la chaîne sous le calcul |
+| **Stratégie open source de l'UE** (juin 2026) | Financement public de produits européens de substitution et des communs dont l'UE dépend |
+| **CLOUD Act** (États-Unis, 2018) | Oblige les fournisseurs sous contrôle américain à communiquer les données détenues, où qu'elles soient |
+| **FISA § 702** (États-Unis, expiré le 12 juin 2026 selon l'exposé) | Collecte de renseignement sur des non-Américains via des fournisseurs américains ; la collecte continue sous les ordonnances existantes |
+| **Schrems II** (CJUE C-311/18, 2020) | Invalide le Privacy Shield : transferts vers les États-Unis au cas par cas, avec garanties supplémentaires |
+| **SecNumCloud 3.2** (ANSSI, 2022) | Qualification française, pas une loi : siège et contrôle dans l'UE, opérateur soustrait au droit non européen |
+| **Chine** : CSL, DSL, PIPL (2017-2021) | Stockage local pour les opérateurs critiques ; tout transfert transfrontalier soumis à une évaluation de sécurité |
+| **Inde** : DPDP Act (2023), règles RBI (2018) | Données personnelles fondées sur le consentement ; données de paiement conservées sur le sol indien |
+
+## À retenir
+
+<Takeaways>
+1. **Souveraineté = autonomie de décision**, sur trois couches (technologique, opérationnelle, données et droit). Ce n'est pas la cybersécurité : un SI protégé peut rester dépendant, et la souveraineté n'a souvent ni responsable ni budget.
+2. **Les pièges** : le droit extraterritorial (CLOUD Act, FISA : l'hébergement n'est pas l'immunité), l'oligopole, l'enfermement financier (VMware), la chaîne logicielle (XZ Utils), la dépendance à l'IA.
+3. **Choisir un cloud, c'est choisir son droit** : sur site, public, de confiance ou souverain, chaque niveau redistribue le risque sans l'éliminer.
+4. **La portabilité (Kubernetes) plutôt que le multi-cloud, les communs plutôt que l'open source d'éditeur** : c'est la gouvernance, pas la licence, qui protège (Terraform, OpenTofu).
+5. **Segmenter plutôt que purifier** (environ 5 / 15 / 80) et demander son coût de sortie en euros et en mois : le DSI passe d'acheteur à architecte.
+</Takeaways>
