@@ -1,0 +1,389 @@
+---
+title: Pourquoi la course aux supercalculateurs ?
+subtitle: POV 03 · Maxence Larche et Thibault Briens
+subject: pit
+session: 3
+description: "Ce qu'est un supercalculateur, pourquoi États et industriels se disputent la première place, les quatre moteurs de la course, ses limites physiques, le quantique, et ce qu'un DSI doit en faire."
+tags: [supercalculateur, HPC, Top500, exaflop, géopolitique, simulation, informatique quantique, souveraineté]
+objectives:
+  - Expliquer ce qu'est un supercalculateur, et en quoi il diffère d'un datacenter d'IA.
+  - Expliquer pourquoi la montée en puissance du calcul prend la forme d'une course.
+  - Peser les quatre moteurs de la course (science, économie, défense, souveraineté).
+  - Juger si l'informatique quantique rend les supercalculateurs obsolètes.
+  - Choisir, pour une entreprise, entre posséder, louer, partager ou consommer du calcul.
+sources:
+  - label: Exposé POV 03 « Why the race for supercomputers? » — Maxence Larche et Thibault Briens, EPITA SIGL 2027 (15 octobre 2026)
+  - label: Top500, « The Linpack Benchmark » et listes semestrielles
+    url: https://www.top500.org/project/linpack/
+  - label: Edward N. Lorenz, « Deterministic Nonperiodic Flow », Journal of the Atmospheric Sciences (1963)
+    url: https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2
+  - label: ECMWF, « Ensemble forecasting »
+    url: https://www.ecmwf.int/en/about/media-centre/focus/2017/fact-sheet-ensemble-weather-forecasting
+  - label: NIST, « NIST Releases First 3 Finalized Post-Quantum Encryption Standards » (13 août 2024)
+    url: https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards
+  - label: GENCI et EuroHPC, accès des industriels au calcul intensif
+    url: https://eurohpc-ju.europa.eu/access-our-supercomputers_en
+  - label: Feng Pan, Keyang Chen et Pan Zhang, « Solving the Sampling Problem of the Sycamore Quantum Circuits », Physical Review Letters (2022)
+    url: https://doi.org/10.1103/PhysRevLett.129.090502
+updated: 2026-12-04
+---
+
+Une poignée de machines, chacune grande comme un terrain de sport et gourmande comme une petite ville, se disputent tous les six mois le titre de calculateur le plus puissant du monde. Pourquoi des États y engloutissent-ils des centaines de millions, et pourquoi l'appelle-t-on une **course** plutôt qu'un simple progrès technique ? L'exposé traite la question comme un **diagnostic** : une question « pourquoi » appelle des causes, que l'on teste une par une, avant de trancher et d'en tirer une recommandation pour l'entreprise.
+
+<Callout type="note" title="Un exposé d'étudiants, pas un cours magistral">
+  Les chiffres, classements et événements ci-dessous sont ceux de l'exposé, présenté le 15 octobre 2026 ; ils sont restitués tels quels. Quand un point mérite d'être corrigé ou nuancé, un encadré « pour aller plus loin » le signale.
+</Callout>
+
+L'exposé suit cinq étapes, qui sont aussi ses cinq objectifs : **expliquer** ce qu'est un supercalculateur (et ce qu'il n'est pas), **comprendre** pourquoi c'est une course, **peser** quatre hypothèses sur ses moteurs, **juger** si le quantique change la donne, et **conseiller** un DSI.
+
+## La machine
+
+### Un outil industriel du quotidien
+
+Le fil rouge de l'exposé est le **démon de Laplace**. En 1814, le mathématicien Pierre-Simon de Laplace imagine une intelligence qui connaîtrait la position et la vitesse de chaque particule de l'univers, ainsi que les lois qui les gouvernent : pour elle, « l'avenir, comme le passé, serait présent à ses yeux ». Un supercalculateur est une tentative, modeste, de construire ce démon : **appliquer les lois de la physique à l'état présent pour calculer l'état futur**.
+
+Chaque secteur veut son petit démon de Laplace, pour deux usages : la **prédiction** (que va-t-il se passer ?) et la **simulation** (que se passerait-il si… ?). Simuler avant de construire, de tester ou de décider coûte bien moins cher que le prototype réel.
+
+<CardGrid cols={3}>
+  <Card title="Énergie" kicker="Eni · TotalEnergies">Imager le sous-sol, stocker le CO₂, concevoir des batteries.</Card>
+  <Card title="Aéronautique" kicker="Airbus · Safran · Thales">Aérodynamique, acoustique, tenue des structures.</Card>
+  <Card title="Automobile" kicker="Renault · Valeo · Michelin">Crash tests virtuels, conception multiphysique.</Card>
+  <Card title="Chimie" kicker="L'Oréal · IFPEN">Molécules et formulation.</Card>
+  <Card title="Météo" kicker="Météo-France · ECMWF">Prévisions, jumeaux numériques de la Terre.</Card>
+  <Card title="Finance" kicker="Banques · assureurs">Mesurer le risque sur des millions de scénarios.</Card>
+</CardGrid>
+
+Septième secteur, à part : la **défense**, où le calcul garantit des armes nucléaires sans essai réel (CEA en France, NNSA aux États-Unis). Il revient plus loin comme hypothèse à part entière.
+
+### Des milliers d'ordinateurs qui n'en font qu'un
+
+Comment calcule-t-on l'avenir ? On découpe l'espace simulé en **cellules** (un maillage), on applique les lois physiques à chaque cellule, et on avance dans le temps pas à pas. Chaque cellule a besoin de l'état de ses voisines : c'est pour cela qu'un supercalculateur n'est pas une simple pile de serveurs.
+
+L'exposé prend l'exemple d'**El Capitan**, n° 2 mondial au Lawrence Livermore National Laboratory (États-Unis) :
+
+```mermaid
+flowchart TB
+  subgraph E[El Capitan, de la puce au système]
+    direction LR
+    A["Puce<br/>CPU + GPU + mémoire<br/>dans un même boîtier"] --> B["Nœud<br/>4 puces"]
+    B --> C["Armoire<br/>128 nœuds<br/>refroidis à l'eau"]
+    C --> D["Système<br/>11 136 nœuds<br/>environ 30 MW"]
+  end
+  N["Réseau : chaque nœud parle à ses voisins, en permanence"] -.-> E
+  classDef net fill:var(--signal-soft),stroke:var(--signal);
+  class N net;
+```
+
+<KeyIdea>Le réseau transforme une foule d'ordinateurs en une seule machine.</KeyIdea>
+
+Le parallélisme a connu **quatre époques**. Quand la fréquence des processeurs a cessé de grimper, on a multiplié les cœurs à la place :
+
+| Époque | Architecture | Idée |
+| --- | --- | --- |
+| 1976 | Vectorielle | Un processeur applique la même opération à toute une série de nombres d'un coup |
+| Années 1990 | Massivement parallèle | Des milliers de processeurs ordinaires reliés par un réseau |
+| Années 2010 | CPU + GPU | Les GPU, conçus pour l'image, prennent en charge l'essentiel du calcul |
+| 2024 | APU | CPU, GPU et mémoire réunis dans un même boîtier (la puce d'El Capitan) |
+
+Selon l'exposé, le n° 1 de 2026 marque un retour à une machine **sans GPU, uniquement à base de CPU**.
+
+<Callout type="definition" title="APU">
+  *Accelerated Processing Unit* : une puce qui réunit cœurs CPU et cœurs GPU, et ici leur mémoire, dans un même boîtier. On évite ainsi de recopier les données d'une mémoire à l'autre, ce qui coûte du temps et de l'énergie.
+</Callout>
+
+Derrière les machines, un écosystème concentré :
+
+<CardGrid cols={3}>
+  <Card title="Fabricants de matériel" kicker="Les composants">**Puces** : AMD, NVIDIA, Intel. **Fonderie** : TSMC. **Mémoire HBM** : SK hynix, Samsung, Micron.</Card>
+  <Card title="Intégrateurs" kicker="Les assembleurs">HPE (Cray), Bull, Lenovo, Fujitsu, Dell, NEC.</Card>
+  <Card title="Les métiers" kicker="Les gens derrière">Ingénieur simulation, architecte HPC, *research software engineer*, ingénieur DevOps HPC.</Card>
+</CardGrid>
+
+<Callout type="definition" title="HPC et HBM">
+  **HPC** (*High-Performance Computing*) désigne le calcul haute performance, le domaine des supercalculateurs. **HBM** (*High Bandwidth Memory*) est une mémoire empilée en couches juste à côté de la puce, qui offre un débit bien supérieur à la mémoire classique.
+</Callout>
+
+### Mêmes puces, missions divergentes
+
+Un supercalculateur et un datacenter d'IA utilisent les mêmes familles de puces. Pourtant, les grands modèles d'IA commerciaux ne sont pas entraînés sur les supercalculateurs nationaux, parce que les deux machines ne font pas le même métier :
+
+| | Supercalculateur | Datacenter d'IA |
+| --- | --- | --- |
+| **Mission** | Simuler des lois physiques | Entraîner et servir des modèles statistiques |
+| **Précision** | FP64 | FP8, FP4 |
+| **Usage** | Partagé par des milliers de projets | Quelques modèles, un seul propriétaire |
+| **Réseau** | Petits messages : la latence d'abord | Échanges énormes : le débit d'abord |
+| **Propriétaire** | États, recherche, quelques industriels | Entreprises privées |
+| **Ce qu'il « sait »** | Des lois, comme le démon de Laplace | Des exemples, comme un modèle statistique |
+
+La précision explique beaucoup. **FP64** désigne un nombre à virgule flottante codé sur 64 bits, environ 16 chiffres significatifs : une simulation qui enchaîne des milliards de pas accumule les erreurs d'arrondi, il lui faut donc cette précision. Un réseau de neurones tolère très bien des nombres grossiers sur **8 ou 4 bits** (FP8, FP4), qui se calculent beaucoup plus vite et prennent moins de mémoire.
+
+<KeyIdea>À partir d'ici, la course étudiée est celle de la simulation, pas celle de l'IA.</KeyIdea>
+
+<Quiz question="Pourquoi n'entraîne-t-on pas les grands modèles d'IA commerciaux sur les supercalculateurs nationaux, alors qu'ils ont les mêmes familles de puces ?" options={['Parce que les supercalculateurs sont trop lents', 'Parce que les deux machines sont optimisées pour des missions différentes : précision FP64 et latence contre FP8 et débit, partage contre propriétaire unique', 'Parce que la loi interdit d\'entraîner une IA sur une machine publique', 'Parce que les supercalculateurs n\'ont pas de GPU']} answer={1}>
+  Les puces se ressemblent, mais tout le reste diverge : la précision des calculs, la conception du réseau, le mode de partage et le propriétaire. Un supercalculateur partagé par des milliers de projets scientifiques ne peut pas être monopolisé des mois par un seul entraînement. Le piège « trop lents » attire parce qu'on compare souvent les deux en FLOPS, mais ce ne sont pas les mêmes FLOPS (FP64 contre FP8).
+</Quiz>
+
+## La course
+
+### Un tableau d'affichage qui change de mains
+
+Le classement de référence est le **Top500**, publié deux fois par an (juin et novembre), qui range les 500 machines les plus puissantes déclarées. L'unité de la course est le **FLOPS** (*floating-point operations per second*), le nombre d'opérations sur des nombres à virgule par seconde.
+
+<CardGrid cols={3}>
+  <Stat value="10¹²" label="téraflop" hint="ASCI Red, 1997" />
+  <Stat value="10¹⁵" label="pétaflop" hint="Roadrunner, 2008" />
+  <Stat value="10¹⁸" label="exaflop" hint="Frontier, 2022" />
+</CardGrid>
+
+Pour se représenter un exaflop : si les 8 milliards d'humains faisaient chacun un calcul par seconde, il leur faudrait environ **4 ans** pour faire ce qu'une machine exaflopique fait en une seconde.
+
+De juin 2002 à juin 2026, la première place passe de main en main entre **trois pays**, ce qui est exactement l'allure d'une course :
+
+| Période | N° 1 | Pays |
+| --- | --- | --- |
+| 2002-2004 | Earth Simulator | Japon |
+| 2004-2010 | BlueGene/L, Roadrunner, Jaguar | États-Unis |
+| 2010 | Tianhe-1A | Chine |
+| 2011 | K | Japon |
+| 2012 | Sequoia, Titan | États-Unis |
+| 2013-2017 | Tianhe-2, TaihuLight | Chine |
+| 2018-2019 | Summit | États-Unis |
+| 2020-2021 | Fugaku | Japon |
+| 2022-2025 | Frontier, El Capitan | États-Unis |
+| Juin 2026 | LineShine | Chine |
+
+<Figure caption="Podium du Top500 de juin 2026, en exaflops · Source : exposé POV 03">
+  <BarChart unit=" EF" data={[{ label: 'LineShine (Chine)', value: 2.2, highlight: true }, { label: 'El Capitan (États-Unis)', value: 1.81 }, { label: 'Frontier (États-Unis)', value: 1.35 }]} />
+</Figure>
+
+Les titres de 2025-2026 retenus par l'exposé, du plus ancien au plus récent :
+
+- **Septembre 2025** : JUPITER, première machine exaflopique européenne, ouvre en Allemagne.
+- **Novembre 2025** : EuroHPC (l'entreprise commune européenne du calcul haute performance) signe pour **Alice Recoque**, machine française construite par Bull avec des puces AMD.
+- **Mars 2026** : l'État français finalise le rachat de **Bull**.
+- **Juin 2026** : la Chine reprend la première place avec **LineShine**.
+
+<DeepDive title="Comment le Top500 mesure-t-il la puissance ?" level="approfondissement">
+  Le Top500 classe les machines selon **HPL** (*High-Performance Linpack*), un test qui résout un très grand système d'équations linéaires en FP64. Il publie deux valeurs : **Rpeak**, la puissance théorique maximale, et **Rmax**, celle réellement atteinte sur HPL, qui sert au classement. Deux limites à garder en tête. D'abord, HPL récompense le calcul brut et sollicite peu le réseau et la mémoire, contrairement aux vraies simulations : d'où des tests complémentaires comme HPCG. Ensuite, le classement est **déclaratif** : une machine non soumise n'y figure pas, ce que l'exposé exploite plus loin (machines chinoises retirées du classement en 2021, machines industrielles non listées).
+</DeepDive>
+
+### Une course, parce que seule l'avance compte
+
+La demande de calcul, seule, produirait une croissance régulière. Quatre mécanismes la transforment en course :
+
+<CardGrid cols={2}>
+  <Card title="Avantage relatif" kicker="01">Ce qui compte, c'est d'être plus rapide que le rival. En 2002, le Japon a cinq fois d'avance avec Earth Simulator : le prestige américain encaisse le choc, surnommé « Computenik » (en écho au Spoutnik de 1957).</Card>
+  <Card title="Obsolescence rapide" kicker="02">Une avance fond en quelques années. Roadrunner, n° 1 mondial en 2008, est éteint en 2013.</Card>
+  <Card title="Offre rare" kicker="03">Peu de fournisseurs, donc l'accès devient une arme : un seul fabricant de machines de lithographie EUV (ASML), une fonderie dominante (TSMC).</Card>
+  <Card title="Action, réaction" kicker="04">Chaque coup déclenche une riposte : États-Unis contre Chine, de 2015 à 2026.</Card>
+</CardGrid>
+
+Le quatrième mécanisme se lit comme une partie d'échecs :
+
+<Pipeline steps={[
+  { title: '2015 · Les États-Unis', caption: 'Bloquent les puces Intel', detail: "Washington interdit la vente de processeurs Intel aux centres chinois qui exploitent Tianhe-2." },
+  { title: '2017 · La Chine', caption: 'Tianhe-2A, accélérateurs chinois', detail: "La machine est mise à jour avec des accélérateurs conçus en Chine." },
+  { title: '2019-2021 · Les États-Unis', caption: 'Sanctionnent les constructeurs HPC chinois', detail: "Plusieurs fabricants et centres de calcul chinois sont placés sur liste noire." },
+  { title: '2021 · La Chine', caption: 'Garde ses machines exaflopiques hors du Top500', detail: "Elle ne soumet plus ses machines les plus puissantes au classement : ne rien montrer, c'est ne rien donner à sanctionner." },
+  { title: '2022 · Les États-Unis', caption: 'Définissent « supercalculateur » dans leurs règles d\'export', detail: "Les règles d'exportation visent désormais explicitement les supercalculateurs et les puces qui servent à les construire." },
+  { title: '2026 · La Chine', caption: 'LineShine n° 1, sans puce américaine', detail: "Selon l'exposé, la Chine reprend la première place avec une machine sans composant américain." },
+]} />
+
+<KeyIdea>L'avance est relative, éphémère et disputée : c'est ce qui fait une course.</KeyIdea>
+
+## Quatre hypothèses sur les moteurs de la course
+
+### Hypothèse 1 : « on court parce que la science a toujours besoin de plus de calcul »
+
+L'appétit de la science est réel, et il croît plus vite qu'on ne le croit. **Rendre une simulation 3D deux fois plus fine coûte 16 fois plus** : deux fois plus de cellules dans chacune des trois dimensions (2 × 2 × 2 = 8), et des pas de temps deux fois plus courts pour que l'information ne « saute » pas une cellule (× 2).
+
+Le **chaos** multiplie encore le besoin. Une infime erreur sur l'état initial grossit au fil de la simulation : au lieu d'une prévision, le Centre européen de prévision météorologique (ECMWF) en calcule **51** à chaque fois, en perturbant légèrement le point de départ, pour estimer l'éventail des futurs possibles.
+
+<Figure caption="Joue sur la finesse du maillage, la dimension et l'ensemble de prévisions : le coût s'envole bien plus vite que la précision gagnée.">
+  <SimulationCost />
+</Figure>
+
+La course sert aussi de **laboratoire** : la puce d'El Capitan (2024) équipe deux ans plus tard le supercalculateur industriel HPC7 d'Eni (2026), et la course a popularisé le refroidissement liquide et les *chiplets* (puces assemblées à partir de petits blocs).
+
+Mais la science **coopère** : Destination Earth, le jumeau numérique de la planète voulu par l'Union européenne, tourne sur cinq machines dans cinq pays. Si la science seule menait le jeu, il n'y aurait pas besoin d'être premier.
+
+<KeyIdea>La science est le carburant de la course, pas son moteur.</KeyIdea>
+
+<DeepDive title="Le chaos, de Lorenz aux prévisions d'ensemble" level="approfondissement">
+  En 1963, le météorologue Edward Lorenz découvre qu'un modèle atmosphérique très simplifié, relancé avec une valeur arrondie au millième, diverge complètement au bout de quelques semaines simulées : c'est la **sensibilité aux conditions initiales**, popularisée sous le nom d'« effet papillon ». La conséquence pratique est que plus de puissance ne repousse pas indéfiniment l'horizon de prévision. La réponse des météorologues a été la **prévision d'ensemble** : l'ECMWF lance un membre de contrôle et 50 membres perturbés, et la dispersion des résultats indique la confiance qu'on peut accorder à la prévision.
+</DeepDive>
+
+### Hypothèse 2 : « on court parce que ça rapporte »
+
+L'argent circule dans une chaîne à trois maillons :
+
+<CardGrid cols={3}>
+  <Card title="Les États paient" kicker="Qui paie">Environ **600 M$** par machine exaflopique américaine, **500 M€** pour JUPITER.</Card>
+  <Card title="Les fournisseurs vendent" kicker="Qui vend">HPE construit **6 des 10** premières machines ; les puces sortent de chez TSMC.</Card>
+  <Card title="L'industrie gagne" kicker="Qui gagne" tone="signal">Moins de prototypes, mise sur le marché plus rapide. Les chiffres de retour sur investissement restent discutés.</Card>
+</CardGrid>
+
+L'adage des constructeurs automobiles s'applique : *win on Sunday, sell on Monday*, gagner la course le dimanche pour vendre la voiture le lundi. La puce d'El Capitan (2024) équipe aujourd'hui le HPC7 d'Eni (2026).
+
+Les industriels, eux, courent pour la **capacité**, pas pour la première place. Deux pétroliers du même secteur le montrent :
+
+<Figure caption="Capacité des supercalculateurs de chaque entreprise listés au Top500 de juin 2026, en pétaflops · Non comptés : Pangea 4 et Pangea 5 (2027) de TotalEnergies, non listés, ni la capacité louée ou partagée · Source : exposé POV 03">
+  <BarChart unit=" PF" data={[{ label: 'Eni', value: 1049, highlight: true }, { label: 'TotalEnergies', value: 18 }]} />
+</Figure>
+
+La comparaison dit surtout que les stratégies diffèrent : Eni affiche sa puissance, TotalEnergies ne liste pas ses machines récentes ou loue sa capacité.
+
+<KeyIdea>L'économie suit la course au sommet, et mène la course en dessous.</KeyIdea>
+
+### Hypothèse 3 : « on court pour la défense »
+
+En janvier 1996, la France réalise son dernier essai nucléaire. Pour continuer à garantir ses armes sans les essayer, elle lance la même année le programme **Simulation** du CEA :
+
+<Steps>
+1. **1996** : dernier essai français, lancement du programme Simulation.
+2. **2014** : le **Laser Mégajoule** valide expérimentalement les modèles physiques.
+3. **2021** : mise en service du supercalculateur **EXA1**.
+4. **2026** : trente ans de dissuasion sans essai.
+</Steps>
+
+Les États-Unis suivent la même logique : leur dernier essai date de 1992, et **El Capitan**, n° 2 mondial (environ 600 M$, environ 30 MW), garantit l'arsenal américain, pour l'essentiel en travaux classifiés. En octobre 2025, Donald Trump a ordonné de reprendre des essais ; aucun n'a été nucléaire à ce jour, selon l'exposé. Et en 2021, Washington sanctionne sept entités chinoises du calcul intensif en invoquant explicitement les armes nucléaires et hypersoniques.
+
+<KeyIdea>Là où les essais ont cessé, le supercalculateur devient la garantie.</KeyIdea>
+
+### Hypothèse 4 : « on court pour ne dépendre de personne »
+
+Personne ne construit le démon seul. Ses organes viennent de pays qui se méfient les uns des autres :
+
+```mermaid
+flowchart TB
+  subgraph S[Conception et outils]
+    direction LR
+    US["États-Unis<br/>conception des puces"]
+    UK["Royaume-Uni<br/>architecture Arm"]
+    NL["Pays-Bas<br/>lithographie EUV"]
+    FR["France<br/>intégration, Bull"]
+  end
+  subgraph T[Matières et fabrication]
+    direction LR
+    CN["Chine<br/>99 % du gallium"]
+    KR["Corée<br/>mémoire HBM"]
+    TW["Taïwan<br/>fabrication, TSMC"]
+  end
+  S --> M((Un supercalculateur))
+  T --> M
+  classDef m fill:var(--signal-soft),stroke:var(--signal);
+  class M m;
+```
+
+Chaque bloc compense ses dépendances à sa manière :
+
+| Qui | Stratégie selon l'exposé |
+| --- | --- |
+| **Chine** | N° 1 sans puce américaine, avec des cœurs Arm, au prix de 42 MW (El Capitan : 30) |
+| **Europe** | Puces américaines à l'intérieur ; son propre processeur (Rhea1) a quatre ans de retard |
+| **Japon** | Puce Arm maison dans Fugaku, mais NVIDIA dans FugakuNEXT |
+| **États-Unis** | Conçoivent les puces, mais dépendent de TSMC, d'ASML et d'une mémoire HBM surtout coréenne |
+
+<KeyIdea>Personne n'est indépendant, alors tout le monde court pour dépendre moins.</KeyIdea>
+
+<Quiz question="La Chine reprend la première place en 2026 avec une machine qui consomme 42 MW contre 30 pour El Capitan. Quelle hypothèse ce détail illustre-t-il le mieux ?" options={['H1 : la science a besoin de plus de calcul', 'H2 : le calcul rapporte', 'H4 : courir pour dépendre moins, quitte à payer plus cher en énergie', 'Le prestige est la cause principale']} answer={2}>
+  Une machine sans puce américaine, privée des composants les plus efficaces, consomme davantage pour une puissance comparable : c'est le prix de l'autonomie. Le prestige attire parce que la première place se voit, mais l'exposé le range comme vitrine, pas comme cause.
+</Quiz>
+
+## Les limites : trois murs arrêtent le démon
+
+Pour prédire, le démon doit **connaître** le présent, s'en **souvenir** et **calculer** à temps. Chaque besoin bute sur un mur, un venu de la nature et deux venus de l'ingénierie :
+
+<CardGrid cols={3}>
+  <Card title="Le chaos" kicker="1 · Connaître le présent" tone="danger">Environ **deux semaines** de prévisibilité météo, quelle que soit la machine. **Aucune machine ne le supprime.**</Card>
+  <Card title="La mémoire" kicker="2 · S'en souvenir" tone="amber">Déplacer une donnée coûte bien plus d'énergie que calculer avec. **Le packaging et la lumière** (liaisons optiques) l'abaissent.</Card>
+  <Card title="L'énergie" kicker="3 · Calculer à temps" tone="amber">Un zettaflop (10²¹) au meilleur rendement actuel demanderait environ **13,6 GW**, l'équivalent d'une dizaine de réacteurs nucléaires. **Une limite de coût, pas de physique.**</Card>
+</CardGrid>
+
+<KeyIdea>La lumière déplacera nos données ; elle ne prédira pas le chaos.</KeyIdea>
+
+## Le quantique rend-il les supercalculateurs obsolètes ?
+
+Non, répond l'exposé : **la course se dédouble**. Le calcul classique continue de simuler le monde ; le quantique ouvre une seconde course, d'abord pour les secrets.
+
+<Compare leftTitle="Classique : simule le monde" rightTitle="Quantique : d'abord pour les secrets">
+  <Fragment slot="left">
+    - **2026** : LineShine, 2,2 exaflops.
+    - **2027** : Alice Recoque (France).
+    - **2028** : Discovery (États-Unis).
+
+    **Restera irremplaçable** pour la météo, le crash, la mécanique des fluides : trop de données à faire entrer et sortir d'une machine quantique.
+  </Fragment>
+  <Fragment slot="right">
+    - **2024** : Google Willow, 105 qubits physiques (livré).
+    - **2025** : Quantinuum Helios, 98 qubits physiques (livré).
+    - **2029** : IBM Starling, 200 qubits logiques (annoncé).
+    - **2032** : PROQCIMA (France), 128 qubits logiques (annoncé).
+    - **2033** : IBM Blue Jay, 2 000 qubits logiques (annoncé).
+
+    **Saura faire** : chimie, matériaux, certaines optimisations, et casser des codes.
+  </Fragment>
+</Compare>
+
+<Callout type="definition" title="Qubit physique et qubit logique">
+  Un **qubit physique** est un composant réel, très sensible au bruit, qui se trompe souvent. Un **qubit logique** est un qubit fiable obtenu en combinant de nombreux qubits physiques avec un code de correction d'erreurs. Ce sont les qubits logiques qui permettent des calculs utiles : 200 qubits logiques représentent bien plus que 105 qubits physiques.
+</Callout>
+
+Le classique joue aussi l'**arbitre** : en 2019, Google affirme que son processeur quantique a réalisé en quelques minutes un calcul qui prendrait 10 000 ans à un supercalculateur. En 2022, des chercheurs le refont en **15 heures sur 512 GPU**. Chaque annonce de « suprématie quantique » est donc vérifiée, et parfois rattrapée, par des machines classiques mieux programmées.
+
+<KeyIdea>Le classique continue de simuler le monde ; le quantique ouvre une seconde course, d'abord pour les secrets.</KeyIdea>
+
+<DeepDive title="Pourquoi « d'abord pour les secrets » ?" level="approfondissement">
+  L'algorithme de Shor (1994) permettrait à un ordinateur quantique assez grand de factoriser de grands nombres et de calculer des logarithmes discrets, donc de casser RSA et la cryptographie sur courbes elliptiques qui protègent aujourd'hui les échanges sur Internet. D'où le risque « *harvest now, decrypt later* » : un adversaire peut enregistrer aujourd'hui des échanges chiffrés pour les déchiffrer plus tard. Le NIST a publié en août 2024 les trois premiers standards de **cryptographie post-quantique** (FIPS 203, 204 et 205, soit ML-KEM, ML-DSA et SLH-DSA), conçus pour résister à ces attaques et utilisables dès maintenant sur des machines classiques. C'est la « migration post-quantique » que l'exposé recommande de commencer ; le POV 04 la détaille.
+</DeepDive>
+
+<DeepDive title="La suprématie de 2019, rattrapée" level="état-de-l-art">
+  En 2022, Feng Pan, Keyang Chen et Pan Zhang (Académie chinoise des sciences) ont reproduit l'échantillonnage du circuit Sycamore de Google en environ 15 heures sur 512 GPU, au moyen d'une méthode de contraction de réseaux de tenseurs. Ils estimaient qu'un supercalculateur exaflopique ferait mieux que le processeur quantique lui-même. La leçon méthodologique : un avantage quantique se démontre contre le meilleur algorithme classique connu, et celui-ci progresse aussi.
+</DeepDive>
+
+## Ton entreprise : posséder, louer, partager ou consommer
+
+Toute entreprise est exposée à la course, mais peu doivent y participer. La question n'est pas « quel supercalculateur ? » mais « **quelle exposition ?** ». L'exposé propose quatre profils pour un DSI :
+
+<CardGrid cols={2}>
+  <Card title="Le calcul EST l'avantage" kicker="Eni · TotalEnergies · exposition 4/4" tone="signal">**Opportunité** : explorer et produire plus vite. **Risque** : obsolescence, facture énergétique. **Décision : posséder.**</Card>
+  <Card title="Le calcul ACCÉLÈRE le produit" kicker="Airbus · Renault · Michelin · exposition 3/4">**Opportunité** : moins de prototypes, lancements plus rapides. **Risque** : code historique, dépendance au fournisseur. **Décision : louer ou partager.**</Card>
+  <Card title="Le calcul MESURE le risque" kicker="BNP Paribas · assureurs · exposition 2/4">**Opportunité** : un risque calculé plus finement et plus vite. **Risque** : des secrets à longue durée de vie face au quantique. **Décision : louer un cloud de confiance.**</Card>
+  <Card title="Le calcul est CONSOMMÉ" kicker="SNCF · distributeurs · exposition 1/4" tone="muted">**Opportunité** : prévisions et données climatiques publiques gratuites. **Risque** : des systèmes à longue durée de vie à sécuriser. **Décision : consommer.**</Card>
+</CardGrid>
+
+<DeepDive title="Partager, concrètement" level="best-practice">
+  « Partager » renvoie aux machines publiques ouvertes aux industriels. En France, GENCI (Grand équipement national de calcul intensif) attribue des heures de calcul sur les centres nationaux, et le Très Grand Centre de calcul du CEA accueille des partenaires industriels ; en Europe, l'entreprise commune EuroHPC ouvre aussi l'accès à ses machines aux entreprises, PME comprises, par appels à projets.
+</DeepDive>
+
+<Quiz question="Une banque calcule ses risques sur des millions de scénarios et conserve des données clients sensibles pendant des décennies. Que lui conseille l'exposé ?" options={['Posséder son propre supercalculateur pour viser le Top500', 'Louer un cloud de confiance, et préparer la migration post-quantique', 'Simplement consommer les données publiques', 'Attendre l\'ordinateur quantique pour calculer ses risques']} answer={1}>
+  Le calcul mesure son risque sans être son avantage concurrentiel : inutile de posséder. Mais ses secrets à longue durée de vie sont exposés au quantique (déchiffrement futur de données volées aujourd'hui). Le piège « posséder » confond besoin de calcul et course au rang.
+</Quiz>
+
+## Conclusion de l'exposé
+
+Pourquoi la course ? L'exposé pèse les quatre moteurs selon le rôle que chacun joue :
+
+<Figure caption="Poids de chaque moteur de la course, sur 4 · Source : exposé POV 03">
+  <BarChart unit="/4" data={[{ label: 'Géopolitique, le moteur (H3 + H4)', value: 4, highlight: true }, { label: 'Science et technique, le carburant (H1)', value: 3 }, { label: 'Économie, le suiveur (H2)', value: 2 }, { label: 'Prestige, la vitrine', value: 1 }]} />
+</Figure>
+
+- **Le moteur, c'est la géopolitique** : défense et souveraineté.
+- **Le carburant, c'est la science** : elle explique la croissance des besoins.
+- **L'économie suit** au sommet et mène en dessous.
+- **Le prestige est un outil**, pas une cause.
+
+Le démon de Laplace sert de sortie : le chaos le maintient à jamais hors de portée, la mémoire et l'énergie ne font que le repousser. Pour l'entreprise, la recommandation est double : **ne pas courir pour le rang, mais sécuriser l'accès au calcul, et commencer dès maintenant la migration post-quantique.**
+
+<KeyIdea>Nous ne construirons jamais le démon de Laplace ; la course consiste à s'en approcher davantage que les autres.</KeyIdea>
+
+## À retenir
+
+<Takeaways>
+1. **Un supercalculateur simule des lois physiques** : des milliers de nœuds reliés par un réseau à faible latence, en FP64, partagés entre de nombreux projets. Ce n'est pas un datacenter d'IA.
+2. **C'est une course parce que l'avance est relative, éphémère et disputée** : avantage relatif, obsolescence rapide, offre rare, action-réaction (États-Unis contre Chine).
+3. **La géopolitique est le moteur, la science le carburant** : défense sans essai et souveraineté expliquent le rang ; la science (×16 pour un maillage 3D deux fois plus fin) explique l'appétit ; l'économie suit.
+4. **Trois murs** : le chaos (indépassable), la mémoire et l'énergie (des limites de coût).
+5. **Le quantique ne remplace pas le classique, il ouvre une seconde course** ; pour l'entreprise : choisir son exposition (posséder, louer, partager, consommer) et préparer la migration post-quantique.
+</Takeaways>

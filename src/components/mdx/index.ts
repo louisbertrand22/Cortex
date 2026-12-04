@@ -49,6 +49,8 @@ import ChangeRisk from '../viz/ChangeRisk.astro';
 import WorkloadPlacement from '../viz/WorkloadPlacement.astro';
 import LockInCheck from '../viz/LockInCheck.astro';
 import AutonomyGate from '../viz/AutonomyGate.astro';
+import SimulationCost from '../viz/SimulationCost.astro';
+import KillChainControls from '../viz/KillChainControls.astro';
 import CapTheorem from '../viz/CapTheorem.astro';
 import SyncAsync from '../viz/SyncAsync.astro';
 import ApiStyles from '../viz/ApiStyles.astro';
@@ -140,6 +142,8 @@ export const components = {
   WorkloadPlacement,
   LockInCheck,
   AutonomyGate,
+  SimulationCost,
+  KillChainControls,
   CapTheorem,
   SyncAsync,
   ApiStyles,

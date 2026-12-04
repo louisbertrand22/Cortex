@@ -76,7 +76,7 @@
     "id": "pit",
     "title": "Perspective IT",
     "short": "PIT",
-    "description": "Les points de vue des étudiants SIGL sur l'actualité de l'IT : guerre de l'IA, ITIL, AIOps, vendor lock-in, résilience, datacenters, retour du hardware.",
+    "description": "Les points de vue des étudiants SIGL sur l'actualité de l'IT : supercalculateurs, cyberguerre, guerre de l'IA, ITIL, AIOps, vendor lock-in, datacenters, hardware.",
     "domain": "autre",
     "accent": "signal",
     "order": 8,

@@ -68,7 +68,8 @@ Dans une leçon (ou sur `/guide`) : build, puis rendu clair/sombre, 1440 px et 3
   refroidissement et réseau imposés) · `ChangeRisk` (changement ITIL validé selon le risque vs circuit unique alourdi)
   · `WorkloadPlacement` (quelle charge, où : cloud, CapEx sur site/HaaS, edge ou hybride) · `LockInCheck` (innovation
   ou vendor lock-in : les quatre questions et les règles d'or) · `AutonomyGate` (AIOps : niveau d'autonomie selon la
-  réversibilité de l'action, le rollback testé et le contexte).
+  réversibilité de l'action, le rollback testé et le contexte) · `SimulationCost` (coût d'une simulation plus
+  fine : maillage, 2D/3D, prévisions d'ensemble) · `KillChainControls` (Kyivstar : activer un contrôle par étape de l'attaque).
 - **ARLA** : `CapTheorem` (choisir deux garanties sur trois, le cas Expense.io multi-région) · `SyncAsync` (soumission
   synchrone vs asynchrone face à une API lente) · `ApiStyles` (REST, GraphQL, POST Action, gRPC selon le consommateur)
   · `Idempotence` (rejouer une requête : l'état final change-t-il ?).

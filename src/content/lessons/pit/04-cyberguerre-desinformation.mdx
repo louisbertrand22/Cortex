@@ -1,0 +1,393 @@
+---
+title: L'informatique d'entreprise à l'épreuve de la cyberguerre et de la désinformation
+subtitle: POV 04 · Hugo Guillet et Newfel Levrel
+subject: pit
+session: 4
+description: "Cyberguerre et désinformation frappent l'entreprise différemment : Kyivstar, Vinci, Rafale, ce que l'IA change, et pourquoi la confiance devient la cible commune à défendre (TrustOps)."
+tags: [cyberguerre, désinformation, Kyivstar, Zero Trust, post-quantique, deepfake, C2PA, TrustOps]
+objectives:
+  - Distinguer cyberguerre, cybercriminalité et désinformation, et leurs effets sur le SI.
+  - Relier chaque étape d'une attaque destructrice (Kyivstar) au contrôle qui peut en réduire le risque.
+  - Expliquer pourquoi la migration post-quantique est une priorité dès aujourd'hui.
+  - Décrire comment une fausse information produit un effet économique (Vinci, Rafale) et les outils qui la limitent.
+  - Expliquer comment l'IA accélère les deux menaces et pourquoi la confiance devient leur cible commune.
+sources:
+  - label: Exposé POV 04 « L'informatique d'entreprise à l'épreuve de la cyberguerre et de la désinformation ? » — Hugo Guillet et Newfel Levrel, EPITA SIGL 2027 (20 octobre 2026)
+  - label: MITRE ATT&CK, matrice Enterprise (tactiques et techniques)
+    url: https://attack.mitre.org/matrices/enterprise/
+  - label: Claire Wardle et Hossein Derakhshan, « Information Disorder », Conseil de l'Europe (2017)
+    url: https://rm.coe.int/information-disorder-toward-an-interdisciplinary-framework-for-researc/168076277c
+  - label: AMF, Commission des sanctions, décision SAN-2019-17 à l'encontre de Bloomberg LP (11 décembre 2019)
+    url: https://www.amf-france.org/sites/institutionnel/files/private/2024-12/san-2019-17.pdf
+  - label: Alberto Brandolini, message du 11 janvier 2013 (« bullshit asymmetry principle »)
+    url: https://twitter.com/ziobrando/status/289635060758507521
+  - label: Anthropic, « Disrupting the first reported AI-orchestrated cyber espionage campaign » (novembre 2025)
+    url: https://www.anthropic.com/news/disrupting-AI-espionage
+updated: 2026-12-04
+---
+
+Une capture d'écran circule : le nom d'un dirigeant mondialement connu, un badge de compte certifié, des centaines de milliers de vues. Tout inspire confiance, et pourtant rien ne prouve que l'auteur affiché a vraiment écrit ce message. L'exposé ouvre ainsi : **qu'est-ce qui te fait accorder ta confiance à une information** ? Son auteur, sa présentation, ou le fait qu'elle soit déjà très partagée ? La question qu'il pose ensuite est celle du DSI : face aux opérations cyber à visée stratégique et à la désinformation, **l'informatique d'entreprise peut-elle encore faire tourner l'activité, décider sur des informations fiables et maintenir les échanges avec les partenaires ?**
+
+<Callout type="note" title="Un exposé d'étudiants, pas un cours magistral">
+  Les chiffres, cas et dates ci-dessous sont ceux de l'exposé, présenté le 20 octobre 2026, avec les nuances que les exposants avaient eux-mêmes notées ; ils sont restitués tels quels. Quand un point mérite d'être nuancé ou complété, un encadré « pour aller plus loin » le signale. La capture d'ouverture n'est pas une source authentifiée : elle sert d'accroche, pas de citation.
+</Callout>
+
+L'exposé avance en quatre temps (la cyberguerre, la désinformation, leur convergence par l'IA, puis la position des exposants) et se fixe trois objectifs : **distinguer** les deux menaces et leur impact sur le SI, **évaluer** les réponses de l'entreprise, aujourd'hui et demain, et **comprendre** comment l'IA les accélère et pourquoi la confiance devient leur cible commune.
+
+## Quatre notions à clarifier
+
+Aucun de ces termes n'a de définition unique et universellement admise. L'exposé pose donc des **définitions de travail**, pour comparer les mécanismes sans ranger toutes les attaques dans la même case :
+
+<CardGrid cols={2}>
+  <Card title="Cyberwarfare ≠ cyberwar" kicker="Les opérations, pas le conflit" tone="signal">La **cyberwarfare** est l'usage stratégique d'opérations cyber pour perturber, endommager, espionner ou influencer un adversaire, en général par des États ou des acteurs liés à un État. La **cyberwar** désigne le conflit lui-même, dont le seuil reste débattu.</Card>
+  <Card title="Cyberespace" kicker="Le terrain">L'environnement formé par les infrastructures numériques interconnectées, les réseaux, les systèmes et les données qu'ils traitent.</Card>
+  <Card title="Désinformation" kicker="L'intention de tromper">Un contenu délibérément manipulé, diffusé pour tromper un public à des fins stratégiques, politiques ou économiques. Une erreur involontaire relève plutôt de la **mésinformation**.</Card>
+  <Card title="Informatique d'entreprise" kicker="Ce qu'on défend">Les systèmes, l'infrastructure, les applications et les données dont une entreprise dépend pour fonctionner.</Card>
+</CardGrid>
+
+Conséquence importante : **une cyberattaque ne devient pas automatiquement un acte de cyberguerre**. L'intention, l'acteur et le contexte comptent. Un espionnage mené par un État relève de la cyberwarfare au sens large retenu ici, sans être juridiquement un acte de guerre.
+
+<DeepDive title="Mésinformation, désinformation, malinformation" level="approfondissement">
+  Le rapport *Information Disorder* de Claire Wardle et Hossein Derakhshan (Conseil de l'Europe, 2017) croise deux critères, la fausseté et l'intention de nuire, et distingue trois cas. La **mésinformation** est fausse mais partagée sans intention de nuire (un proche relaie une rumeur de bonne foi). La **désinformation** est fausse et diffusée pour nuire. La **malinformation** est vraie mais utilisée pour nuire (une fuite de documents authentiques sortis de leur contexte). Ce troisième cas compte pour l'entreprise : une exfiltration de données réelles, publiée au mauvais moment, peut produire les mêmes effets qu'un faux.
+</DeepDive>
+
+## La cyberguerre
+
+### Cyberguerre ou cybercriminalité ?
+
+Les outils et les victimes se ressemblent ; ce sont les **buts** et les **acteurs** qui changent :
+
+| | Cybercriminalité | Cyberguerre |
+| --- | --- | --- |
+| **Qui** | Groupes criminels, gangs de rançongiciels | Unités étatiques ou groupes soutenus par un État |
+| **Pourquoi** | L'argent : rançon, revente de données | La stratégie : sabotage, espionnage, déstabilisation |
+| **Comment ça finit** | Souvent extorsion, vol ou revente de données | Espionnage, perturbation ou destruction |
+| **Cible** | Souvent une opportunité financière | Souvent une valeur stratégique |
+
+Ce tableau montre des **tendances, pas une règle d'attribution** : un État peut passer par un groupe criminel, un criminel peut chercher la visibilité. Le mode opératoire seul ne suffit pas à attribuer une attaque.
+
+Exemple de cybercriminalité : en **novembre 2025**, l'opérateur de fibre **Eurofiber** confirme une exfiltration de données depuis ses plateformes de tickets et son portail client, et porte plainte pour extorsion. Les services télécoms sont restés opérationnels : il s'agit d'un vol de données à visée financière, pas d'une destruction de réseau, et rien n'en fait une opération de cyberguerre.
+
+Pour le SI, la protection est nécessaire dans les deux cas. La différence tient à la durée : **un acteur stratégique peut poursuivre son objectif longtemps, sans jamais demander de rançon**.
+
+### Kyivstar, un acte concret de cyberguerre
+
+Le **12 décembre 2023**, une attaque destructrice frappe **Kyivstar**, opérateur télécom ukrainien. Le service de sécurité ukrainien (SBU) l'attribue au groupe Sandworm. La chronologie, reconstituée publiquement par le SBU et par le PDG de Kyivstar, montre surtout une **présence prolongée** :
+
+<Pipeline steps={[
+  { title: 'Mars 2023', caption: 'Tentatives signalées', detail: "Le SBU fait remonter les premières tentatives au moins à mars 2023." },
+  { title: 'Mai 2023', caption: '1 · Entrée', detail: "Un compte de salarié est vraisemblablement compromis : l'attaquant a un pied dans le réseau." },
+  { title: 'Mai → novembre', caption: '2 · Mouvement latéral', detail: "L'attaquant passe de compte en compte et de système en système, sans être repéré." },
+  { title: 'Novembre 2023', caption: '3 · Escalade', detail: "Il obtient des droits administrateur : il peut désormais agir sur l'infrastructure elle-même." },
+  { title: '12 décembre 2023', caption: '4 · Wiper', detail: "Un logiciel d'effacement détruit des milliers de serveurs virtuels." },
+]} />
+
+<Callout type="definition" title="Wiper et mouvement latéral">
+  Un **wiper** est un logiciel malveillant conçu pour **effacer** des données ou des systèmes, sans demande de rançon : son but est la destruction. Le **mouvement latéral** désigne la progression d'un attaquant à l'intérieur d'un réseau, d'une machine ou d'un compte à l'autre, après son entrée initiale.
+</Callout>
+
+La lecture des exposants met en regard ce que les attaquants ont exploité et ce qui a été fait ensuite :
+
+<Compare leftTitle="Ce que les attaquants ont exploité" rightTitle="Réponse et suite">
+  <Fragment slot="left">
+    - **Le facteur humain** : un compte de salarié compromis.
+    - **L'escalade de privilèges** : jusqu'aux droits administrateur.
+    - **Un réseau centralisé** : une fois dedans, tout était à portée.
+    - Environ **sept mois** d'accès pour l'attaquant.
+  </Fragment>
+  <Fragment slot="right">
+    - Contrôle d'accès renforcé, surveillance des serveurs et des postes.
+    - **Micro-segmentation** annoncée comme prochaine étape.
+    - Déconnexion d'urgence d'équipements.
+    - **UEBA** : une capacité à renforcer, selon les exposants.
+  </Fragment>
+</Compare>
+
+Les tentatives repérées dès mars ne prouvent pas qu'une première barrière fonctionnait, ni l'inverse : en revanche, l'attaquant est revenu en mai et n'a pas été détecté. **Une réponse efficace dépasse la correction d'une faille** : elle concerne les accès internes, la détection et la capacité de reprise.
+
+### Les contrôles connus, étape par étape
+
+Les exposants reprennent la même chaîne avec une analyse défensive : à chaque étape, quel contrôle connu aurait pu **réduire le risque** ? Il s'agit d'une analyse contrefactuelle, sans garantie qu'un produit aurait empêché l'attaque.
+
+<Figure caption="Active les contrôles un par un : chacun vise une étape précise de l'attaque. Les sauvegardes réduisent l'impact, les autres agissent plus tôt dans la chaîne · Source : exposé POV 04">
+  <KillChainControls />
+</Figure>
+
+Les sigles de ce schéma :
+
+- **UEBA** (*User and Entity Behavior Analytics*) : analyse du comportement des comptes et des machines pour repérer ce qui sort de l'ordinaire (une connexion à 3 h du matin, un volume d'accès inhabituel). Le **SOC** (*Security Operations Center*) est l'équipe qui surveille ces alertes.
+- **MFA résistant au phishing (FIDO2)** : une authentification à plusieurs facteurs fondée sur une clé physique ou une clé d'appareil liée au site, qu'un faux site ne peut pas intercepter, contrairement à un code SMS.
+- **Micro-segmentation et Zero Trust** : découper le réseau en zones étanches, et ne jamais faire confiance par défaut à un accès parce qu'il vient « de l'intérieur ».
+- **RBAC + Just-in-Time (PIM)** : des droits attribués par rôle (*Role-Based Access Control*), et des droits administrateur accordés seulement le temps nécessaire et journalisés (*Privileged Identity Management*).
+- **Sauvegardes isolées + IaC** : des copies hors d'atteinte du réseau compromis, testées, et une infrastructure décrite en code (*Infrastructure as Code*) pour la reconstruire automatiquement.
+
+Les exposants nuancent eux-mêmes : FIDO2 ne bloque pas le vol d'une session déjà ouverte ; reconstruire l'infrastructure par le code ne restaure ni les données, ni les secrets, ni les dépendances.
+
+<KeyIdea>Les contrôles connus limitent l'exposition quand ils sont déployés, testés et entretenus ; c'est leur combinaison qui compte.</KeyIdea>
+
+<DeepDive title="Kyivstar lu avec MITRE ATT&CK" level="best-practice">
+  Les équipes de sécurité décrivent les attaques avec la matrice **MITRE ATT&CK**, un référentiel public des tactiques et techniques observées chez les attaquants. La chaîne de Kyivstar s'y lit tactique par tactique : *Initial Access* (accès initial, ici par des identifiants valides, T1078), *Lateral Movement* (mouvement latéral), *Privilege Escalation* (escalade de privilèges), puis *Impact*, avec la destruction de données (T1485). L'intérêt pratique : chaque technique de la matrice renvoie à des détections et des mesures d'atténuation documentées, ce qui permet de vérifier, étape par étape, si l'entreprise a un contrôle en face.
+</DeepDive>
+
+<Quiz question="Dans l'analyse des exposants, quel contrôle agit sur la conséquence de l'attaque plutôt que sur sa progression ?" options={['Le MFA résistant au phishing', 'La micro-segmentation', 'Les sauvegardes isolées et l\'IaC', 'L\'UEBA']} answer={2}>
+  Les sauvegardes n'empêchent ni l'entrée, ni la propagation, ni la destruction : elles réduisent le temps de restauration une fois le mal fait. Les trois autres agissent plus tôt dans la chaîne. Le piège est de croire que des sauvegardes « protègent » : elles ne protègent que la reprise, et seulement si elles sont hors d'atteinte et testées.
+</Quiz>
+
+### Cyber-résilience : principes et pratique
+
+Ce qu'on apprend à l'école (RBAC et Zero Trust, MFA, IaC, *security by design*) est connu. Ce que vivent les entreprises est autre chose :
+
+<CardGrid cols={3}>
+  <Stat value="63 %" label="des organisations interrogées dans la « zone exposée »" hint="préparation limitée, défense réactive · Accenture, 2025" />
+  <Stat value="1 sur 3" label="n'évalue pas la sécurité des outils d'IA avant de les déployer" hint="WEF, 2026" />
+  <Stat value="247 jours" label="en moyenne pour identifier et contenir une violation de données" hint="IBM, Cost of a Data Breach 2026" />
+</CardGrid>
+
+Ces chiffres décrivent des populations différentes, et aucun ne mesure spécifiquement les attaques d'États ; les 247 jours portent sur l'identification et le confinement d'une fuite, pas sur la reconstruction d'un SI.
+
+L'avantage reste à l'attaquant : **la prévention peut échouer, et un seul chemin exploitable peut suffire**. D'où le principe ***assume breach*** : concevoir et se préparer comme si une barrière allait céder, et tester la réponse. Ce n'est pas la certitude d'être compromis, c'est une hypothèse de conception. Elle déplace l'effort vers deux capacités :
+
+- **Détecter les comportements** : repérer l'usage anormal d'outils légitimes, en complément de la détection par signatures (qui ne reconnaît que les menaces déjà connues).
+- **Restaurer** : l'indicateur clé devient le **MTTR**, ici *Mean Time to Restore*, le délai moyen de restauration d'un service critique défini.
+
+Pourquoi l'écart entre principes et pratique ? L'analyse des exposants, qu'ils présentent comme leur interprétation : le métier voit la sécurité comme un coût, son retour sur investissement reste invisible jusqu'à l'incident, et le budget va d'abord aux fonctionnalités, au détriment d'une infrastructure reproductible et d'un déploiement multirégion.
+
+<KeyIdea>La prévention reste indispensable, mais elle doit être doublée d'une détection et d'une reprise réellement testées.</KeyIdea>
+
+### Se préparer à la migration post-quantique
+
+Une autre anticipation doit commencer avant que le risque se matérialise. Un ordinateur quantique suffisamment puissant pourrait casser la **cryptographie à clé publique** utilisée aujourd'hui pour échanger des clés et signer. Personne ne sait quand viendra ce « Q-Day », mais le danger existe déjà, à cause d'une stratégie simple :
+
+```mermaid
+flowchart LR
+  A["Données chiffrées<br/>volées aujourd'hui"] --> B["Stockées<br/>par l'attaquant"] --> C["Déchiffrées plus tard<br/>avec une machine quantique"]
+  classDef r fill:var(--signal-soft),stroke:var(--signal);
+  class C r;
+```
+
+C'est le ***harvest now, decrypt later*** (récolter maintenant, déchiffrer plus tard). Il ne menace que les données qui garderont leur valeur assez longtemps, mais ce sont souvent les plus sensibles : secrets industriels, données de santé, échanges B2B confidentiels. Et une migration cryptographique prend des années.
+
+Le calendrier retenu par l'exposé :
+
+<Steps>
+1. **Août 2024** : le NIST (l'institut de normalisation américain) finalise les premiers standards post-quantiques : ML-KEM, ML-DSA, SLH-DSA.
+2. **Mars 2025** : HQC est retenu comme algorithme supplémentaire.
+3. **2027** : l'ANSSI vise d'exiger la cryptographie post-quantique pour entrer en qualification de produits.
+4. **2030** : l'ANSSI déconseille d'acheter des produits sans cryptographie post-quantique.
+</Steps>
+
+Ces dates ne prédisent pas le Q-Day et ne sont pas une interdiction faite à toutes les entreprises : elles concernent la politique de qualification de l'ANSSI et ses recommandations d'achat. Ce que l'entreprise doit préparer :
+
+<CardGrid cols={2}>
+  <Card title="Inventorier" kicker="1" tone="signal">Quelles données, quels systèmes, quels fournisseurs utilisent quelle cryptographie, et combien de temps ces données doivent-elles rester secrètes.</Card>
+  <Card title="Viser la crypto-agilité" kicker="2" tone="signal">Pouvoir changer d'algorithme et de paramètres sans tout reconstruire, puis migrer progressivement, en hybridant ancien et nouvel algorithme selon les recommandations.</Card>
+</CardGrid>
+
+L'offre existe : les premières certifications de produits post-quantiques datent d'octobre 2025, même si le marché est encore émergent.
+
+<KeyIdea>L'incertitude sur la date du Q-Day ne justifie pas d'attendre : les données volées aujourd'hui seront lisibles le jour venu.</KeyIdea>
+
+## La désinformation
+
+Même un SI parfaitement disponible peut subir une autre atteinte : la **manipulation des informations qui orientent les décisions**. La désinformation peut toucher une entreprise sans la moindre intrusion dans son système.
+
+### Un risque croissant et sous-estimé
+
+Le Forum économique mondial (WEF) classe la mésinformation et la désinformation au **2ᵉ rang des risques mondiaux perçus à deux ans** :
+
+| Rang | Risque à court terme (2 ans) · WEF, Global Risks Report 2026 |
+| --- | --- |
+| 1 | Confrontation géoéconomique |
+| **2** | **Mésinformation et désinformation** |
+| 3 | Polarisation de la société |
+| 4 | Événements météorologiques extrêmes |
+| 5 | Conflit armé entre États |
+| 6 | Insécurité cyber |
+
+C'est une perception globale, pas une estimation des pertes. Côté entreprises, Gartner estime que **moins de 5 %** investissaient en 2025 dans des outils et stratégies dédiés (sécurité contre la désinformation, approche « TrustOps » mêlant politiques, technologies et équipes), et en prévoit **50 % en 2027**.
+
+<Figure caption="Marchés comparés : cybersécurité (2026) et lutte contre la mésinformation et la désinformation (prévision 2028), en milliards de dollars · Années et périmètres différents, simple ordre de grandeur, pas un ratio budgétaire optimal · Source : Gartner, cité par l'exposé POV 04">
+  <BarChart unit=" Md$" data={[{ label: 'Cybersécurité (2026)', value: 244 }, { label: 'Mésinformation et désinformation (2028)', value: 30, highlight: true }]} />
+</Figure>
+
+L'IA générative et l'amplification automatisée augmentent l'échelle des campagnes trompeuses. Pour les exposants, la préparation dédiée progresse moins vite que la menace : c'est leur interprétation, pas une mesure du WEF.
+
+### Vinci : un faux communiqué, un vrai choc boursier
+
+Le **22 novembre 2016**, l'agence Bloomberg reçoit un communiqué à l'apparence officielle, au nom de Vinci. Il est faux.
+
+<CardGrid cols={2}>
+  <Stat value="64 secondes" label="entre la réception du faux et la première dépêche Bloomberg" />
+  <Stat value="−18,28 %" label="chute du titre Vinci en séance" hint="suivie d'une remontée rapide après le démenti" />
+</CardGrid>
+
+```mermaid
+flowchart LR
+  A["16:05<br/>Faux communiqué reçu<br/>apparence officielle"] --> B["16:06:04<br/>Première dépêche Bloomberg<br/>amplification de confiance"] --> C["Le titre chute<br/>puis remonte<br/>après le démenti"]
+  classDef r fill:var(--signal-soft),stroke:var(--signal);
+  class C r;
+```
+
+Deux mécanismes se combinent :
+
+- **Le transfert de crédibilité** : un document qui emprunte les codes d'une communication officielle gagne encore en crédibilité quand un intermédiaire reconnu le relaie.
+- **La vitesse avant la vérification** : le marché réagit avant que l'authenticité soit vérifiée ; le démenti arrive après le choc.
+
+S'y ajoute la **loi de Brandolini**, un adage : réfuter une affirmation trompeuse demande souvent beaucoup plus d'effort que de la produire. Pour l'IT, la contribution utile est de rendre les sources officielles et les preuves faciles d'accès, et d'accélérer la confirmation par un canal indépendant.
+
+Les 64 secondes ne sont pas le délai de réaction de Vinci, et la sanction de l'Autorité des marchés financiers (AMF) a visé Bloomberg, pas Vinci.
+
+<DeepDive title="La sanction de l'AMF et la formule de Brandolini" level="approfondissement">
+  Dans sa décision du 11 décembre 2019, la Commission des sanctions de l'AMF a infligé à Bloomberg LP une amende de **5 millions d'euros** : elle lui reprochait d'avoir diffusé des informations qu'il aurait dû savoir fausses, sans vérification préalable auprès de Vinci, alors que le communiqué présentait des anomalies. La formule originale d'Alberto Brandolini, développeur italien, date de janvier 2013 : « *The amount of energy needed to refute bullshit is an order of magnitude bigger than to produce it* » (l'énergie nécessaire pour réfuter une ânerie est d'un ordre de grandeur supérieure à celle qu'il faut pour la produire). C'est une observation, pas une loi mesurée.
+</DeepDive>
+
+### Rafale : la confiance dans un produit attaquée
+
+Une campagne peut aussi viser la crédibilité d'un produit dans la durée, en partant d'un fait réel :
+
+<Steps>
+1. **Un événement réel** : en mai 2025, lors des affrontements entre l'Inde et le Pakistan, la France reconnaît la perte d'un Rafale.
+2. **Manipulation et amplification** : de faux comptes diffusent des images générées par IA ou tirées de jeux vidéo, présentées comme des débris, pour accréditer la perte de plusieurs Rafale.
+3. **Influence commerciale** : des démarches auprès d'acheteurs potentiels sont rapportées. Des responsables français et une commission américaine ont allégué une implication chinoise ; la Chine l'a démentie.
+</Steps>
+
+Pour **Dassault Aviation et son écosystème**, l'enjeu est la crédibilité du produit et la confiance des acheteurs. Les exposants séparent soigneusement quatre choses : la perte réelle d'un appareil, la manipulation des images, l'attribution de la campagne et son effet éventuel sur les ventes, **qui n'est pas établi**. Le rôle de l'IT : conserver les preuves et vérifier les médias.
+
+<Quiz question="Qu'est-ce qui rend la campagne autour du Rafale plus difficile à contrer qu'un faux pur et simple ?" options={['Elle a nécessité une intrusion dans les systèmes de Dassault', 'Elle part d\'un fait réel, la perte d\'un avion, qu\'elle déforme et amplifie', 'Elle a été diffusée par une agence de presse reconnue', 'Elle a causé une perte de ventes démontrée']} answer={1}>
+  Un démenti total est impossible puisqu'un avion a bien été perdu : la manipulation porte sur l'ampleur, avec de fausses images qui servent de « preuves ». Aucune intrusion n'a eu lieu, ce qui montre que la désinformation touche l'entreprise même quand son SI va bien. L'option « perte de ventes démontrée » attire, mais les exposants précisent justement qu'elle n'est pas établie.
+</Quiz>
+
+### Les technologies contre la désinformation
+
+L'IT peut réduire l'exposition et accélérer la vérification, à quatre étapes, avec à chaque fois une limite qu'aucun outil ne supprime :
+
+| Capacité | Exemples | Ce que ça apporte | La limite |
+| --- | --- | --- | --- |
+| **Protéger** les canaux officiels | MFA sur les comptes officiels, DMARC pour la messagerie | Moins d'usurpations de comptes et d'e-mails | Un domaine ressemblant reste possible |
+| **Détecter** les campagnes naissantes | Analyse narrative (Blackbird.AI) | Cartographier les récits, leurs relais et leur portée | Une alerte doit encore être instruite |
+| **Vérifier** médias et preuves | C2PA (origine et historique), Reality Defender (détection de deepfakes) | Contrôler la provenance et les signes de manipulation | Aucun résultat ne prouve la vérité des faits |
+| **Répondre** et suivre | Référentiel de preuves officielles, circuit d'incident, indicateurs | Retrouver les faits vérifiés et publier des correctifs | Le correctif n'atteint pas forcément le même public |
+
+<Callout type="definition" title="DMARC et C2PA">
+  **DMARC** (*Domain-based Message Authentication, Reporting and Conformance*) permet au propriétaire d'un domaine d'indiquer aux serveurs de messagerie quoi faire des e-mails qui prétendent venir de lui sans passer les contrôles d'authentification. **C2PA** (*Coalition for Content Provenance and Authenticity*) est un standard qui attache à une image, une vidéo ou un document des métadonnées signées décrivant son origine et ses modifications successives.
+</Callout>
+
+Une signature valide ne prouve pas l'exactitude des faits ; l'absence de signe de manipulation ne prouve pas l'authenticité. La réponse des exposants à la loi de Brandolini est de **réduire le temps de vérification** : préparer les faits de référence et les outils **avant** que la fausse affirmation circule. Et une exigence complémentaire : les constats techniques doivent être validés par le métier, avec un circuit d'escalade convenu à l'avance.
+
+## Analyse croisée : la confiance, cible commune
+
+### Deux menaces, une vulnérabilité métier
+
+Les mécanismes diffèrent, mais une conséquence métier se rejoint : **la perte de confiance**.
+
+```mermaid
+flowchart TB
+  subgraph M[Deux mécanismes]
+    direction LR
+    C["Cyberguerre<br/>espionnage, perturbation, sabotage<br/>vise systèmes, services, données"]
+    D["Désinformation<br/>tromper, discréditer<br/>vise messages, identités, faits perçus"]
+  end
+  C --> T(("CONFIANCE<br/>peut-on se fier à cette info,<br/>cette personne, ce partenaire ?"))
+  D --> T
+  subgraph E[Effets]
+    direction LR
+    I["Dans l'entreprise<br/>décisions erronées,<br/>contrôles en plus, lenteur"]
+    B["Entre entreprises B2B<br/>commandes retardées,<br/>audits, échanges suspendus"]
+  end
+  T --> I
+  T --> B
+  classDef t fill:var(--signal-soft),stroke:var(--signal);
+  class T t;
+```
+
+Le scénario illustratif des exposants (pas un incident documenté) : une plateforme fournisseur est interrompue par une attaque, puis un faux communiqué annonce une fuite de données. Les partenaires suspendent leurs échanges le temps de vérifier. Les deux menaces se cumulent, et c'est la confiance qui casse. Le doute public peut à son tour modifier les achats et l'évaluation du risque fournisseur.
+
+La confiance est une conséquence commune possible, pas l'unique objectif de toute opération cyber.
+
+### L'IA : trois façons d'exploiter la confiance
+
+L'IA rend la tromperie plus facile à mener à grande échelle et la vérification plus exigeante. Trois cas, de natures différentes, l'illustrent :
+
+<CardGrid cols={3}>
+  <Card title="Intrusion automatisée" kicker="NorForge · campagne de 24 jours" tone="signal">Selon l'exposé, une flotte d'agents IA **100 % autonome** a mené le scan, l'analyse de vulnérabilités et l'adaptation du code d'exploitation contre plus de **1 200 sites**, avec environ **10 % de réussite**, pour un coût total de **5 000 $**.</Card>
+  <Card title="Usurpation d'un dirigeant" kicker="Arup · fraude · 2024" tone="signal">Environ **25 M$** perdus après une visioconférence truquée : voix et visages générés par IA rendaient les instructions crédibles. Le DSI d'Arup précise **qu'aucun système ni aucune donnée n'a été compromis**.</Card>
+  <Card title="Autorité synthétique" kicker="Olympics Has Fallen · 2023-2024" tone="signal">Un faux documentaire, attribué par Microsoft au groupe russe Storm-1679, utilise une voix imitant Tom Cruise et l'identité visuelle de Netflix pour discréditer le Comité international olympique.</Card>
+</CardGrid>
+
+Ces cas ne sont pas interchangeables : intrusion, fraude criminelle et opération d'influence. Arup montre qu'**une décision peut être détournée sans aucune intrusion** : la confiance dans une instruction a suffi à déclencher les virements.
+
+<DeepDive title="Ce que disent les notes de l'exposé : la campagne rapportée par Anthropic" level="approfondissement">
+  La slide cite une campagne « NorForge » d'octobre 2026, mais les notes orales des exposants décrivent un autre cas : la campagne d'espionnage rapportée par Anthropic en novembre 2025. Un groupe que l'entreprise attribue avec un haut degré de confiance à un acteur étatique chinois a détourné Claude Code pour attaquer une trentaine de cibles (entreprises technologiques, institutions financières, industriels de la chimie, administrations), avec quelques intrusions réussies. Selon Anthropic, l'IA a exécuté **80 à 90 %** du travail tactique, mais des humains gardaient les décisions critiques, et l'IA a parfois halluciné des résultats. La campagne n'était donc pas entièrement autonome : à garder en tête face au « 100 % autonome » de la slide.
+</DeepDive>
+
+<Quiz question="Le cas Arup (25 M$ perdus) est-il un acte de cyberguerre ?" options={['Oui, parce que l\'IA a servi à l\'attaque', 'Oui, parce que la somme est considérable', 'Non : c\'est une fraude criminelle, sans intrusion, qui exploite la confiance dans une instruction', 'Non, parce que les deepfakes ne sont pas des attaques informatiques']} answer={2}>
+  L'acteur est criminel et le but financier : c'est de la cybercriminalité, et même une fraude sans compromission du SI. L'outil (l'IA) ne dit rien de la nature de l'attaque, comme le tableau cyberguerre / cybercriminalité l'a montré. Le piège « deepfakes pas des attaques » oublie que la cible ici n'est pas le système mais la décision humaine.
+</Quiz>
+
+### Les défenses face aux menaces dopées à l'IA
+
+Trois couches se complètent : protéger les systèmes et les décisions, sécuriser sa propre IA, et conserver des preuves vérifiables.
+
+<CardGrid cols={3}>
+  <Card title="Défense cyber" kicker="1 · Durcir et sécuriser" tone="default">**Durcir l'existant** : MFA, moindre privilège, correctifs sur les systèmes exposés, segmentation, sauvegardes testées. **IA offensive en continu** (*AI pentesting*) : selon l'exposé, un audit de sécurité de niveau expert en continu, pour une fraction du coût d'un cabinet. **Sécuriser les agents IA de l'entreprise** : outils et données limités, exécution isolée (*sandbox*), tests d'injection de prompt, validation humaine des actions critiques.</Card>
+  <Card title="Provenance des contenus" kicker="2 · Rendre vérifiable" tone="default">**Signer la provenance** : C2PA, déjà utilisé par OpenAI et Anthropic sur certains médias et fichiers. **Marquer les contenus générés** : SynthID de Google, filigranes des textes de Claude, des signaux cachés dans le contenu, distincts d'une signature. **Politique de publication** : conserver originaux et provenance, étiqueter les publications concernées, vérifier les sources avant usage métier.</Card>
+  <Card title="Règles européennes" kicker="3 · Le cadre" tone="default">**2 août 2026, AI Act art. 50** : les fournisseurs doivent permettre un marquage lisible par machine ; les déployeurs doivent signaler les deepfakes et certains textes d'intérêt public, avec des exceptions. Code de bonnes pratiques européen : volontaire. **2 décembre 2026, art. 111(4)** : échéance de marquage pour les systèmes mis sur le marché avant le 2 août 2026. **DSA, art. 34-35** : les très grandes plateformes et moteurs de recherche évaluent et atténuent les risques systémiques.</Card>
+</CardGrid>
+
+<Callout type="definition" title="Injection de prompt">
+  Une attaque qui glisse des instructions dans un contenu que l'agent IA va lire (un e-mail, une page web, un document) pour lui faire exécuter autre chose que ce que voulait son utilisateur. D'où la règle des exposants : les limites d'un agent doivent être imposées dans ses permissions et son environnement d'exécution, pas seulement dans ses instructions.
+</Callout>
+
+Les textes européens sont cités dans l'état consulté par les exposants au 20 octobre 2026. Ils renforcent la transparence, mais **ne garantissent pas que les attaquants marqueront leurs faux** : une provenance valide ne prouve pas la vérité, et un marquage absent ne prouve ni une origine humaine ni une falsification. Le DSA ne rend pas non plus toute information fausse illégale.
+
+### TrustOps : rendre la confiance opérationnelle
+
+Gartner décrit **TrustOps** comme une approche transversale de gestion de la confiance. Les exposants en proposent une traduction pour leur sujet, sous forme de boucle continue (la boucle et les indicateurs sont leur proposition, pas une méthode officielle de Gartner) :
+
+<Pipeline steps={[
+  { title: '1 · Vérifier', caption: 'Identités, sources, demandes critiques', detail: "Toute demande critique (virement, changement de RIB fournisseur, instruction d'un dirigeant) est confirmée par un canal indépendant." },
+  { title: '2 · Détecter', caption: 'Relier alertes cyber et signaux informationnels', detail: "Une intrusion et un récit qui monte sur les réseaux peuvent faire partie de la même opération : les équipes sécurité et communication partagent leurs signaux." },
+  { title: '3 · Répondre', caption: 'Partager des faits vérifiés', detail: "Donner aux partenaires concernés des informations vérifiées, vite, pour qu'ils puissent décider de poursuivre les échanges." },
+  { title: '4 · Apprendre', caption: 'Revoir, tester, améliorer', detail: "Analyser chaque incident, tester les contrôles et améliorer la réponse suivante." },
+]} />
+
+Au centre de la boucle, des **preuves continues** (traces de vérification, faits d'incident, résultats de contrôles), et une condition : des preuves partagées et un circuit d'escalade clair entre IT, sécurité et métier. Pour mesurer, trois indicateurs, sans cible chiffrée :
+
+<CardGrid cols={3}>
+  <Card title="Temps de vérification" kicker="Mesure 1">De l'alerte à un constat qualifié.</Card>
+  <Card title="Couverture des contrôles" kicker="Mesure 2">Part des demandes critiques vérifiées par un moyen indépendant.</Card>
+  <Card title="Réponse aux partenaires" kicker="Mesure 3">Délai pour fournir une information vérifiée aux partenaires touchés.</Card>
+</CardGrid>
+
+<KeyIdea>Le but n'est pas une confiance absolue, mais de fournir plus vite les éléments qui permettent de décider de poursuivre l'activité.</KeyIdea>
+
+## La position des exposants
+
+**L'informatique d'entreprise peut limiter les dégâts et maintenir l'activité**, mais cette capacité est conditionnelle : elle dépend d'une **reprise testée** et d'une **vérification rapide** des informations critiques.
+
+<Compare leftTitle="Cyberguerre" rightTitle="Désinformation">
+  <Fragment slot="left">
+    **Kyivstar** montre pourquoi la prévention doit être doublée de la détection et de la reprise : une barrière contournée, et c'est la capacité à restaurer qui décide.
+  </Fragment>
+  <Fragment slot="right">
+    **Vinci et Rafale** montrent qu'une entreprise peut être atteinte alors que son SI fonctionne parfaitement : des systèmes disponibles ne protègent ni les décisions ni la crédibilité d'un produit.
+  </Fragment>
+</Compare>
+
+Leur priorité : **mesurer la vitesse à laquelle l'entreprise restaure ses services critiques et vérifie les faits** pour ceux qui décident et pour ses partenaires, et définir des responsabilités claires en interne (TrustOps). L'IA renforce cette exigence de vitesse et de vérification ; le post-quantique impose d'anticiper les dépendances longues. La réglementation est un appui, pas une garantie.
+
+L'exposé se clôt sur *Si vis pacem, para bellum* : si tu veux la paix, prépare la guerre.
+
+<Quiz question="Selon les exposants, à quoi juge-t-on qu'une défense d'entreprise est crédible ?" options={['Au nombre d\'attaques bloquées en prévention', 'Au montant du budget de cybersécurité', 'À la vitesse de restauration des services critiques et de vérification des faits pour décider et informer les partenaires', 'À la conformité à l\'AI Act']} answer={2}>
+  Le critère est ce que la défense permet de préserver : l'activité et des décisions suffisamment étayées. Compter les attaques bloquées attire parce que c'est mesurable, mais l'*assume breach* part justement du principe qu'une barrière cédera. La conformité est un appui, pas une garantie.
+</Quiz>
+
+## À retenir
+
+<Takeaways>
+1. **Distinguer les menaces** : la cyberguerre vise les systèmes à des fins stratégiques, la cybercriminalité l'argent, la désinformation les perceptions ; le mode opératoire seul ne suffit pas à attribuer.
+2. **Kyivstar** : des mois de présence, puis un wiper. Chaque étape a un contrôle connu (UEBA, FIDO2, micro-segmentation, PIM, sauvegardes isolées), à combiner, tester et entretenir ; *assume breach*.
+3. **Post-quantique** : le *harvest now, decrypt later* rend la migration urgente pour les données à longue durée de vie ; inventorier et viser la crypto-agilité.
+4. **La désinformation frappe sans intrusion** : Vinci (64 secondes, −18,28 %) et Rafale montrent le transfert de crédibilité et la vitesse avant vérification ; provenance et détection aident sans prouver la vérité.
+5. **L'IA fait de la confiance la cible commune** (Arup : 25 M$ sans compromission) ; la réponse est une boucle TrustOps vérifier, détecter, répondre, apprendre, mesurée par la vitesse de reprise et de vérification.
+</Takeaways>
