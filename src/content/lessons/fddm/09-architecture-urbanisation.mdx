@@ -1,0 +1,308 @@
+---
+title: Architecture et urbanisation des données
+subtitle: Organiser le SI autour de ses données, et non l'inverse
+subject: fddm
+session: 9
+description: "Architecture data, SI centré sur ses données, produits data, data platforms et data mesh : comment urbaniser les données d'entreprise, de la source à l'usage."
+tags: [architecture data, urbanisation, modèle de données d'entreprise, SI data centric, produit data, data platform, data mesh]
+objectives:
+  - Expliquer pourquoi la donnée reste le parent pauvre des référentiels d'architecture d'entreprise.
+  - Définir l'architecture data et en citer les principaux sujets.
+  - Opposer un SI centré applications à un SI centré data, et définir un produit data.
+  - Distinguer les trois grands usages d'une plateforme de données et en décrire les capacités.
+  - Présenter les principes du data mesh et l'enchaînement plateforme, domaine, produit data.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: Zhamak Dehghani, « How to Move Beyond a Monolithic Data Lake to a Distributed Data Mesh », martinfowler.com (2019)
+    url: https://martinfowler.com/articles/data-monolith-to-mesh.html
+  - label: Zhamak Dehghani, « Data Mesh Principles and Logical Architecture », martinfowler.com (2020)
+    url: https://martinfowler.com/articles/data-mesh-principles.html
+  - label: Bitol (Linux Foundation), « Open Data Contract Standard »
+    url: https://github.com/bitol-io/open-data-contract-standard
+  - label: The Open Group, « TOGAF Standard » (architecture d'entreprise)
+    url: https://www.opengroup.org/togaf
+updated: 2026-12-04
+---
+
+Les sessions précédentes ont passé en revue les briques une à une : échanges, décisionnel, data lake, qualité, référentiels, catalogue. Reste la question de l'architecte : **comment les agencer** ? Cette session prend de la hauteur. Elle définit l'**architecture data**, montre ce que serait un SI **centré sur ses données**, puis présente les deux réponses actuelles à la question « où et comment mettre les données en commun » : la **plateforme de données** et le **data mesh**.
+
+<DataMap active={['plateforme', 'echange', 'decisionnel', 'referentiels', 'qualite', 'metadonnees', 'sio']} caption="Toutes les briques à la fois : l'architecture data est l'art de les agencer · Source : support FDDM" />
+
+## La donnée, mal aimée des référentiels d'architecture
+
+Les méthodes d'architecture d'entreprise découpent le SI en couches. Le schéma du support, inspiré de ces cadres, empile une architecture **métier** (processus, fonctions, événements), une architecture **applicative** (applications, services), une architecture **technique** (infrastructure, déploiement) et, au milieu, une architecture **des données** (objets, bases, couche data).
+
+<Layers active={['Data']} />
+
+Le constat du support est sévère : le point de vue data est **encore peu représenté** dans ces référentiels et méthodes. On y décrit en détail les processus et les applications, beaucoup moins les données qu'ils manipulent. Pourtant, l'architecture de données reste **fondamentale**, parce qu'elle :
+
+- **décrit et structure** les données ;
+- **illustre** comment elles sont utilisées, organisées, stockées, et comment elles se situent **entre** les composants applicatifs.
+
+Sans elle, chaque projet redessine ses propres données, et le SI accumule des copies incompatibles du même client ou du même produit.
+
+<DeepDive title="La couche Data dans TOGAF" level="approfondissement">
+  Dans TOGAF, le cadre d'architecture d'entreprise de The Open Group, les données ont pourtant leur place : l'architecture du SI (phase C de l'ADM, la méthode de TOGAF) regroupe l'**architecture des données** et l'**architecture applicative**. Le reproche du support porte moins sur le cadre que sur la pratique : dans beaucoup d'entreprises, la cartographie applicative est tenue à jour, la cartographie des données beaucoup moins. Tu retrouves ces quatre couches dans les cours d'urbanisation et d'AIAD.
+</DeepDive>
+
+## Qu'est-ce que l'architecture data ?
+
+### Trois niveaux d'organisation
+
+<Callout type="definition" title="Architecture des données">
+  Elle se réfère à l'organisation des données **entre elles**, à leur organisation **dans le SI** de l'entreprise (le modèle de données général de l'entreprise), et à l'**articulation des outils et infrastructures** dédiés aux données : bases, couches d'échange, gisements, référentiels, SID, plateformes de données.
+</Callout>
+
+Le SID est le **système d'information décisionnel** (session 4) ; un « gisement » est un lieu où les données sont accumulées pour être exploitées (data lake, entrepôt).
+
+### Les sujets sous-jacents
+
+L'architecture data n'est pas un livrable unique, c'est un ensemble de sujets que tu as déjà croisés dans ce cours.
+
+<CardGrid cols={3}>
+  <Card kicker="Session 2" title="Modélisation des données" tone="signal">Les modèles conceptuel, logique et physique.</Card>
+  <Card kicker="Session 8" title="Description et documentation" tone="signal">Métadonnées, glossaire, catalogue.</Card>
+  <Card kicker="Session 7" title="Données de référence" tone="signal">Identifier et gérer les master data.</Card>
+  <Card kicker="Session 3" title="Organisation des flux" tone="signal">Middleware, ETL, ESB, streaming.</Card>
+  <Card kicker="Session 3" title="Exposition des données" tone="signal">API, open data, services.</Card>
+  <Card kicker="Session 4" title="SI opérationnel et décisionnel" tone="signal">Comment les deux s'articulent… et bien d'autres sujets encore.</Card>
+</CardGrid>
+
+## Le modèle de données d'entreprise
+
+### Une activité essentielle
+
+Le support insiste sur la **définition du modèle de données**, conceptuel comme physique : c'est d'une haute importance. Le savoir-faire en modélisation devrait faire partie du bagage des DSI et des divisions applicatives, et le support demande aux DSI de se positionner **en leaders** de ce travail, surtout quand il n'y a pas d'expert en modélisation côté métier.
+
+### Un exemple
+
+Le support montre un modèle de données d'entreprise réel (une entreprise de services, anonymisée), centré sur les **données de référence**. Il se lit en quatre grands blocs, chacun avec un **propriétaire** (*ownership*) différent :
+
+```mermaid
+flowchart TB
+  subgraph ORG[Organisation et sites · ownership RH et Finances]
+    direction LR
+    DG[DG, Business units] --> REG[Régions, agences] --> ETAB[Établissements]
+  end
+  subgraph TIERS[Tiers · ownership Commerce]
+    direction LR
+    SOC[Société client ou partenaire · SIREN, identité RCS] --> CONT[Contact, interlocuteur]
+  end
+  subgraph SERV[Services et opérations · ownership Opérations]
+    direction LR
+    CTR[Contrat, devis, prix] --> SITE[Site de prestation] --> PREST[Prestation planifiée ou réalisée] --> FACT[Facture, lignes]
+  end
+  subgraph COLLAB[Collaborateurs et intervenants externes]
+    direction LR
+    INT[Œuvrant société] ~~~ TMP[Intérimaire] ~~~ ST[Sous-traitant]
+  end
+  TIERS --> SERV
+  ORG --> SERV
+  COLLAB --> PREST
+```
+
+Ce qu'il faut y regarder : les **objets** (société, contrat, site, prestation, collaborateur), leurs **liens** (un contrat porte sur des sites, une prestation est réalisée par un intervenant), et surtout le fait que **chaque bloc a un propriétaire métier**. Le modèle n'est pas qu'un schéma technique : il dit qui répond de quelle donnée. L'abonnement à un service externe (RCS et solvabilité) alimente l'identité des sociétés, ce qui montre qu'une donnée de référence peut venir de l'extérieur.
+
+## Un SI centré sur ses données
+
+### Applications d'abord, ou données d'abord
+
+<Callout type="definition" title="Architecture SI centrée données">
+  Une architecture qui organise les **applications et l'infrastructure en regard de l'organisation des données**, et non l'inverse. Elle se caractérise par un ou plusieurs **stockages partagés** (dépôts de produits intermédiaires nommés « **produits data** »), la **prééminence des référentiels** de données et des **infrastructures d'échange** adaptées et performantes.
+</Callout>
+
+<Compare leftTitle="Centré applications" rightTitle="Centré data">
+  <Fragment slot="left">
+    Chaque application possède **ses** données et les échange avec les autres au cas par cas.
+
+    Un nouvel usage doit aller chercher la donnée dans chaque application qui la détient, puis la réconcilier lui-même.
+  </Fragment>
+  <Fragment slot="right">
+    Une **plateforme de données** organisée en **domaines** expose des **produits data**, adossés à des **référentiels** (X, Y, Z).
+
+    Les applications et les sources externes alimentent la plateforme ; les usages (1, 2, 3, 4) consomment des produits, dont certains sont **transverses** à plusieurs domaines.
+  </Fragment>
+</Compare>
+
+Manipule les deux organisations : ajoute des usages et compare le nombre de flux à maintenir et le nombre de fois où la donnée client est rapprochée.
+
+<Figure caption="SI centré applications ou centré data : flux et rapprochements quand les usages se multiplient · Illustration d'après le support FDDM, chiffres illustratifs">
+  <DataCentric />
+</Figure>
+
+<Quiz question="Avec 3 applications sources et 5 usages, combien de flux dans un SI centré applications, et dans un SI centré data (en suivant le schéma simplifié) ?" options={["15 et 8", "8 et 15", "15 et 15"]} answer={0}>
+  **15 et 8.** Centré applications, chaque usage se connecte à chaque source : 3 × 5. Centré data, chaque source alimente une fois la plateforme (3) et chaque usage consomme un produit (5) : 3 + 5. Le gain grandit avec le nombre d'usages, c'est tout l'intérêt du modèle. Le vrai coût caché du centré applications est ailleurs : chaque usage refait son propre rapprochement, donc chacun peut obtenir un « vrai » client différent.
+</Quiz>
+
+### Vous avez dit « produit data » ?
+
+<Callout type="definition" title="Produit data (data product)">
+  Un ensemble de données **décrites**, **de qualité**, **prêtes à la consommation** et **sécurisées**, mis à disposition pour des usages. Il est soit maîtrisé par les équipes IT, soit géré en **self-service**, et peut être stocké sur une plateforme de données.
+</Callout>
+
+Le support insiste : un produit data ne doit pas être envisagé **pour lui-même**, mais comme le **pivot** d'une chaîne de mise à disposition, entre des sources et des usages.
+
+```mermaid
+flowchart TB
+  subgraph SRC[Data sources]
+    direction LR
+    A[Applications] ~~~ R[Référentiels] ~~~ E[Données externes]
+  end
+  subgraph DP[Data products]
+    direction LR
+    P1[Data sets] ~~~ P2[API] ~~~ P3[Autres formes]
+  end
+  subgraph USE[Data usages]
+    direction LR
+    U1[Data mart] ~~~ U2[Cubes, dashboards, rapports] ~~~ U3[Référentiels] ~~~ U4[Applications métier]
+  end
+  SRC --> DP --> USE
+```
+
+Les sources, les formes (jeu de données, API…) et les usages sont **divers**. Le support distingue aussi un cas particulier : le **produit data d'exposition**, un produit IT packagé dans une application, dont le cœur est l'**exposition**, la **visualisation** et le **croisement** de données (un tableau de bord, par exemple).
+
+### Exemple : un hub de produits data RH
+
+Le support montre le hub de produits data d'une direction des ressources humaines. Les produits sont organisés par **thèmes** : recrutements externes, mobilités internes, rémunération, actes de carrière, activités, processus RH, formations et compétences, postes, sites et sociétés, situation administrative et personnelle, identité numérique.
+
+Sous chaque thème, on voit les **applications sources** qui l'alimentent : le SIRH, les outils de paie, l'outil de gestion des talents, l'outil de formation, la gestion des accès… Un même produit (« Rémunération collaborateur ») agrège plusieurs sources (paie, centres de coûts), et une même source (le SIRH) alimente plusieurs produits. C'est exactement le découplage recherché : les usages RH consomment « Rémunération » sans avoir à connaître les quatre outils de paie de l'entreprise.
+
+<DeepDive title="Le contrat de données, garantie du produit" level="best-practice">
+  Pour qu'un produit data soit vraiment « prêt à la consommation », la pratique actuelle formalise un **contrat de données** (*data contract*) entre producteur et consommateurs : schéma exposé, sémantique des champs, règles de qualité, fraîcheur garantie, propriétaire, conditions d'usage, versionnement. Un changement qui casse le contrat doit passer par une nouvelle version, comme pour une API. Le standard ouvert **ODCS** (*Open Data Contract Standard*), porté par le projet Bitol de la Linux Foundation, propose un format YAML pour écrire ces contrats.
+</DeepDive>
+
+## L'émergence des data platforms
+
+### Trois grands types d'usages
+
+Les plateformes de données se sont multipliées. Le support en distingue trois usages, selon la « température » des données qu'elles portent.
+
+<CardGrid cols={3}>
+  <Card kicker="Données chaudes ou froides, synchronisées avec le SI opérationnel" title="Partage de données" tone="signal">
+    Mise en commun de données partagées par plusieurs domaines, entités ou applications. Les **données de référence** en font partie.
+  </Card>
+  <Card kicker="Données froides, à côté du SI opérationnel" title="Reporting et data science" tone="signal">
+    Usages centrés sur l'**analytics**, le reporting et la data science. La plateforme est un fort **accélérateur** des initiatives digitales et IA.
+  </Card>
+  <Card kicker="Données froides, archivage" title="Modernisation du stockage" tone="signal">
+    Orientation **stockage** : logique économique, rationalisation opérationnelle ou diversification des types de stockage.
+  </Card>
+</CardGrid>
+
+Une donnée **chaude** est utilisée en temps réel par les processus opérationnels (une commande en cours) ; une donnée **froide** est consultée après coup, pour analyser ou archiver.
+
+### Un marché des spécialistes aux généralistes
+
+Le support reprend une cartographie du marché (d'après les Magic Quadrants de Gartner) : des plateformes **spécialisées** (CRM, *manufacturing execution systems*, IoT industriel, intégration de données, BI, data science et machine learning, bases cloud) aux plateformes **généralistes**, plus ou moins couvrantes en termes de cas d'usage data. On y croise Salesforce, Cognite, Predix, Talend, Palantir, Databricks, Oracle, AWS, Azure, Alteryx ou Snowflake, et des positionnements comme la *data fabric*, l'*analytics cloud platform* ou le *data cloud*.
+
+### Qu'est-ce qu'une plateforme de données ?
+
+<Compare leftTitle="Un ensemble de données" rightTitle="Un environnement technologique">
+  <Fragment slot="left">
+    Un **socle de données** alimenté par l'écosystème de l'organisation (ou de l'extérieur), sous des formats divers, structurés ou non.
+
+    Ingérées, traitées, stockées : un **stockage en masse** de type data lake, capable d'accueillir des formats très différents.
+  </Fragment>
+  <Fragment slot="right">
+    Un **socle de capacités** qui réalise les étapes nécessaires pour transformer des données brutes ou hétérogènes en **produits data**, utilisables par les processus métier.
+
+    Échanges, transformation et mise en qualité, stockage, data science et BI, cybersécurité, gouvernance et conformité.
+  </Fragment>
+</Compare>
+
+### Deux familles d'infrastructures
+
+<Compare leftTitle="Centrées sur une seule solution éditeur" rightTitle="Orientées écosystème (offre modulaire)">
+  <Fragment slot="left">
+    Une solution couvre l'essentiel des capacités (le support cite Snowflake ou Databricks).
+
+    Plus simple à intégrer, au prix d'une dépendance forte à un éditeur.
+  </Fragment>
+  <Fragment slot="right">
+    On assemble des briques : dans le **cloud** (AWS, Azure, Google Cloud avec Databricks, Talend, SAS…) ou **on premise / cloud interne** (DataGalaxy, Python, bases internes…).
+
+    Plus flexible, mais l'intégration est à ta charge.
+  </Fragment>
+</Compare>
+
+Le support précise que les technologies citées sont **illustratives** : ce qui compte, c'est la logique d'architecture, pas la marque.
+
+Deux exemples complètent le tableau. **Cognite** propose une plateforme pour les métiers industriels, organisée en couches : des sources (capteurs temps réel, équipements, schémas de procédés, modèles 3D, ERP, logs) captées par des extracteurs, un stockage brut, une couche de **contextualisation** qui relie les séries temporelles aux équipements et aux événements, puis des services (accès temps réel, alertes, hébergement de modèles) et des API de consommation. **Snowflake**, de son côté, illustre la **convergence des outils BI et big data** : une même plateforme cloud joue les rôles de data warehouse, de data lake, de data engineering, d'échange de données, d'applications et de data science, alimentée en ETL ou en streaming, et sert aussi bien le reporting opérationnel que la monétisation des données.
+
+### Les capacités d'une plateforme
+
+Le support résume une plateforme en cinq grandes capacités, des sources jusqu'aux usages.
+
+<Pipeline steps={[
+  { title: 'Échanges', caption: 'Intégration et exposition', detail: 'Ingérer les données de différents types de sources (applications on premise ou SaaS, fichiers, sources externes, IoT, SI industriel, autres plateformes) et de formats variés. Exposer la donnée pour des usages techniques ou fonctionnels.', tone: 'signal' },
+  { title: 'Stockage', caption: 'Formats variés', detail: 'Stocker la donnée structurée ou non : documentaire, graphe, fichiers, séries temporelles…', tone: 'signal' },
+  { title: 'Traitements', caption: 'Transformer, enrichir', detail: 'Opérations techniques et automatiques qui précèdent les usages : transformer, traiter et enrichir les données intégrées.', tone: 'signal' },
+  { title: 'Usages', caption: 'Du simple à l’avancé (BI et IA)', detail: 'Partager les données avec des non-experts (rapports, tableaux de bord) ou des utilisateurs aguerris (low code, no code), et permettre aux data scientists et analysts de développer et d’industrialiser des modèles.', tone: 'signal' },
+  { title: 'Data management et sécurité', caption: 'Transverse', detail: 'Fournir les outils pour documenter, décrire, gérer l’accès et protéger les données, à chaque étape.', tone: 'signal' },
+]} />
+
+<Quiz question="Une entreprise déploie un data lake cloud pour y archiver à moindre coût dix ans d'historique de production, sans projet d'analyse pour l'instant. Quel usage de plateforme est-ce ?" options={["Partage de données", "Reporting et data science", "Modernisation du stockage"]} answer={2}>
+  **Modernisation du stockage.** Données froides, logique économique, pas d'usage analytique immédiat. Le piège est « data lake », associé spontanément à la data science : la même technologie sert des usages différents, et c'est l'usage qui définit le type de plateforme.
+</Quiz>
+
+## Le data mesh
+
+### Le constat de départ
+
+<Callout type="definition" title="Data mesh (maillage de données)">
+  Une approche d'organisation des données **décentralisée**, formulée en 2019 par Zhamak Dehghani (ThoughtWorks). Elle demande aux équipes de considérer les données comme **un produit** qu'elles servent au reste de l'organisation.
+</Callout>
+
+Le data mesh part d'un constat sur les plateformes de données actuelles : elles sont **centralisées**, **monolithiques**, avec une architecture de pipelines **fortement couplée**, découpées en silos et gérées par des **data engineers hyper-spécialisés**. Résultat : une petite équipe centrale, qui ne connaît pas le métier de chaque domaine, devient le goulot d'étranglement de toutes les demandes. L'idée est donc de **décentraliser** l'approche monolithique (un seul data lake ou entrepôt, une seule équipe data).
+
+### Quatre idées du schéma
+
+Le schéma du support montre des **domaines** disposés en cercle autour d'une plateforme commune. Il porte quatre messages :
+
+<CardGrid cols={2}>
+  <Card kicker="Ownership" title="Décentralisation" tone="signal">La **propriété** et l'**architecture** des données sont décentralisées vers les domaines.</Card>
+  <Card kicker="Équipes" title="Autonomes et orientées domaines" tone="signal">Chaque domaine a son équipe, **métier ET IT**, qui produit et sert ses données.</Card>
+  <Card kicker="Socle" title="Infrastructure commune" tone="signal">Une **plateforme de données** partagée, mise à disposition des domaines et des métiers.</Card>
+  <Card kicker="Règles" title="Gouvernance fédérée" tone="signal">Une gouvernance **fédérée** permet la gestion par écosystème et garantit l'**interopérabilité** entre domaines.</Card>
+</CardGrid>
+
+<DeepDive title="Les quatre principes du data mesh selon Zhamak Dehghani" level="approfondissement">
+  Le support écrit « Deghani » : l'autrice est **Zhamak Dehghani**, alors consultante chez ThoughtWorks, qui a publié l'idée sur le site de Martin Fowler en 2019, puis l'a formalisée en 2020 en **quatre principes** : **domain ownership** (les domaines métier possèdent et servent leurs données) ; **data as a product** (chaque jeu de données servi est un produit, avec ses consommateurs, sa qualité et son propriétaire) ; **self-serve data platform** (une plateforme en libre-service qui masque la complexité technique aux domaines) ; **federated computational governance** (des règles communes, décidées ensemble et **automatisées** dans la plateforme plutôt que contrôlées à la main). Les quatre cartes ci-dessus en sont une traduction fidèle. Le data mesh est un modèle d'organisation plus qu'une technologie : beaucoup d'entreprises en adoptent une partie (les produits data, la plateforme) sans décentraliser totalement.
+</DeepDive>
+
+<Quiz question="Une entreprise annonce « faire du data mesh » parce qu'elle a acheté une nouvelle plateforme cloud et confié tous les pipelines à son équipe data centrale. Qu'en penses-tu ?" options={["C'est du data mesh : il y a une plateforme commune", "Ce n'en est pas : la propriété des données reste centralisée", "C'en est, si la plateforme est multicloud"]} answer={1}>
+  **Ce n'en est pas.** La plateforme commune n'est qu'un des quatre ingrédients. Le cœur du data mesh, c'est la **décentralisation de l'ownership** vers des équipes de domaine autonomes, métier et IT. Une équipe centrale qui gère tous les pipelines, c'est précisément le modèle monolithique que le data mesh veut dépasser. La présence d'une plateforme attire parce qu'on la voit sur le schéma, au centre.
+</Quiz>
+
+### Plateforme, domaines, produits data
+
+Le support termine par une métaphore apicole qui relie tout le vocabulaire de la session.
+
+```mermaid
+flowchart TB
+  subgraph CHAINE[De la fleur au pot de miel]
+    direction LR
+    A[Données opérationnelles · les fleurs] --> B[Pipeline · l’abeille] --> C[Data plateforme · le rucher] --> D[Domaine · la ruche] --> E[Data product · le rayon] --> F[Produit d’exposition · le pot]
+  end
+  subgraph EX[Exemple]
+    direction LR
+    a[Ventes client entités A, B, X] --> b[Brique d’échange] --> c[Données transverses de l’entreprise] --> d[Domaine Client] --> e[Produit Vente au détail] --> f[Dashboard journalier des commerciaux]
+  end
+  CHAINE ~~~ EX
+```
+
+Lis-la de gauche à droite. Les **données opérationnelles** du champ fonctionnel « ventes » (les ventes client de chaque entité) sont collectées par un **pipeline**, la brique d'échange de la plateforme. Elles rejoignent la **data plateforme**, qui porte les données transverses de l'entreprise, rangées par **domaine** (ici, le domaine Client). Dans ce domaine, un **data product** (« Vente au détail ») est construit, décrit et qualifié. Il nourrit enfin un **produit d'exposition** : le tableau de bord journalier des commerciaux, ce que l'utilisateur voit vraiment.
+
+<Quiz question="Dans la chaîne du support, le « dashboard journalier des commerciaux » est-il un data product ?" options={["Oui, c'est le produit final de la chaîne", "Non, c'est un produit IT d'exposition qui consomme le data product « Vente au détail »", "Non, c'est un domaine de données"]} answer={1}>
+  **Non, c'est un produit d'exposition.** Le data product est le jeu de données qualifié « Vente au détail », réutilisable par d'autres usages (un modèle de prévision, un autre tableau de bord). Le dashboard est une application qui l'expose et le visualise. Confondre les deux, c'est revenir à un SI centré applications : chaque tableau de bord referait sa propre donnée.
+</Quiz>
+
+## À retenir
+
+<Takeaways>
+1. **Parent pauvre.** La donnée est peu représentée dans les référentiels d'architecture, alors que son architecture décrit, structure et situe les données entre les applications.
+2. **Architecture data.** Organisation des données entre elles, dans le SI (modèle de données d'entreprise, porté par la DSI), et articulation des outils data.
+3. **SI centré data.** Applications et infrastructure s'organisent autour des données : stockages partagés de produits data, référentiels prééminents, échanges performants.
+4. **Produit data.** Des données décrites, de qualité, prêtes à consommer et sécurisées : le pivot entre sources et usages, distinct du produit d'exposition qui les affiche.
+5. **Plateforme et mesh.** La plateforme apporte le socle de capacités (échanges, stockage, traitements, usages, gouvernance) ; le data mesh décentralise l'ownership vers des domaines autonomes, sous une gouvernance fédérée.
+</Takeaways>

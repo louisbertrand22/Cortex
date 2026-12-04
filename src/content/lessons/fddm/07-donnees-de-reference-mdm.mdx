@@ -1,0 +1,300 @@
+---
+title: Les données de référence et le MDM
+subtitle: Un seul point de vérité, partagé par tous
+subject: fddm
+session: 7
+description: "Données de référence et master data management : repérer les master data, choisir un style de référentiel, consolider des doublons en golden record, et faire accepter la démarche."
+tags: [master data, MDM, référentiel, golden record, dédoublonnage, transcodification, langage commun]
+objectives:
+  - Distinguer une donnée de référence d'une donnée transactionnelle ou d'une mesure.
+  - Différencier le référentiel (contenu) de l'outil référentiel (solution MDM).
+  - Choisir entre les styles consolidation, centralisation et hybride selon le contexte du SI.
+  - Expliquer comment un MDM dédoublonne des sources et construit un golden record.
+  - Identifier les obstacles organisationnels d'une démarche MDM, à commencer par le langage commun.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: Gartner, « Master Data Management » (glossaire)
+    url: https://www.gartner.com/en/information-technology/glossary/master-data-management-mdm
+  - label: DAMA International, « DAMA-DMBOK : Data Management Body of Knowledge », 2e édition (2017), chapitre 10 « Reference and Master Data »
+    url: https://www.dama.org/cpages/body-of-knowledge
+updated: 2026-12-04
+---
+
+Le client existe dans le CRM, dans l'ERP, sur le site web, dans l'outil de facturation… avec quatre orthographes, trois adresses et deux téléphones. Quel est le **vrai** client ? Cette session répond à une question simple en apparence : comment passer d'un SI où chaque application garde **sa** version des objets métier centraux à un **point de vérité unique**, partagé par tous. C'est le rôle des **données de référence** et du **master data management** (MDM).
+
+<DataMap active={['referentiels']} />
+
+## Où sont les données de référence ?
+
+### Toutes les données ne se valent pas
+
+Le support ouvre par un petit jeu : parmi des données du quotidien, lesquelles sont des données de référence ?
+
+<CardGrid cols={2}>
+  <Card kicker="Données de référence" title="Décrivent un objet pour ce qu'il est" tone="signal">
+    - les **codes pays** dans une table de l'ERP ;
+    - ton **numéro de sécurité sociale** ;
+    - l'**identifiant technique d'un produit** en base ;
+    - les **tarifs directeurs** fixés par une direction commerciale ;
+    - l'**identifiant d'un puits** sur un champ pétrolier ;
+    - le **nom et le prénom** d'un client ;
+    - le **profil** d'un client (occasionnel, fidèle…).
+  </Card>
+  <Card kicker="Pas des données de référence" title="Racontent un événement ou une mesure" tone="muted">
+    - le **prix d'un siège** dans un train SNCF (il varie à chaque réservation) ;
+    - le **montant de ta dernière commande** sur Amazon Prime ;
+    - la **consommation mensuelle** d'un client ;
+    - la **température à 10 h 01** d'une vanne dans une usine.
+  </Card>
+</CardGrid>
+
+La frontière se lit au cycle de vie. Une donnée de référence est **stable** et **réutilisée** par de nombreux processus : un client garde son nom pendant des années, et la vente, la facturation et le service après-vente en ont tous besoin. Une donnée transactionnelle ou une mesure naît d'un événement précis et ne sert, en général, qu'à le décrire. Certains cas sont discutables : le profil client est calculé à partir des transactions, mais une fois établi il est partagé et sert de repère, d'où son classement côté référence.
+
+<Quiz question="Le prix de vente d'un billet de train, fixé dynamiquement au moment de la réservation, est-il une donnée de référence ?" options={["Oui, c'est un prix, donc une référence tarifaire", "Non, il décrit une transaction et change à chaque vente", "Oui, car il est stocké dans le référentiel produit"]} answer={1}>
+  **Non.** Ce prix appartient à une vente précise, à un instant donné : c'est une donnée **transactionnelle**. Le piège vient du mot « prix » : un **tarif directeur** décidé par la direction commerciale, lui, est stable et partagé, donc de référence. Ce n'est pas le type de valeur qui compte, c'est son cycle de vie et son usage.
+</Quiz>
+
+## Quelques notions préliminaires
+
+### Master data et master data management
+
+L'objectif d'une démarche de données de référence tient en une phrase du support : passer d'un existant **éclaté** (par application, par type d'activité) à une **vision unifiée**. Un seul point de vérité, partagé par tous.
+
+<Callout type="definition" title="Données de référence (master data)">
+  Des données **communes à plusieurs processus métier ou applications**, dont le **cycle de vie est relativement stable**, qui **décrivent un objet métier pour ce qu'il est** (un client, un produit, un fournisseur, un site) et qui revêtent un aspect **critique** : elles font référence dans l'entreprise.
+</Callout>
+
+<Callout type="definition" title="Master data management (MDM)">
+  L'ensemble des **méthodes et outils** qui servent à mettre sous contrôle les données de référence d'une organisation et à assurer leur pérennité dans le SI. Dans le langage courant, « MDM » désigne souvent l'**outil** « référentiel de données ».
+</Callout>
+
+### De chacun dans son rôle à une gestion unique
+
+Le schéma du support oppose deux situations. Avant, chaque application gère sa propre version de la donnée de référence (MD1, MD2…), avec des écarts inévitables. Après, un **référentiel** gère la donnée une fois et la met **en support** de toutes les applications.
+
+```mermaid
+flowchart TB
+  subgraph AVANT[Chaque application dans son rôle]
+    direction LR
+    A1[App 1 · MD1] ~~~ A2[App 2 · MD2] ~~~ A3[App 3 · MD3] ~~~ A4[App 4 · MD4]
+  end
+  subgraph APRES[Une gestion unique des données de référence]
+    direction LR
+    B1[App 1] --- R[(Référentiel MD)]
+    B2[App 2] --- R
+    R --- B3[App 3]
+    R --- B4[App 4]
+  end
+  AVANT -- MDM --> APRES
+```
+
+## Le référentiel : l'outil et le contenu
+
+Le mot « référentiel » recouvre deux choses qu'il faut séparer.
+
+<Compare leftTitle="Le référentiel de données (contenu)" rightTitle="L'outil référentiel (solution MDM)">
+  <Fragment slot="left">
+    Un **ensemble de données cohérent** décrivant un objet : référentiel Produits, référentiel Personnes, référentiel Sites…
+
+    C'est ce que les applications consomment.
+  </Fragment>
+  <Fragment slot="right">
+    Les **organisations, processus et solutions** qui gèrent les données de référence, souvent appelés « la solution MDM ». Une même solution peut outiller **un ou plusieurs** référentiels.
+
+    Ce peut être une **solution éditeur dédiée**, mais aussi un **outil existant du SI** dont les capacités se rapprochent de celles d'un référentiel.
+  </Fragment>
+</Compare>
+
+Le support découpe l'outil en six grandes capacités :
+
+<CardGrid cols={3}>
+  <Card kicker="Entrée" title="Acquisition et intégration" tone="signal">Récupérer les données des sources et de la saisie.</Card>
+  <Card kicker="Cœur" title="Traitement et qualité" tone="signal">Contrôler, corriger, dédoublonner, enrichir.</Card>
+  <Card kicker="Structure" title="Gestion du modèle de données" tone="signal">Décrire l'objet, ses attributs, ses règles.</Card>
+  <Card kicker="Sortie" title="Accès et diffusion" tone="signal">Publier la donnée vers les applications clientes.</Card>
+  <Card kicker="Exploitation" title="Administration" tone="signal">Droits, configuration, paramétrage.</Card>
+  <Card kicker="Suivi" title="Pilotage" tone="signal">Indicateurs, tableaux de bord de la qualité et des flux.</Card>
+</CardGrid>
+
+## Les styles d'implémentation d'un référentiel
+
+Le support insiste : le choix de l'architecture MDM est **structurant** et doit être fait **très tôt** dans la démarche. Il décide où la donnée de référence entre dans le SI, et donc qui la maîtrise.
+
+<Pipeline steps={[
+  { title: 'Consolidation', caption: 'Le référentiel en bout de chaîne', detail: 'Le référentiel stocke des enregistrements consolidés qui proviennent des sources. Il est situé en milieu ou en fin de chaîne : les systèmes sources restent les points d’entrée de la donnée. Mode peu intrusif, souvent associé à une couche de conformité pour la BI ou à une problématique multicanal.', tone: 'signal' },
+  { title: 'Centralisation', caption: 'Le référentiel en début de chaîne', detail: 'La donnée est saisie directement dans le référentiel, qui la propage ensuite aux applications cibles. Souvent considérée comme la plus « mature », cette architecture accompagne un projet très structurant, qui touche les métiers et reste intrusif pour le SI.', tone: 'signal' },
+  { title: 'Hybride', caption: 'Les deux, au cas par cas', detail: 'Certaines données entrent directement dans le référentiel, d’autres viennent des systèmes tiers, application par application. Complexe, mais permet de garder des saisies « historiques » tout en offrant une vue consolidée. Recommandée avec un ERP en place, en multicanal, ou quand un même processus traverse un SI complexe.', tone: 'signal' },
+]} />
+
+```mermaid
+flowchart TB
+  subgraph CONSO[Consolidation]
+    direction LR
+    SA[Source A] --> M1[(MDM)]
+    SB[Source B] --> M1
+    SC[Source C] --> M1
+  end
+  subgraph CENTRAL[Centralisation]
+    direction LR
+    SAISIE[Saisie] --> M2[(MDM)]
+    M2 --> CA[Cible A]
+    M2 --> CB[Cible B]
+  end
+  subgraph HYB[Hybride]
+    direction LR
+    SX[Source A] --> M3[(MDM)]
+    SAISIE2[Saisie] --> M3
+    M3 --> CC[Cible C]
+    M3 --> CD[Cible D]
+  end
+```
+
+Lis les flèches : en **consolidation**, elles entrent toutes dans le MDM, qui ne renvoie rien de force aux sources ; en **centralisation**, elles en sortent toutes ; en **hybride**, elles vont dans les deux sens.
+
+<Quiz question="Ton entreprise a un ERP bien installé où les commerciaux saisissent les clients depuis dix ans, et lance une boutique en ligne qui crée aussi des clients. Quel style de référentiel le support recommande-t-il ?" options={["Consolidation", "Centralisation", "Hybride"]} answer={2}>
+  **Hybride.** Le support le recommande précisément avec un **ERP en place** et du **multicanal** : on laisse perdurer la saisie historique dans l'ERP, on accepte de nouvelles entrées, et le référentiel offre la vue consolidée. La **centralisation** attire parce qu'elle est « la plus mature », mais elle obligerait à déplacer la saisie de l'ERP vers le référentiel : un projet très intrusif. La **consolidation** ne ferait que constater les écarts, sans servir de référence aux nouvelles applications.
+</Quiz>
+
+<DeepDive title="Le quatrième style : le registre" level="approfondissement">
+  La littérature MDM (Gartner, DAMA-DMBOK) cite en général **quatre** styles, et non trois. Le support n'évoque pas le style **registre** (*registry*) : le référentiel ne stocke **pas** les données, seulement un **index** des identifiants et des liens entre les enregistrements des différentes sources (la table de transcodification). À la demande, il va chercher les attributs dans les sources et les assemble. C'est le style le **moins intrusif** de tous, rapide à mettre en place, mais il ne corrige rien : la qualité reste celle des sources. Le style « hybride » du support correspond à peu près à ce que ces sources appellent la **coexistence**.
+</DeepDive>
+
+## Dédoublonnage et golden record
+
+### La mécanique
+
+C'est le cœur technique d'un MDM. Le support prend l'exemple d'une cliente, **Andrée Dupond**, présente dans deux sources :
+
+| Source | Id source | Nom | Prénom | Tél. | Email |
+| --- | --- | --- | --- | --- | --- |
+| CRM | XYZ | Dupond | Andrée | 01 44 12 46 48 | — |
+| Site web | 123RT | Dupond | André | — | a.dupond@gmail.com |
+| **Golden (exposé par le référentiel)** | **Id groupe 105** | **Dupond** | **Andrée** | **01 44 12 46 48** | **a.dupond@gmail.com** |
+
+Trois opérations s'enchaînent :
+
+<Steps>
+1. **Rapprocher** : le MDM détecte que les deux enregistrements désignent la même personne (même nom, prénom proche) et les rattache à un **groupe** (id 105).
+2. **Consolider** : il choisit, pour chaque attribut, la valeur à retenir. Le support précise que cette **priorisation selon la source** se fait soit **à l'enregistrement entier**, soit **attribut par attribut**.
+3. **Transcoder** : il garde la **table de correspondance** entre l'identifiant du groupe et les identifiants des sources (105 ↔ CRM XYZ ↔ Site web 123RT), pour que chaque application continue d'utiliser son propre identifiant.
+</Steps>
+
+<Callout type="definition" title="Golden record">
+  L'enregistrement **consolidé**, la meilleure version connue d'un objet, construite à partir de toutes les sources et **exposée** par le référentiel. Les enregistrements des sources rattachés à un golden record sont appelés **masters** (ou *master records*).
+</Callout>
+
+Le support souligne deux points. Un référentiel MDM stocke **aussi bien les données que les liens** entre masters et golden records, de manière **durable et dynamique** : si une source change, le golden record se recalcule. Et l'**enrichissement** peut lui aussi être dynamique (par exemple compléter une adresse depuis une base externe).
+
+### Manipule les règles de consolidation
+
+Trois sources (le CRM et le site web du support, plus une agence ajoutée pour l'exemple). Change la règle et regarde quelles valeurs gagnent.
+
+<Figure caption="Consolider des doublons en golden record selon la règle choisie · Exemple Dupond d'après le support FDDM, troisième source illustrative">
+  <GoldenRecord />
+</Figure>
+
+<Quiz question="Avec une règle « source prioritaire » appliquée à l'enregistrement entier et le CRM comme source prioritaire, que vaut l'email du golden record ?" options={["a.dupond@gmail.com, repris du site web", "Il est vide", "Le MDM refuse de créer le golden record"]} answer={1}>
+  **Vide.** En priorisation à l'enregistrement entier, on prend **tout** le CRM, y compris ses trous. C'est la limite de cette règle simple, et la raison d'être de la priorisation **attribut par attribut**. Le piège : croire qu'un MDM « complète » toujours automatiquement. Il ne fait que ce que les règles métier lui disent.
+</Quiz>
+
+### Les espaces de données dans un référentiel
+
+Que se passe-t-il à l'intérieur ? Le support prend l'exemple (simplifié) de la solution **Semarchy for MDM**, qui fait circuler la donnée entre trois espaces.
+
+```mermaid
+flowchart TB
+  SRC[Données sources] -- 1 Intégration --> INT
+  SAISIE[Saisie manuelle] -. 4 Workflow de saisie .-> INT
+  subgraph INT[Espace d’intégration]
+    direction LR
+    I1[Données regroupées] --> I2[puis contrôlées]
+  end
+  INT -- 2 Enrichissement KO --> REJ
+  subgraph REJ[Espace de rejets]
+    direction LR
+    R1[Rejets sources] ~~~ R2[Rejets conso]
+  end
+  INT -- 3 Référencement --> REF
+  subgraph REF[Espace de référence]
+    direction LR
+    M[Données master] --> G[Données golden]
+  end
+  REF -- 5 Diffusion, extraction --> OUT[Applications clientes]
+  REF -- 6 Consultation --> USERS[Utilisateurs]
+```
+
+<Steps>
+1. **Intégration** : les données sources arrivent dans l'**espace d'intégration**.
+2. **Enrichissement** : contrôle qualité, mise en qualité et **dédoublonnage automatique**. Ce qui échoue part dans l'**espace de rejets**, en distinguant les rejets des sources et les rejets de consolidation.
+3. **Référencement** : les données consolidées, contrôlées et publiées passent dans l'**espace de référence**, où vivent les masters et les golden records.
+4. **Workflow de saisie** : un circuit spécifique (pointillés dans le support) pour saisir ou corriger à la main.
+5. **Diffusion / extraction** vers les applications.
+6. **Diffusion / consultation** par les utilisateurs.
+</Steps>
+
+Les traits pleins du schéma du support sont des **transitions automatiques** ; les pointillés, des **workflows** spécifiques, avec intervention humaine. Un rejet n'est donc pas une perte : c'est une file de travail pour un gestionnaire de données.
+
+## Le MDM oblige à repenser l'organisation
+
+### Quatre challenges
+
+Un MDM n'est pas qu'un projet d'outil. Le support identifie quatre difficultés principales.
+
+<CardGrid cols={2}>
+  <Card kicker="1" title="La vente interne" tone="signal">
+    Un MDM est un **travail de fondation** du SI : sa plus-value est difficile à chiffrer. Il ne se suffit pas à lui-même, **sa valeur vient des clients qu'il sert** (les applications et processus qui consomment le référentiel).
+  </Card>
+  <Card kicker="2" title="Le langage commun" tone="signal">
+    L'**alignement sémantique** est souvent l'étape oubliée. Identifier les écarts de perception entre métiers sur l'objet cible (client, produit…) est pourtant essentiel dès le début.
+  </Card>
+  <Card kicker="3" title="L'organisation" tone="signal">
+    Peu d'organisations intègrent facilement la démarche, à cause de leur fonctionnement **en silos**. Des rôles comme **data owner** (responsable métier d'un domaine) et **data steward** (garant opérationnel de la qualité) aident à l'installer.
+  </Card>
+  <Card kicker="4" title="L'écosystème" tone="signal">
+    Un référentiel est une **brique centrale**. Son arrivée oblige à repositionner les applications satellites, **clientes** et **fournisseuses** du référentiel.
+  </Card>
+</CardGrid>
+
+<KeyIdea>Le MDM est souvent une bonne « porte d'entrée » à l'urbanisation des données.</KeyIdea>
+
+Pourquoi ? Parce qu'il améliore la **connaissance** que l'entreprise a de ses données (il rend explicites les modèles, les règles, les cycles de vie des objets), et parce qu'il **clarifie le SI** : il désigne un système reconnu comme **seul responsable** de la diffusion d'une donnée, et il **rationalise les flux** inter-applicatifs, qui passent par le référentiel au lieu de relier les applications deux à deux.
+
+### Le challenge spécifique du langage commun
+
+« Au fait, qu'est-ce qu'un **produit** dans notre entreprise ? » Pour le marketing, c'est une offre au catalogue ; pour la logistique, une référence stockable avec un poids ; pour la finance, une ligne de chiffre d'affaires. Chacun a « son » produit. Le travail de langage commun a trois objectifs :
+
+- **orchestrer l'identification** des master data : qu'est-ce qui est commun, qu'est-ce qui ne l'est pas ?
+- **mettre d'accord** les parties prenantes sur les concepts clés de l'objet et les définir ;
+- faire émerger une **vue transverse** de l'objet, qui n'existe peut-être pas encore.
+
+Le support en tire plusieurs conseils pratiques. Cette étape, **souvent la grande oubliée**, se place **en amont** du projet : elle sert à « lever les lièvres » avant l'intégration technique, et **prépare la modélisation** dans l'outil. Elle profite par ricochet à d'autres projets (ERP, BI, GED, la gestion électronique des documents). Enfin, en cas de désaccord de fond, la **réglementation** est une bonne base de travail, voire le « juge de paix » : une définition imposée par la loi ou un régulateur tranche le débat.
+
+<Quiz question="Un projet MDM produit démarre directement par le paramétrage de l'outil, en reprenant le modèle produit de l'ERP. Quel risque le support pointe-t-il ?" options={["Un coût de licence trop élevé", "Découvrir en cours d'intégration que les métiers n'ont pas la même définition du produit", "Un style d'implémentation trop peu intrusif"]} answer={1}>
+  **Les définitions divergentes.** En reprenant le modèle de l'ERP, on impose la vision d'un métier (souvent la finance ou la logistique) aux autres. Les écarts apparaissent au moment de l'intégration, quand ils coûtent le plus cher. C'est exactement le « lièvre » que l'étape de langage commun doit lever **avant**. Le coût de licence est un vrai sujet, mais ce n'est pas celui que le support met en avant.
+</Quiz>
+
+## Les typologies d'acteurs MDM
+
+Le marché se range en trois familles.
+
+<CardGrid cols={3}>
+  <Card kicker="Spécialistes" title="Pure players MDM" tone="signal">Des solutions conçues *from scratch* pour faire du MDM, et principalement ça.</Card>
+  <Card kicker="Hyperscalers" title="Services data cloud" tone="signal">Les grandes plateformes cloud, qui proposent des briques MDM dans leur écosystème data plus large.</Card>
+  <Card kicker="Applications" title="Solutions métier avancées" tone="signal">Des outils conçus pour un usage métier (ERP, CRM, **PIM**, *Product Information Management*) qui possèdent certaines capacités MDM.</Card>
+</CardGrid>
+
+Ce classement rejoint la distinction de début de session : la solution MDM peut être un outil **dédié**, ou un outil **existant** du SI qui s'en rapproche. Un PIM gère déjà très bien le référentiel produit d'un distributeur, par exemple.
+
+<DeepDive title="MDM et données de référence au sens strict" level="approfondissement">
+  Le DAMA-DMBOK distingue deux notions que le support réunit sous « données de référence ». Les **reference data** au sens strict sont des **listes de valeurs** et des codifications : codes pays, devises, unités, statuts. Les **master data** sont les **objets métier** eux-mêmes : clients, produits, fournisseurs. Les deux se gèrent dans des référentiels, mais avec des rythmes différents : une liste de codes pays change rarement et vient souvent d'une norme externe (ISO 3166), alors qu'un référentiel client bouge tous les jours. Dans le jeu d'ouverture du support, les codes pays relèvent ainsi des *reference data*, le nom du client des *master data*.
+</DeepDive>
+
+## À retenir
+
+<Takeaways>
+1. **Données de référence.** Stables, partagées par plusieurs processus, critiques : elles décrivent un objet métier pour ce qu'il est, pas un événement.
+2. **Contenu et outil.** Le référentiel est l'ensemble cohérent de données ; la solution MDM, les organisations, processus et outils qui le gèrent.
+3. **Trois styles.** Consolidation (peu intrusive, en fin de chaîne), centralisation (saisie dans le référentiel, très structurante), hybride (les deux, recommandée avec un ERP et du multicanal). À décider très tôt.
+4. **Golden record.** Rapprocher les doublons, consolider à l'enregistrement ou attribut par attribut, garder la transcodification entre id groupe et id sources.
+5. **Organisation d'abord.** La valeur vient des clients du référentiel ; le langage commun, souvent oublié, se traite en amont du projet.
+</Takeaways>

@@ -1,0 +1,317 @@
+---
+title: Décrire les données et utiliser les métadonnées
+subtitle: Le GPS de la donnée
+subject: fddm
+session: 8
+description: "Métadonnées, catalogue et data marketplace : décrire les données côté SI et côté métier, tracer leur lineage, et aider chacun à trouver, comprendre et demander l'accès aux produits data."
+tags: [métadonnée, catalogue de données, lineage, glossaire métier, dictionnaire de données, data marketplace, data product]
+objectives:
+  - Définir une métadonnée et distinguer métadonnées descriptives et métadonnées actives.
+  - Expliquer ce que contient un catalogue de données et en quoi il diffère d'une cartographie.
+  - Associer les besoins de chaque profil (métier, architecte, data scientist, DPO…) aux fonctions du catalogue.
+  - Décrire les quatre modules d'un catalogue comme DataGalaxy.
+  - Situer une data marketplace par rapport au catalogue, et en citer les fonctionnalités standards.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: Wilkinson et al., « The FAIR Guiding Principles for scientific data management and stewardship », Scientific Data (2016)
+    url: https://www.nature.com/articles/sdata201618
+  - label: W3C, « Data Catalog Vocabulary (DCAT) – Version 3 », recommandation (2024)
+    url: https://www.w3.org/TR/vocab-dcat-3/
+  - label: Gartner, « Market Guide for Active Metadata Management » (2021)
+updated: 2026-12-04
+---
+
+Une donnée qu'on ne sait pas trouver, qu'on ne comprend pas ou dont on ignore la fiabilité ne sert à rien, même parfaitement stockée. Cette session traite de ce qui **décrit** les données : les **métadonnées**, le **catalogue** qui les concentre, et la **data marketplace** qui aide chacun à trouver et à consommer les produits data de l'entreprise.
+
+<DataMap active={['metadonnees']} />
+
+## Qu'est-ce qu'une métadonnée ?
+
+<Callout type="definition" title="Métadonnée">
+  « Une donnée qui donne de l'information sur une autre donnée. »
+</Callout>
+
+Prends une colonne `date_naiss` dans une table client. La valeur `1987-04-12` est la donnée. Tout ce qu'on peut dire **sur** cette colonne est une métadonnée. Le support en liste les principales questions :
+
+<CardGrid cols={3}>
+  <Card kicker="Sens" title="Signification ?" tone="signal">Que veut dire cette donnée, pour le métier ?</Card>
+  <Card kicker="Sensibilité" title="Donnée personnelle ?" tone="signal">Est-elle soumise au RGPD ?</Card>
+  <Card kicker="Lieu" title="Localisation dans le SI ?" tone="signal">Dans quelle application, quelle base, quelle table ?</Card>
+  <Card kicker="Enjeu" title="Criticité pour l'entreprise ?" tone="signal">Que se passe-t-il si elle est fausse ou indisponible ?</Card>
+  <Card kicker="Parcours" title="Provenance (lineage) ?" tone="signal">D'où vient-elle, par quels traitements est-elle passée ?</Card>
+  <Card kicker="Responsabilité" title="Propriétaire et classification ?" tone="signal">Qui en répond, et dans quelle catégorie la ranger ?</Card>
+</CardGrid>
+
+<Callout type="definition" title="Lineage">
+  Le **parcours** d'une donnée dans le SI, des sources jusqu'aux consommateurs, avec les traitements subis en chemin. On parle aussi de **lignage** ou de **traçabilité**.
+</Callout>
+
+## Enjeux et usages des métadonnées
+
+### Deux familles de métadonnées
+
+Le support distingue deux manières de s'en servir.
+
+<Compare leftTitle="Description des données" rightTitle="Métadonnées actives">
+  <Fragment slot="left">
+    Métadonnées **compilées et stockées**, donc **statiques**. Elles documentent. Enjeux :
+
+    - **traçabilité et conformité** ;
+    - **time to market** des projets (on trouve plus vite les données utiles) ;
+    - **interopérabilité** et partage ;
+    - **pérennité** et sécurisation du patrimoine ;
+    - **gouvernance** et propriété des données.
+  </Fragment>
+  <Fragment slot="right">
+    Métadonnées **mises à jour en continu**, donc **dynamiques**. Elles déclenchent des actions dans les processus opérationnels :
+
+    - **ségrégation de contenu** : rerouter un document s'il contient des données personnelles ;
+    - **personnalisation et recommandation** : croiser le type de médias consommés en VOD avec une communication ciblée ;
+    - **gestion des ressources IT** : exploiter les logs.
+  </Fragment>
+</Compare>
+
+La question que pose le support côté droit est la plus intéressante : **comment utiliser les métadonnées pour des processus opérationnels ?** Une métadonnée active n'est plus seulement lue par un humain qui cherche une information : elle est lue par un **système** qui agit en conséquence. L'étiquette « contient des données personnelles » posée sur un document peut, par exemple, l'empêcher automatiquement de partir dans un espace partagé.
+
+<Quiz question="Un outil de GED détecte qu'un contrat contient un numéro de sécurité sociale, l'étiquette automatiquement « donnée personnelle » et le déplace vers un espace à accès restreint. De quoi s'agit-il ?" options={["D'une métadonnée descriptive, puisqu'elle décrit le document", "D'une métadonnée active, puisqu'elle déclenche un traitement", "D'une donnée de référence"]} answer={1}>
+  **Une métadonnée active.** Toute métadonnée décrit quelque chose, d'où le piège de la première réponse. Ce qui la rend **active**, c'est qu'elle est mise à jour en continu (ici, à la détection) et qu'elle **pilote un processus** : le reroutage du document. C'est l'exemple de « ségrégation de contenu » du support.
+</Quiz>
+
+<DeepDive title="Les métadonnées actives selon Gartner" level="état-de-l-art">
+  L'expression « *active metadata* » a été popularisée par Gartner vers 2021, qui l'oppose aux catalogues « passifs » remplis à la main. L'idée : collecter en continu les métadonnées produites par les outils eux-mêmes (logs de requêtes, exécutions de pipelines, accès), les analyser, puis **renvoyer** des recommandations ou des automatismes vers ces outils (signaler une table plus utilisée, propager une étiquette de sensibilité, alerter un consommateur quand une source change). C'est la logique que le support décrit, poussée vers l'automatisation.
+</DeepDive>
+
+## Le catalogue de données
+
+### Plus qu'un annuaire
+
+<Callout type="definition" title="Catalogue de données">
+  Un outil destiné à **inventorier** les données d'une organisation. Plus qu'un annuaire, c'est un **concentrateur de métadonnées**.
+</Callout>
+
+Le support le décrit en trois couches, qui répondent à trois questions.
+
+```mermaid
+flowchart TB
+  subgraph METIER[Les données dans leur contexte métier]
+    direction LR
+    G[Glossaire : définitions] ~~~ D[Domaines et liens entre domaines]
+  end
+  subgraph SI[Les données dans le SI]
+    direction LR
+    A[Applications] ~~~ B[Bases de données] ~~~ L[Data lake]
+  end
+  subgraph USAGES[Traitements et usages]
+    direction LR
+    T[Traitements opérés] ~~~ U[Usages] ~~~ LIN[Lineage : sources vers consommateurs]
+  end
+  METIER --- SI --- USAGES
+```
+
+- **Les données dans le SI** : décrire les données par rapport à leur environnement IT (applications, bases, data lake…).
+- **Les données dans leur contexte métier** : comme un glossaire, définir les données en termes métier, les ranger en **domaines** et décrire les liens entre domaines.
+- **Traitements et usages** : une fois les données décrites, le catalogue documente les **traitements** qu'elles subissent et leurs **usages**, en particulier le **lineage**.
+
+### Cartographie contre catalogue
+
+Les deux mots sont souvent confondus. Le support les distingue par une analogie géographique.
+
+<Compare leftTitle="Cartographie des données" rightTitle="Catalogue des données">
+  <Fragment slot="left">
+    Comme une **carte** représente un espace géographique, la cartographie représente le **patrimoine** de données.
+
+    Elle se base sur des **caractéristiques** et des **standards de description**, à un niveau agrégé.
+  </Fragment>
+  <Fragment slot="right">
+    Le catalogue est le **« GPS de la donnée »** :
+
+    - la **localisation dans le SI**, comme les coordonnées géographiques ;
+    - le **lineage**, comme le trajet à parcourir ;
+    - les **usages** de la donnée, comme les horaires d'ouverture ou les indications d'un lieu.
+  </Fragment>
+</Compare>
+
+<KeyIdea>La carte dit à quoi ressemble le territoire ; le GPS te dit où est la donnée, comment y aller et ce que tu peux en faire.</KeyIdea>
+
+### Qui a besoin d'un catalogue ?
+
+Le catalogue n'est pas un outil d'experts : le support liste six profils, chacun avec sa question.
+
+<CardGrid cols={2}>
+  <Card kicker="Métier / MOA" title="Comprendre ce que j'utilise" tone="signal">
+    Quelles définitions, quelles sources pour les données que j'utilise ? D'où viennent les chiffres de mon tableau de bord, et à quel point sont-ils fiables ? À qui m'adresser en cas de question ?
+  </Card>
+  <Card kicker="Architecte" title="Voir les flux" tone="signal">
+    Consulter les flux de données entre deux applications. Vérifier comment et où un concept data (l'adresse, par exemple) est appliqué dans le SI.
+  </Card>
+  <Card kicker="Expert fonctionnel" title="Partager et unifier" tone="signal">
+    Mettre à disposition mes connaissances sur les données de mon périmètre. Avoir une référence unique de la donnée, partagée par tous.
+  </Card>
+  <Card kicker="Data analyst / scientist" title="Trouver vite" tone="signal">
+    Identifier rapidement les données utiles à la conception d'un nouvel algorithme.
+  </Card>
+  <Card kicker="Administrateur de base" title="Mesurer l'impact" tone="signal">
+    Analyser l'impact d'une modification du modèle de données de mon application sur ses clients.
+  </Card>
+  <Card kicker="DPO" title="Contrôler la conformité" tone="signal">
+    M'assurer de la conformité des usages des données d'une application. Le DPO (*Data Protection Officer*) est le délégué à la protection des données imposé par le RGPD.
+  </Card>
+</CardGrid>
+
+<Quiz question="Un DBA veut renommer une colonne de sa base. Quelle fonction du catalogue l'aide le plus à savoir ce qu'il risque de casser ?" options={["Le glossaire métier", "Le lineage, qui montre les consommateurs en aval", "Le moteur de recherche plein texte"]} answer={1}>
+  **Le lineage.** Il trace le parcours de la donnée jusqu'à ses consommateurs : rapports, flux, applications qui lisent cette colonne. C'est l'**analyse d'impact** du support. Le glossaire attire parce qu'il « explique » la donnée, mais il ne dit rien de qui l'utilise.
+</Quiz>
+
+## Un exemple : DataGalaxy
+
+### Quatre modules, quatre questions
+
+Le support illustre le catalogue avec la solution française **DataGalaxy**, dont le socle tient en quatre modules, chacun répondant à une question.
+
+<CardGrid cols={2}>
+  <Card kicker="What ?" title="Glossaire métier" tone="signal">Consolide les **concepts et définitions métier**. C'est le langage commun.</Card>
+  <Card kicker="Where ?" title="Dictionnaire des données" tone="signal">Regroupe les **sources** (applications, instances, tables…), identifie et **localise les attributs**, consolide les définitions **techniques et applicatives**.</Card>
+  <Card kicker="How ?" title="Module processus" tone="signal">Regroupe les **traitements** réalisés sur les données et les **flux** de données.</Card>
+  <Card kicker="Why ?" title="Module usages" tone="signal">Consolide les **utilisations** des données : rapports, applications, modèles.</Card>
+</CardGrid>
+
+Le dictionnaire s'alimente en partie automatiquement, par des **connecteurs** qui scannent les sources (l'« import wizard » et le « DataGalaxy Connector » du schéma). Le glossaire, lui, s'écrit surtout à la main, avec les métiers : aucun connecteur ne devine ce qu'est un « client actif » chez toi.
+
+### Trois vues d'un même catalogue
+
+Les captures d'écran du support montrent trois façons de naviguer dans le même catalogue :
+
+- la **vue technique** : sources, tables, colonnes, types, ce que voit un développeur ou un DBA ;
+- la **vue métier** : concepts du glossaire et leurs relations, ce que voit un utilisateur métier ;
+- le **lineage** : un graphe qui relie sources, traitements et usages, pour suivre une donnée de bout en bout.
+
+```mermaid
+flowchart TB
+  subgraph SRC[Sources]
+    direction LR
+    CRM[(CRM)] ~~~ ERP[(ERP)]
+  end
+  subgraph TRT[Traitements]
+    direction LR
+    ETL[Flux ETL] --> DWH[(Data warehouse)]
+  end
+  subgraph USE[Usages]
+    direction LR
+    DASH[Tableau de bord ventes] ~~~ ML[Modèle de churn]
+  end
+  CRM --> ETL
+  ERP --> ETL
+  DWH --> DASH
+  DWH --> ML
+```
+
+<p class="text-sm text-ink-3">Exemple de lineage, illustratif : le catalogue relie la colonne d'un rapport à ses sources.</p>
+
+<DeepDive title="Décrire selon un standard : DCAT et FAIR" level="best-practice">
+  Pour que des catalogues différents se comprennent, le W3C a normalisé un vocabulaire de description : **DCAT** (*Data Catalog Vocabulary*, version 3 en 2024), qui définit les notions de catalogue, de jeu de données (*dataset*), de distribution (le fichier ou l'API) et de service. C'est lui qu'utilisent data.gouv.fr et le portail européen data.europa.eu. Côté principes, la communauté scientifique a formulé les règles **FAIR** (2016) : une donnée doit être **F**indable (trouvable, avec un identifiant et des métadonnées riches), **A**ccessible, **I**nteroperable et **R**eusable (licence et provenance claires). Un bon catalogue d'entreprise est un outil pour rendre les données FAIR.
+</DeepDive>
+
+## La data marketplace
+
+### Le problème qu'elle résout
+
+Le support part des questions qu'on entend dans toutes les entreprises :
+
+> « Quelles données utiliser pour mon application ou mon analyse ? » · « À qui dois-je demander l'accès ? Je le contacte par Teams ? » · « Ce data product est-il fiable ? » · « À quoi correspond ce jeu de données ? » · « Je ne vais quand même pas faire le tour de toutes les plateformes de la maison… »
+
+Le catalogue répond à une partie de ces questions, mais il reste un outil de **documentation**. Il manque une **vitrine** qui organise la rencontre entre ceux qui produisent des données et ceux qui veulent les consommer.
+
+<Callout type="definition" title="Data marketplace">
+  Un terme **ombrelle**, qui recouvre des besoins différents : partage de jeux de données ou de **produits data** internes, open data, **monétisation** des données. Une marketplace **interne** (EDMP, *Enterprise Data MarketPlace*) rassemble les informations sur les data products et autres assets data qualifiés, pour que les utilisateurs les **trouvent** et y **accèdent** vite, via une interface simple : un « **Amazon de la donnée** ».
+</Callout>
+
+Le support note que l'association marketplace + catalogue est **encore largement émergente**, freinée par le déploiement des catalogues eux-mêmes, mais que l'intérêt pour les EDMP croît avec l'émergence progressive des **produits data** (la session 9 y revient).
+
+### Producteurs, marketplace, consommateurs
+
+```mermaid
+flowchart TB
+  subgraph PROD[Producteurs de données]
+    direction LR
+    P1[Mettre à disposition des assets de qualité] ~~~ P2[Suivre usage et évaluations] ~~~ P3[Harmoniser les pratiques]
+  end
+  subgraph MKT[Data marketplace : métadonnées seulement]
+    direction LR
+    DP[Data products] ~~~ AA[Autres assets data qualifiés]
+  end
+  subgraph CONS[Consommateurs de données]
+    direction LR
+    C1[Rechercher, découvrir] ~~~ C2[Obtenir les infos essentielles] ~~~ C3[Demander l’accès de façon standard]
+  end
+  PROD --> MKT --> CONS
+  MKT -. bascule vers .-> STORE[(Plateforme data, bases… où les données restent)]
+```
+
+Le point clé est en bas du schéma du support : la marketplace **ne contient que les métadonnées** des assets. Les données restent hébergées dans leurs environnements propres (plateforme data, base de données…). La marketplace est une vitrine et un guichet, pas un entrepôt.
+
+<Quiz question="Une équipe propose de copier toutes les tables des data products dans la marketplace « pour que tout soit au même endroit ». Qu'en dit le modèle du support ?" options={["Bonne idée : une marketplace stocke les données qu'elle vend", "Mauvaise idée : la marketplace ne porte que les métadonnées, les données restent à la source", "Indifférent : c'est un choix d'outil"]} answer={1}>
+  **Mauvaise idée.** La marketplace porte les **métadonnées** (description, qualité, propriétaire, conditions d'accès) et « bascule » l'utilisateur vers la source. Copier les données créerait une énième copie à synchroniser, avec ses écarts et ses risques de sécurité. Le mot « marketplace » attire vers l'image d'un entrepôt de marchandises, d'où le piège.
+</Quiz>
+
+### Les fonctionnalités standards
+
+Le support dresse la carte des « macro-fonctionnalités » d'une marketplace, en quatre blocs.
+
+<CardGrid cols={2}>
+  <Card kicker="Côté consommateur" title="Consommation de données" tone="signal">
+    Recherche et découverte de jeux de données · interactivité (notes, commentaires) · consultation et accès aux données · « basculement » vers la source · notifications.
+  </Card>
+  <Card kicker="Côté producteur" title="Publication de données" tone="signal">
+    Description des données (qualité, sources…) · gestion des accès aux sources · documentation du jeu de données · cycle de vie des publications · classifications, typologies et tags.
+  </Card>
+  <Card kicker="Côté plateforme" title="Administration" tone="signal">
+    Accès et habilitations · gestion des IHM et portails · open data interne (données externes…) · sécurité et conformité · monitoring de l'activité et traçabilité · multilinguisme.
+  </Card>
+  <Card kicker="Côté SI" title="Interopérabilité" tone="signal">
+    Intégration avec les métadonnées du catalogue · collecte de métadonnées hors catalogue et détection des changements (middleware, sources à exposer, plateforme).
+  </Card>
+</CardGrid>
+
+### Un aperçu du marché
+
+Les offres se rangent en trois familles, qui ne visent pas le même public.
+
+<CardGrid cols={3}>
+  <Card kicker="Extension du catalogue" title="Marketplace d'entreprise" tone="signal">
+    Bâtie sur le catalogue, qui possède déjà les métadonnées des data products et des objets associés (concepts métier, sources). Cible : les **data citizens** internes, c'est-à-dire tous les collaborateurs qui utilisent des données.
+  </Card>
+  <Card kicker="Écosystème technique" title="Marketplace de plateforme" tone="signal">
+    Centrée sur un écosystème unique (un CSP, *cloud service provider*, ou un fournisseur de plateforme data). Souvent tournée vers les fournisseurs et partenaires. Cible : public interne **et externe**, souvent **monétisé**.
+  </Card>
+  <Card kicker="Open data" title="Marketplace via une solution open data" tone="signal">
+    Une plateforme destinée au **grand public**, pour le partage, la conformité réglementaire et l'innovation (le support cite la solution ex-OpenDataSoft). Cible : grand public, plus un public interne (« open data interne »).
+  </Card>
+</CardGrid>
+
+### Le cas Schneider Electric
+
+Le support termine par la marketplace « *data as a service* » de Schneider Electric : un produit qui connecte toute la chaîne, en interne comme en externe.
+
+<CardGrid cols={2}>
+  <Stat value="200" label="entreprises utilisatrices" hint="Source : Forbes, cité par le support" />
+  <Stat value="540" label="utilisateurs" hint="Source : Forbes, cité par le support" />
+</CardGrid>
+
+- **Les offres** : des données en **batch** ou en **streaming** ; une bibliothèque où piocher des jeux de données, en direct ou déjà exploités par la *data factory* de Schneider. Elle est accessible **en interne** aux data scientists et **en externe**, sur souscription, via la plateforme **Exchange**.
+- **La plateforme Exchange** : des **API** pour « jouer » avec les données, avec leur documentation ; des API **gratuites ou payantes** selon les objectifs de valorisation, éventuellement fournies par des partenaires ; et l'accès aux jeux de données au format OpenDataSoft, pour les explorer et les intégrer dans son propre environnement applicatif.
+
+Ce cas montre les trois familles du marché réunies : un usage interne, une ouverture aux partenaires et une **monétisation**.
+
+<Quiz question="Une entreprise veut permettre à ses fournisseurs de s'abonner, contre paiement, à des API de données de consommation énergétique. Quelle famille de marketplace correspond le mieux ?" options={["Une extension du catalogue pour les data citizens internes", "Une marketplace orientée écosystème, ouverte aux partenaires et monétisée", "Un portail open data grand public"]} answer={1}>
+  **La marketplace d'écosystème.** Public externe (fournisseurs), abonnement payant : c'est le profil « souvent monétisé, orienté partenaires » du support, celui de Schneider Exchange. L'open data attire parce qu'il s'agit d'exposer des données à l'extérieur, mais l'open data est par définition **gratuit** et ouvert à tous.
+</Quiz>
+
+## À retenir
+
+<Takeaways>
+1. **Métadonnée.** Une donnée sur une donnée : sens, localisation, sensibilité, criticité, lineage, propriétaire. Descriptive (statique) ou active (dynamique, elle pilote des processus).
+2. **Catalogue.** Un concentrateur de métadonnées qui décrit les données dans le SI, dans leur contexte métier, et leurs traitements et usages.
+3. **Carte et GPS.** La cartographie représente le patrimoine à un niveau agrégé ; le catalogue localise, trace le chemin (lineage) et dit les usages.
+4. **Quatre modules.** Glossaire (what), dictionnaire (where), processus (how), usages (why), comme dans DataGalaxy.
+5. **Marketplace.** Une vitrine « Amazon de la donnée » pour les produits data : elle porte les métadonnées et standardise l'accès, les données restent à la source.
+</Takeaways>
