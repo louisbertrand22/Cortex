@@ -1,0 +1,316 @@
+---
+title: La data bouscule les organisations
+subtitle: Nouveaux rôles, data office et réglementation
+subject: fddm
+session: 10
+description: "Qui fait quoi autour de la donnée : les nouveaux rôles data, les trois façons d'organiser un data office, la politique de l'information et le cadre réglementaire, RGPD en tête."
+tags: [rôles data, CDO, data steward, data office, gouvernance, RGPD, DPO, conformité]
+objectives:
+  - Situer les principaux rôles data sur l'axe métier-IT et sur le cycle de vie, des données chaudes aux données froides.
+  - Comparer les organisations décentralisée, fédérée et centralisée d'un data office.
+  - Expliquer pourquoi l'information est un enjeu de pouvoir dans l'organisation.
+  - Identifier les réglementations qui s'appliquent à une donnée selon son type, son usage et son détenteur.
+  - Appliquer les principes de l'article 5 du RGPD au cas d'un référentiel.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: Thomas H. Davenport, Robert G. Eccles, Laurence Prusak, « Information Politics », Sloan Management Review (1992)
+    url: https://sloanreview.mit.edu/article/information-politics/
+  - label: Règlement (UE) 2016/679 (RGPD), article 5
+    url: https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32016R0679
+  - label: Loi n° 2016-1321 du 7 octobre 2016 pour une République numérique (Légifrance)
+    url: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000033202746
+  - label: Agence du numérique en santé, « Hébergement des données de santé (HDS) »
+    url: https://esante.gouv.fr/produits-services/hds
+  - label: Commission européenne, « Data Act explained » (applicable depuis le 12 septembre 2025)
+    url: https://digital-strategy.ec.europa.eu/fr/policies/data-act
+  - label: Règlement (UE) 2022/868 sur la gouvernance des données (Data Governance Act)
+    url: https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R0868
+  - label: Directive (UE) 2022/2555 (NIS 2)
+    url: https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022L2555
+  - label: Règlement (UE) 2024/1689 sur l'intelligence artificielle (AI Act)
+    url: https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689
+updated: 2026-12-04
+---
+
+Les outils de la partie 2 ne servent à rien si personne n'en est responsable. La donnée traverse toute l'entreprise, et elle fait apparaître des **métiers nouveaux**, des **équipes nouvelles** (le *data office*), des **jeux de pouvoir** et des **obligations légales** de plus en plus nombreuses. Cette session ouvre la partie 3 du cours, « Données et organisations » : qui s'occupe de la donnée, comment on l'organise, et dans quel cadre.
+
+## L'émergence de nouveaux profils
+
+### De nouvelles tâches, de nouveaux rôles
+
+À mesure que l'entreprise **utilise**, **gère** et **explore** davantage ses données, des tâches de plus en plus spécialisées apparaissent, et avec elles de nouveaux rôles. Hors des ESN (les anciennes SSII) et des entreprises spécialisées dans le digital et la data, les organisations ont encore du mal à **identifier**, **reconnaître**, **gérer** et **former** ces profils. Résultat : elles peinent à les attirer, puis à les faire évoluer.
+
+Un frein revient souvent : la peur de l'**inflation des postes** (« nouveau rôle = nouveau poste »). C'est vrai pour quelques fonctions, comme le **CDO** (*Chief Data Officer*), le **DPO** (*Data Protection Officer*) ou les fonctions liées aux projets IT. Mais la plupart des tâches data :
+
+1. **existent déjà** : quelqu'un saisit, contrôle, corrige les données ; il s'agit de l'identifier et de le reconnaître ;
+2. demandent surtout une **meilleure coordination** (ou une coordination tout court) : actions de qualité, règles de saisie communes.
+
+S'y ajoute l'**inflation des termes** : *data steward*, *data baker*, *data maker*… chacun a le sien et veut reprendre le mot à la mode.
+
+<KeyIdea>Avant de créer des postes data, cherche qui fait déjà le travail sans le titre, et coordonne.</KeyIdea>
+
+### Une usine à données
+
+Le support illustre ces rôles par une « usine à données » (illustration Syntec Conseil, 2020) : des données brutes, collectées **en interne** et **en externe**, entrent dans une chaîne où chaque profil intervient, jusqu'au **client** qui reçoit le résultat.
+
+```mermaid
+flowchart TB
+  subgraph IN[Matière première]
+    direction LR
+    i1[Données brutes internes] ~~~ i2[Données brutes externes]
+  end
+  subgraph FAB[Fabrication]
+    direction LR
+    f1[Data engineer] --> f2[Data architect] --> f3[Data steward]
+  end
+  subgraph LAB[Data lab et analyse]
+    direction LR
+    l1[Data scientist, IA et ML] ~~~ l2[Data analyst, consultant] ~~~ l3[Dataviz]
+  end
+  subgraph SUP[Autour de la chaîne]
+    direction LR
+    s1[CDO, CAO] ~~~ s2[DPO] ~~~ s3[Data ops, data lake]
+  end
+  IN --> FAB --> LAB --> C[Client]
+  SUP -.-> FAB
+  SUP -.-> LAB
+```
+
+### Les principaux rôles, du métier à l'IT
+
+Le support classe une quinzaine de rôles (liste non exhaustive) sur un axe qui va du **métier et de la méthode** à l'**IT**.
+
+<CardGrid cols={3}>
+  <Card kicker="Côté métier et méthode" title="Piloter et garantir" tone="signal">
+    - **Chief Data Officer** : dirige la stratégie et la gouvernance des données.
+    - **Data owner** : responsable de la gestion des données (d'un domaine).
+    - **Data steward / manager** : gère la qualité et la conformité des données.
+    - **Data analyst** : analyse les données pour en tirer des *insights* (enseignements).
+    - **Data Protection Officer** : assure la conformité et la protection des données.
+    - **Data ethic officer** : garantit l'éthique dans l'utilisation des données.
+  </Card>
+  <Card kicker="À la charnière" title="Concevoir et coordonner" tone="signal">
+    - **Project leader** : coordonne les projets liés aux données.
+    - **Data scientist** : développe des modèles avancés.
+    - **BI engineer** : crée les solutions de *business intelligence*.
+    - **Data architect** : conçoit l'architecture des systèmes de données.
+  </Card>
+  <Card kicker="Côté IT" title="Construire et opérer" tone="muted">
+    - **Database administrator** (DBA) : gère la performance et la sécurité des bases.
+    - **Machine learning engineer** : développe des modèles d'apprentissage automatique.
+    - **Data software engineer** : crée les outils de traitement des données.
+    - **Technical data architect** : conçoit l'infrastructure technique des données.
+  </Card>
+</CardGrid>
+
+<Callout type="definition" title="Data owner, data steward">
+  Le **data owner** est responsable d'un ensemble de données : il décide des règles, des accès, des priorités. Le **data steward** est l'intendant au quotidien : il veille à la qualité, à la conformité et à la bonne définition des données. Tu retrouveras ce duo en détail dans la session 11, avec la propriété des données.
+</Callout>
+
+### Des données chaudes aux données froides
+
+Une autre lecture des rôles : leur **proximité avec les processus opérationnels**. La donnée naît **chaude**, au moment de la saisie, puis **refroidit** à mesure qu'elle s'éloigne de l'action : utilisation opérationnelle, consolidation et reporting, enfin usages avancés et data science.
+
+<Pipeline
+  steps={[
+    { title: 'Captation, saisie', caption: 'Données chaudes', detail: 'Tout le monde est « data operational » : chaque collaborateur qui saisit une commande ou une fiche client produit de la donnée.', tone: 'signal' },
+    { title: 'Utilisation opérationnelle', caption: 'Data steward, manager', detail: 'La donnée sert les processus du quotidien ; le data steward veille à sa qualité et à sa conformité.', tone: 'signal' },
+    { title: 'Consolidation, reporting', caption: 'Data analyst', detail: 'La donnée est agrégée pour piloter : tableaux de bord, indicateurs.', tone: 'signal' },
+    { title: 'Usages avancés, data science', caption: 'Data scientist', detail: 'Données froides, historisées : modèles prédictifs, IA.', tone: 'signal' },
+  ]}
+/>
+
+Deux bandes encadrent cet axe :
+
+- en haut, le **support data management transverse** : CDO, *project leader*, DPO, *data architect*, qui interviennent sur toute la chaîne ;
+- en bas, l'**infrastructure data et IA** : *data engineer*, *technical data architect*, *BI engineer*, *machine learning engineer*, qui construisent les tuyaux et les plateformes.
+
+<Quiz question="Dans le schéma « données chaudes, données froides », qui est placé tout à gauche, au moment de la captation ?" options={['Le data engineer', 'Le data steward', 'Tout le monde : chaque collaborateur qui saisit des données', 'Le Chief Data Officer']} answer={2}>
+  **Tout le monde.** Le support l'écrit en toutes lettres : « Data operational (tout le monde !) ». La qualité d'une donnée se joue d'abord à la saisie, par des gens dont ce n'est pas le métier. C'est pour ça que l'acculturation (session 11) compte autant que les outils. Le data engineer attire parce qu'il « fait entrer » les données dans les systèmes, mais il travaille sur les tuyaux, pas sur la saisie.
+</Quiz>
+
+## Le data office
+
+### Trois options d'organisation
+
+Le **data office** est l'équipe qui porte le data management autour du CDO. Le support distingue trois façons de l'organiser, selon trois critères : le **positionnement du CDO**, l'existence d'une **stratégie et d'un cadre de gouvernance**, et le **type de coordination** entre les métiers.
+
+<Figure caption="Choisis une option : le schéma montre où se trouve le data management, la fiche reprend les trois critères du support." wide>
+  <DataOfficeModel />
+</Figure>
+
+<Compare leftTitle="Décentralisée" rightTitle="Centralisée">
+  <Fragment slot="left">
+    Le CDO, **quand il existe**, est un simple **facilitateur**, souvent cumulé avec un autre poste. Pas de stratégie data ni de méthode commune : chaque métier gère ses données selon ses propres usages.
+  </Fragment>
+  <Fragment slot="right">
+    Le CDO **dirige** : tous les domaines de données sont gérés par le data office. Un cadre unique, défini au centre, s'applique partout ; l'équipe centrale concentre les initiatives et opère le data management et la data science.
+  </Fragment>
+</Compare>
+
+Entre les deux, l'organisation **fédérée** : le CDO **pilote**, coordonne et porte le cadre général ; la vision est **commune, formalisée et partagée** ; les métiers gardent la main sur leurs usages et leurs initiatives, mais suivent des **lignes directrices partagées**.
+
+<Quiz question="Un groupe a un CDO qui a rédigé une charte data commune, mais chaque filiale lance ses propres projets data en la respectant. Quelle organisation ?" options={['Décentralisée', 'Fédérée', 'Centralisée']} answer={1}>
+  **Fédérée.** Le cadre est commun (la charte), l'exécution reste aux entités. Le piège « décentralisée » vient de ce que les filiales lancent leurs projets elles-mêmes, mais en décentralisé il n'y a justement **pas** de cadre commun. Et en centralisé, ce serait l'équipe data centrale qui porterait les projets.
+</Quiz>
+
+### Exemple d'organisation d'un data office
+
+Le support montre un data office de groupe structuré en **trois pôles**, chacun appuyé sur un **écosystème étendu** de rôles qui ne sont pas forcément rattachés au CDO.
+
+<CardGrid cols={3}>
+  <Card kicker="Pôle 1" title="Gouvernance" tone="signal">
+    Définir et animer les processus qui mettent en œuvre la stratégie data et les bonnes pratiques (sécurité, conformité, éthique). Activités : **méthode, qualité, conformité** ; **support aux projets et architecture data** ; **administration des référentiels**.
+
+    Écosystème : DPO, *Chief Security Officer*, *data ethic officer*, *data architect*, CDO et data managers des entités.
+  </Card>
+  <Card kicker="Pôle 2" title="Change et communication" tone="signal">
+    Sensibiliser les collaborateurs à la valeur des données, accompagner leur montée en compétences, développer des réflexes « data-centriques ». Activités : **organisation et ressources**, **formation et communication**, **change et transformation**.
+
+    Écosystème : RH, communication.
+  </Card>
+  <Card kicker="Pôle 3" title="Projets et initiatives" tone="signal">
+    Être acteur de l'innovation du groupe, accompagner les projets et la recherche de valeur par la data. Activités : **lead analytics** ; **idéation, innovation, expérimentation**.
+
+    Écosystème : *data analysts*, *data scientists*, *BI engineers*, *data engineers*.
+  </Card>
+</CardGrid>
+
+Remarque la logique : un data office n'a pas besoin d'embaucher tous ces rôles. Il **anime** un réseau qui dépasse son organigramme.
+
+## « Information is not innocent »
+
+### L'information, un enjeu de pouvoir
+
+La formule est de James March : l'information n'est **pas neutre**. La plupart des organisations n'ont pas pour cœur de métier la gestion de l'information (c'est de moins en moins vrai dans une économie numérisée), mais toutes sont des **« usines à data »**. Et qui détient l'information détient une part du pouvoir.
+
+Avant de proposer une organisation de la donnée, il faut donc **comprendre l'organisation** elle-même. Le support pose six questions :
+
+<CardGrid cols={3}>
+  <Card title="Filiales entre elles" tone="muted">Quels rapports entretiennent-elles ?</Card>
+  <Card title="Central et filiales" tone="muted">Qui décide de quoi entre le siège et les entités ?</Card>
+  <Card title="Activités" tone="muted">Que partagent (ou pas) les différentes activités ?</Card>
+  <Card title="Pouvoir" tone="muted">Quelles entités ont du poids dans l'entreprise ?</Card>
+  <Card title="Management" tone="muted">Quel style : centralisé, distribué… ?</Card>
+  <Card title="Agendas" tone="muted">Quel est l'agenda politique des uns et des autres ?</Card>
+</CardGrid>
+
+### Les cinq styles de gestion collective de l'information
+
+Le support reprend le tableau de Davenport et ses coauteurs (« Information Politics », 1992), qui décrit cinq « modèles politiques » de l'information dans l'entreprise.
+
+| Style | Ce que ça veut dire |
+| --- | --- |
+| **Utopie technocratique** | Une approche très technique : catégoriser et modéliser tout le patrimoine d'information, en misant beaucoup sur les technologies émergentes. |
+| **Anarchie** | Aucune politique d'ensemble : chacun obtient et gère sa propre information. |
+| **Féodalisme** | Chaque unité ou fonction gère son information, définit ses besoins et ne remonte au groupe qu'une information limitée. |
+| **Monarchie** | Les dirigeants définissent les catégories d'information et les reportings ; ils partagent (ou non) l'information une fois collectée. |
+| **Fédéralisme** | Les éléments clés d'information et les reportings sont définis par consensus et négociation entre les parties. |
+
+<Quiz question="Dans un groupe, chaque business unit possède son CRM, ses définitions du « client », et n'envoie au siège qu'un chiffre d'affaires mensuel. Quel style ?" options={['Anarchie', 'Féodalisme', 'Monarchie', 'Fédéralisme']} answer={1}>
+  **Féodalisme.** Les unités sont des fiefs : elles gèrent leur information et ne remontent au « suzerain » que le minimum. L'anarchie attire parce que rien n'est commun, mais en anarchie ce sont les **individus** qui se débrouillent, sans même une politique par unité. Le fédéralisme, lui, supposerait que les définitions clés soient négociées ensemble.
+</Quiz>
+
+<DeepDive title="Davenport : le fédéralisme comme cible, la technocratie comme piège" level="approfondissement">
+  Dans l'article d'origine, Davenport, Eccles et Prusak ne présentent pas les cinq modèles comme équivalents. Ils recommandent le **fédéralisme** dans la plupart des cas, et à défaut une **monarchie** éclairée ; ils mettent en garde contre l'**utopie technocratique**, qui croit qu'un bon modèle de données et de bons outils suffiront, en ignorant les jeux de pouvoir. On peut lire en parallèle les trois organisations du data office : le fédéré du support répond au fédéralisme de Davenport.
+</DeepDive>
+
+## Plus de data, et plus de protection
+
+### Quelle réglementation pour quelle donnée ?
+
+Une même donnée peut tomber sous plusieurs réglementations. Trois questions permettent de savoir lesquelles :
+
+- **la typologie de la donnée** : personnelle, médicale, relative aux affaires… ;
+- **l'usage** : réutilisation, diffusion, hébergement… ;
+- **le détenteur** : donnée publique, donnée gouvernementale exploitée par une société privée…
+
+<Figure caption="Quatre réglementations citées par le support · Source : support FDDM">
+
+| Réglementation | Périmètre géographique | Date d'application (support) | Périmètre d'application | Type de données |
+| --- | --- | --- | --- | --- |
+| **RGPD** (Règlement général sur la protection des données) | Union européenne | 25 mai 2018 | Traitement et stockage | Données à caractère personnel (et données sensibles) |
+| **HDS** (Hébergement des données de santé) | France | 26 janvier 2016 | Hébergement (datacenter) | Données de santé à caractère personnel |
+| **Loi sur le secret des affaires** | France (transposition d'une directive européenne) | 30 juillet 2018 | Diffusion de données | Secrets des affaires |
+| **Loi Lemaire** (République numérique, open data) | France (suite à une directive européenne) | 7 octobre 2018 | Diffusion de données | Données publiques |
+
+</Figure>
+
+Et ce n'est que la partie visible. Le support montre une carte du monde couverte de logos de normes, lois et référentiels (ISO 27001, NIST, HIPAA, CNIL, EDPB…) : la **compliance** (conformité) et la sécurité sont devenues un empilement que l'entreprise doit cartographier.
+
+<DeepDive title="Deux dates à corriger, et ce qui s'est ajouté depuis" level="état-de-l-art">
+  **Les dates.** La loi Lemaire, « pour une République numérique », date du **7 octobre 2016** (loi n° 2016-1321), pas de 2018 : le tableau du support se trompe d'année. Pour l'HDS, l'obligation d'agrément des hébergeurs de données de santé vient de la loi du 4 mars 2002 ; la loi de modernisation du système de santé du **26 janvier 2016** l'a réformée, et la **certification HDS** a remplacé l'agrément en 2018.
+
+  **Le nouveau paysage européen.** Depuis le support, l'UE a ajouté plusieurs textes centrés sur la donnée :
+
+  - le **Data Governance Act** (applicable en septembre 2023) encadre le partage de données via des intermédiaires et l'altruisme des données ;
+  - le **Data Act** (applicable depuis le **12 septembre 2025**) donne aux utilisateurs d'objets connectés un droit d'accès aux données qu'ils génèrent et facilite le changement de fournisseur cloud ;
+  - l'**AI Act** (règlement 2024/1689, entré en vigueur en août 2024, application échelonnée jusqu'en 2027) impose notamment des exigences de qualité et de gouvernance des données d'entraînement pour les systèmes d'IA à haut risque ;
+  - la directive **NIS 2** élargit les obligations de cybersécurité à de nombreux secteurs.
+</DeepDive>
+
+### Focus RGPD : les principes de l'article 5
+
+Le RGPD repose sur des principes qui s'appliquent à **tout traitement** de données personnelles. Le support en reprend six.
+
+<CardGrid cols={3}>
+  <Card kicker="1" title="Licéité, loyauté, transparence" tone="signal">Traiter les données de manière licite, loyale et transparente vis-à-vis de la personne concernée.</Card>
+  <Card kicker="2" title="Limitation des finalités" tone="signal">Collecter pour des finalités **déterminées, explicites et légitimes**, et ne pas les détourner ensuite vers un usage incompatible.</Card>
+  <Card kicker="3" title="Minimisation" tone="signal">Ne garder que ce qui est **adéquat, pertinent et nécessaire** au regard des finalités.</Card>
+  <Card kicker="4" title="Exactitude" tone="signal">Des données exactes et tenues à jour ; effacer ou rectifier sans tarder celles qui sont inexactes.</Card>
+  <Card kicker="5" title="Limitation de la conservation" tone="signal">Pas plus longtemps que nécessaire, sauf archivage d'intérêt public, recherche scientifique ou historique, statistiques.</Card>
+  <Card kicker="6" title="Intégrité et confidentialité" tone="signal">Une sécurité appropriée : protection contre le traitement non autorisé, la perte, la destruction ou les dégâts accidentels.</Card>
+</CardGrid>
+
+Le support y associe trois **droits** des personnes : le **droit à l'oubli** (effacement), le **droit à la limitation** des traitements et le **droit à la portabilité** (récupérer ses données dans un format réutilisable).
+
+<DeepDive title="Le septième principe : la responsabilité (accountability)" level="approfondissement">
+  L'article 5 compte un paragraphe 2 que le support ne reprend pas : le **principe de responsabilité**. Le responsable du traitement doit respecter les six principes **et être en mesure de le démontrer**. C'est lui qui fonde toute la documentation RGPD : registre des traitements, analyses d'impact (AIPD), politiques internes. Autrement dit, la conformité ne se déclare pas, elle se prouve. Le RGPD prévoit aussi d'autres droits que les trois cités : droit d'information, d'accès, de rectification, d'opposition, et le droit de ne pas faire l'objet d'une décision entièrement automatisée.
+</DeepDive>
+
+### Le cas du référentiel collaborateurs
+
+Un **référentiel** (session 7) est par construction **agnostique** vis-à-vis des usages : il fournit des données de référence à des applications clientes sans savoir à l'avance ce qu'elles en feront. Ce positionnement entre en tension avec le RGPD. Prenons un référentiel de salariés :
+
+```mermaid
+flowchart TB
+  R[(Référentiel de salariés)]
+  subgraph Q[Questions posées par le RGPD]
+    direction LR
+    q1[Limitation des finalités : toutes ne sont pas connues à l'avance]
+    q2[Durée de conservation : statistiques en N+1, N+2 après le départ ?]
+    q3[Périmètre des personnes concernées : il varie dans le temps]
+    q4[Destinataires : liste évolutive des clients du référentiel]
+    q5[Traitements futurs : ils évolueront]
+  end
+  R --> Q
+```
+
+Le problème de fond : le RGPD raisonne **par finalité**, un référentiel raisonne **par objet** (le salarié). Comment déclarer les finalités d'une brique dont les clients ne sont pas tous connus, et dont la liste s'allonge ?
+
+<Quiz question="Une nouvelle application veut s'abonner au référentiel salariés pour envoyer des offres commerciales aux collaborateurs. Quel principe du RGPD est en jeu en premier ?" options={['Exactitude', 'Limitation des finalités', 'Intégrité et confidentialité', 'Portabilité']} answer={1}>
+  **Limitation des finalités.** Les données des salariés ont été collectées pour gérer la relation de travail ; les réutiliser pour du marketing est une finalité nouvelle, qu'il faut vérifier compatible (ou fonder autrement). C'est exactement la difficulté du référentiel : chaque nouveau client peut apporter une finalité nouvelle. La sécurité attire parce qu'on parle d'ouvrir l'accès, mais elle ne dit rien de **pourquoi** on traite la donnée.
+</Quiz>
+
+### Ce que le RGPD change pour l'entreprise
+
+L'Union européenne n'a pas cherché à compliquer la vie des entreprises « par plaisir » : elle a voulu placer la **confiance** au cœur de l'économie numérique, pour éviter des scandales qui nuisent autant aux citoyens qu'aux entreprises. Le support en tire quatre enseignements.
+
+<Steps>
+1. **Usages** : « on ne fait plus ce que l'on veut avec la data personnelle ». Il faut revoir des processus, parfois des *business models*.
+2. **Organisation** : de nouveaux rôles apparaissent, à commencer par le **DPO**.
+3. **Chaîne des données** : il faut repenser les échanges, en interne (responsables de traitement, sous-traitants, coresponsables, destinataires) comme avec les partenaires externes.
+4. **Méthode** : le RGPD repose sur de nombreux concepts de **gouvernance des données** au sens large.
+</Steps>
+
+<KeyIdea>Le RGPD pose une question qui dépasse les données personnelles : quel cadre de confiance l'entreprise met-elle en place pour toutes les données qu'elle manipule, d'où qu'elles viennent ?</KeyIdea>
+
+## À retenir
+
+<Takeaways>
+1. **Rôles.** La plupart des tâches data existent déjà : il faut les reconnaître et les coordonner avant de créer des postes (CDO et DPO mis à part).
+2. **Chaud, froid.** Les rôles se répartissent de la saisie (tout le monde) aux usages avancés (data scientist), encadrés par le management transverse et l'infrastructure.
+3. **Data office.** Décentralisé (CDO facilitateur), fédéré (CDO pilote, cadre partagé) ou centralisé (CDO dirige, tout au centre).
+4. **Politique.** L'information n'est pas innocente : comprendre les rapports de pouvoir de l'organisation est un préalable à toute gestion de l'information.
+5. **Conformité.** La réglementation dépend du type de donnée, de l'usage et du détenteur ; le RGPD (article 5) impose finalités, minimisation, exactitude, conservation limitée et sécurité.
+</Takeaways>

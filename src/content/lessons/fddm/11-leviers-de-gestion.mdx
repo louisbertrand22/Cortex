@@ -1,0 +1,336 @@
+---
+title: Les leviers de gestion
+subtitle: Projets, connaissance des données, gouvernance, acculturation
+subject: fddm
+session: 11
+description: "Les quatre leviers pour gérer la donnée au quotidien : l'intégrer aux projets, cartographier son patrimoine, mettre en place la gouvernance et la propriété, acculturer les collaborateurs."
+tags: [gouvernance des données, data owner, data steward, cartographie des données, DAMA-DMBOK, DCAM, maturité, acculturation]
+objectives:
+  - Intégrer la dimension data à chaque phase d'un projet SI, de l'amont au catalogage.
+  - Évaluer un projet SI sur l'axe data avec une grille de critères.
+  - Distinguer cartographie et catalogage des données, et relier cartographie fonctionnelle et cartographie data.
+  - Répartir la propriété d'un domaine de données entre data owner, data steward et data manager.
+  - Définir la gouvernance des données et situer les cadres DAMA-DMBOK2 et DCAM.
+  - Proposer un dispositif d'acculturation qui élargit le cercle des personnes mobilisées.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: DAMA International, « DAMA-DMBOK : Data Management Body of Knowledge », 2e édition (2017)
+    url: https://www.dama.org/cpages/body-of-knowledge
+  - label: EDM Council, « DCAM : Data Management Capability Assessment Model »
+    url: https://edmcouncil.org/frameworks/dcam/
+updated: 2026-12-04
+---
+
+La session 10 a montré **qui** s'occupe de la donnée. Celle-ci montre **comment** on la gère, avec quatre leviers que le support distingue : le **projet** (faire entrer la data dans chaque projet SI), la **connaissance des données** (savoir ce qu'on possède), la **gouvernance** (qui décide, qui est responsable) et l'**acculturation** (embarquer tout le monde). Aucun ne suffit seul : un catalogue sans propriétaires reste vide, une gouvernance sans projets reste théorique.
+
+```mermaid
+flowchart TB
+  subgraph L[Les quatre leviers de gestion]
+    direction LR
+    P[Projet] ~~~ C[Connaissance des data] ~~~ G[Gouvernance data] ~~~ A[Acculturation]
+  end
+  L --> O[Une donnée gérée comme un actif]
+```
+
+## Le levier projet
+
+### Intégrer la data dès l'amont des projets
+
+C'est dans les projets que le SI change. Y faire entrer la data **dès les phases amont** est donc une bonne pratique d'**urbanisme** (la discipline qui organise le SI comme une ville, en zones et en règles, vue en UBSI). Pour deux raisons :
+
+- les équipes projet sont focalisées sur une **solution** ou un **produit** ; quelqu'un doit mettre en avant les sujets data qu'elles ne voient pas ;
+- il faut rappeler les **règles d'urbanisme data** et chercher la **convergence** : même modélisation, même vocabulaire d'un projet à l'autre.
+
+Concrètement, l'équipe data apporte au projet :
+
+<Steps>
+1. **L'identification** des sujets data sous-jacents à la thématique du projet.
+2. **L'anticipation** des problématiques à traiter en amont : exposition par API (« APIsation »), données de référence (*master data*)…
+3. **La participation à la conception**, surtout la modélisation des données, avec une logique de convergence des modèles et du vocabulaire.
+4. **La relecture et le complément** de l'expression de besoins, par exemple sur les règles de gestion et de qualité.
+</Steps>
+
+### Évaluer les projets sur l'axe data
+
+Pour rendre ce regard systématique, le support propose une **grille d'évaluation** d'un projet SI sur l'axe data. Un avis général (noté de 1 à 4) est donné à date, puis détaillé si l'enjeu data est démontré. Chaque thème reçoit une couleur et un commentaire.
+
+<Figure caption="Grille d'évaluation d'un projet SI sur l'axe data · Source : support FDDM">
+
+| Thème | Critères |
+| --- | --- |
+| **Connaissance de la donnée** | Description des données et des flux existants, des modèles de données : documentation applicative, glossaire, catalogue. |
+| **Qualité de la donnée** | Identification claire des données de référence dans l'écosystème de la future application ; avis global sur la qualité des données de ses sources. |
+| **Accès et exposition des données** | Objets métiers accessibles via des couches d'échange (sources et future application) ; accès par API ou tout système qui **découple** producteur et consommateur. |
+| **Management de la donnée** | Identification claire des propriétaires métier des données (sources et future application). |
+| **Protection de la donnée** | Mise à disposition des résultats de l'étude sécurité. |
+
+</Figure>
+
+Remarque que la grille reprend les briques de la partie 2 : catalogue (session 8), qualité (session 6), référentiels (session 7), échanges (session 3).
+
+### Les actions data, phase par phase
+
+Le support place les bonnes pratiques data sur le cycle d'un projet, en trois temps.
+
+<Pipeline
+  steps={[
+    { title: 'Amont projet', caption: 'Comprendre et cadrer', detail: 'Cartographie des données, cadrage juridique et sécurité des données, modélisation des données, préparation des données.', tone: 'signal' },
+    { title: 'En cours de projet', caption: 'Qualifier et exploiter', detail: 'Qualification des données, visualisation des données, définition du modèle prédictif quand le projet en comporte un.', tone: 'signal' },
+    { title: 'En fin de projet', caption: 'Intégrer et documenter', detail: 'Intégration au SI (code et flux), catalogage des données produites, pour que le projet suivant les retrouve.', tone: 'signal' },
+  ]}
+/>
+
+<Quiz question="Un projet de détection de fraude se termine : le modèle tourne, les flux sont en production. Quelle action data le support place-t-il encore en fin de projet ?" options={['La cartographie des données', 'Le cadrage juridique', 'Le catalogage des données', 'La modélisation des données']} answer={2}>
+  **Le catalogage.** Une fois le projet livré, on décrit ce qu'il a produit et utilisé, pour que la connaissance ne parte pas avec l'équipe. La cartographie et le cadrage juridique attirent parce qu'ils sont indispensables, mais ils se font **en amont** : découvrir le cadre juridique en fin de projet, c'est trop tard.
+</Quiz>
+
+### Délivrer autrement les projets data
+
+Un projet data ne se staffe pas comme un projet applicatif classique. Le support le représente par **trois cercles** qui se recoupent : le **métier**, la **technique** (DSI) et le **data office**. L'**équipe cœur** du projet se trouve à leur intersection.
+
+<CardGrid cols={2}>
+  <Card kicker="Au centre" title="Équipe cœur du projet data" tone="signal">
+    Chef de projet data, statisticien, expert métier, développeur Power BI.
+  </Card>
+  <Card kicker="Métier" title="Porter le besoin" tone="default">
+    Sponsor métier, référent compliance / RGPD.
+  </Card>
+  <Card kicker="Technique (DSI)" title="Construire le socle" tone="default">
+    Directeur de mission data, directeur projet socle technique, référent sécurité, architecte data, UX.
+  </Card>
+  <Card kicker="Data office" title="Garantir le cadre" tone="default">
+    Directeur du portefeuille de projets data, responsable connaissance de la donnée.
+  </Card>
+</CardGrid>
+
+L'idée : un projet data mélange en permanence le besoin métier, la technique et les règles de data management. Les mettre dans des équipes séparées qui se passent des livrables, c'est perdre le sens de la donnée à chaque passage.
+
+### Gérer le portefeuille des projets data
+
+À l'échelle de l'entreprise, le support classe les initiatives en trois familles.
+
+<CardGrid cols={3}>
+  <Card kicker="Cadre" title="Chantiers transverses de data management" tone="synapse">
+    Soutiennent la **gouvernance** : méthodes et bonnes pratiques partagées. Exemples : data catalogue, référentiel produit, migration data. Ils fournissent le **cadre méthodologique** dans lequel les autres projets s'inscrivent.
+  </Card>
+  <Card kicker="Produit = data" title="Projets centrés sur la data" tone="signal">
+    Le produit principal est la donnée elle-même. Exemples : exposition des données, dataviz, portail client.
+  </Card>
+  <Card kicker="Impact" title="Projets SI / métier à fort impact data" tone="amber">
+    Projets « classiques » avec une forte composante data, dont les décisions peuvent toucher d'autres projets ou d'autres parties du SI. Exemples : ciblages à visée opérationnelle, segmentation clients, détection de fraude.
+  </Card>
+</CardGrid>
+
+## Le levier connaissance des données
+
+### Connaître son patrimoine
+
+> Qui peut avoir foi en un général qui ne connaît pas le terrain de sa future bataille ?
+
+Beaucoup de DSI et de directions métiers lancent pourtant des initiatives digitales sans connaître le terrain. Selon le support, **une large majorité des entreprises ne connaît pas son capital data**, et encore moins a engagé une démarche de cartographie. Les conséquences :
+
+<CardGrid cols={3}>
+  <Card title="Lenteur" tone="muted">Manque de réactivité sur les projets, temps de recherche des données importants.</Card>
+  <Card title="Silos" tone="muted">Difficultés de gestion faute de langage commun.</Card>
+  <Card title="Innovation bridée" tone="muted">Difficulté à proposer de nouvelles solutions, de nouveaux *business models* aux clients.</Card>
+  <Card title="Risque réglementaire" tone="muted">Mise en danger vis-à-vis de certaines réglementations (où sont mes données personnelles ?).</Card>
+</CardGrid>
+
+### Deux cartes pour un même territoire
+
+Le support utilise une analogie géographique. Sur un même territoire, on peut tracer une **carte administrative** (régions, départements) et une **carte fluviale** (bassins versants). Un fleuve traverse plusieurs régions ; une région est traversée par plusieurs cours d'eau. Gérer à l'échelle du fleuve a un intérêt propre (environnemental, économique, logistique) que la carte administrative ne montre pas.
+
+<Compare leftTitle="Cartographie des applications" rightTitle="Cartographie data">
+  <Fragment slot="left">
+    La « carte administrative » du SI : les applications, leurs fonctions, leurs responsables. C'est la vue de gestion habituelle, applicative ou fonctionnelle.
+  </Fragment>
+  <Fragment slot="right">
+    La « carte fluviale » : les **familles de données**. Une famille (le client) se retrouve dans plusieurs applications ; une application contient plusieurs familles. Gérer par famille de données sert la qualité, l'interopérabilité, la simplification des modèles.
+  </Fragment>
+</Compare>
+
+### La cartographie des données
+
+<Callout type="definition" title="Cartographie des données">
+  Au minimum : une **identification et une description communes** des données de l'entreprise, et une **classification commune** selon leur nature, leur rattachement fonctionnel, les objets métiers qu'elles décrivent. On peut y ajouter les traitements, la sensibilité, le propriétaire, le *lineage* (le parcours de la donnée).
+</Callout>
+
+L'outillage va du **simple fichier Excel** aux solutions éditeurs complètes de type *glossary*. La démarche procède par **« forage »** : on part d'un classement métier des grands domaines (dans l'exemple du support, un industriel : main-d'œuvre interne et externe, structure et organisation, pièces détachées, produits, produits semi-finis, matières premières, capital…), on décrit chaque domaine, puis on descend jusqu'à l'attribut utilisé par les applications (par exemple, un domaine client découpé en B2B, B2C, administrations, consommateurs).
+
+### Le lien entre fonctionnel et data
+
+Les deux cartographies se répondent niveau par niveau, et les **applications** font le lien : elles soutiennent les capacités métier et manipulent des objets métier.
+
+```mermaid
+flowchart TB
+  subgraph F[Cartographie fonctionnelle]
+    direction LR
+    f1[Processus] --> f2[Fonction] --> f3[Capacité métier]
+  end
+  subgraph D[Cartographie data]
+    direction LR
+    d1[Domaine] --> d2[Sous-domaine] --> d3[Objet data ou métier] --> d4[Donnée, attribut]
+  end
+  APP[Applications]
+  f3 -->|soutenue par| APP
+  APP -->|manipule| d3
+```
+
+<Callout type="definition" title="Objet métier">
+  La représentation d'un moyen ou d'un acte du point de vue métier. Exemples : une **commande**, un **tarif**. C'est le pivot entre ce que fait l'entreprise (fonctionnel) et ce qu'elle enregistre (data).
+</Callout>
+
+Le support montre aussi un exemple réel de cartographie présenté au salon Big Data 2023 : une grande carte des domaines de données d'une entreprise, lisible d'un coup d'œil.
+
+### Cartographie et catalogage
+
+Les deux démarches sont liées et concourent à la connaissance des données, mais pas à la même maille.
+
+<Compare leftTitle="Cartographie des données" rightTitle="Catalogage des données">
+  <Fragment slot="left">
+    Représente **l'ensemble du patrimoine** à un niveau **agrégé**. Elle définit les caractéristiques de description (les « standards ») sur lesquelles le catalogue s'appuie.
+  </Fragment>
+  <Fragment slot="right">
+    Décrit les données **à la maille unitaire**, et leurs usages : d'un point de vue sémantique et métier dans le **glossaire**, d'un point de vue physique dans le **dictionnaire** (session 8).
+  </Fragment>
+</Compare>
+
+Le support donne deux équivalences : cartographie et catalogue sont comme la **cartographie du SI** et la **CMDB** (*Configuration Management Database*, l'inventaire détaillé des composants de l'infrastructure), ou comme une **carte géographique** et un **GPS**.
+
+<Quiz question="Une DSI veut savoir, colonne par colonne, quelle table de quelle base contient le numéro de téléphone des clients. De quoi a-t-elle besoin ?" options={["D'une cartographie des données", "D'un catalogue des données", "D'une cartographie des applications"]} answer={1}>
+  **D'un catalogue.** La question est à la maille unitaire (l'attribut, sa localisation physique) : c'est le rôle du dictionnaire du catalogue. La cartographie attire parce qu'elle « décrit les données », mais elle reste agrégée : elle te dira que le domaine Client vit dans le CRM et l'ERP, pas dans quelle colonne.
+</Quiz>
+
+## Le levier gouvernance
+
+### Mettre en place la propriété des données
+
+Le support illustre la **propriété des données** (*ownership*) par un exemple RH. Les données de l'entreprise sont regroupées en **domaines de données** ; chaque domaine contient des données. Prenons le domaine **Salarié** et, dedans, la donnée **Salaire**.
+
+```mermaid
+flowchart TB
+  subgraph DOM[Domaine de données Salarié]
+    direction LR
+    x1((Data)) ~~~ x2((Data)) ~~~ S((Salaire)) ~~~ x3((Data))
+  end
+  O[Data owner du domaine : le directeur des ressources humaines] --> DOM
+  subgraph OP[Ownership opérationnel]
+    direction LR
+    ST[Data steward : le gestionnaire de paie] <--> DM[Data manager : soutien opérationnel]
+  end
+  OP --> S
+```
+
+<CardGrid cols={3}>
+  <Card kicker="Au niveau du domaine" title="Data owner" tone="signal">
+    Responsable du **domaine** entier. Ici le **DRH** pour le domaine Salarié.
+  </Card>
+  <Card kicker="Au niveau de la donnée" title="Data steward" tone="signal">
+    Personne en **responsabilité opérationnelle** sur la donnée. Ici un **gestionnaire de paie** qui endosse ce rôle pour le salaire.
+  </Card>
+  <Card kicker="En appui" title="Data manager" tone="signal">
+    Personne en **soutien opérationnel** sur la donnée, qui épaule le data steward.
+  </Card>
+</CardGrid>
+
+Note bien que le data steward n'est pas un poste nouveau : c'est un **rôle** confié à quelqu'un qui manipule déjà la donnée tous les jours. On retrouve l'idée de la session 10 : reconnaître les tâches qui existent plutôt que créer des postes.
+
+<Quiz question="Les salaires remontés dans un tableau de bord RH sont incohérents avec la paie. Qui, dans ce schéma, est le premier interlocuteur pour corriger la donnée ?" options={['Le DRH, data owner', 'Le gestionnaire de paie, data steward', 'Le Chief Data Officer']} answer={1}>
+  **Le data steward.** Il porte la responsabilité **opérationnelle** de la donnée salaire : il sait comment elle est saisie et contrôlée. Le DRH attire parce qu'il est « propriétaire », mais il est responsable du domaine et arbitre les règles ; il n'est pas celui qui corrige une donnée au quotidien. Le CDO, lui, porte le cadre général, pas les données d'un domaine.
+</Quiz>
+
+### Qu'est-ce que la gouvernance des données ?
+
+<Callout type="definition" title="Gouvernance des données (DAMA)">
+  « L'exercice de l'autorité, du contrôle et de la prise de décision partagée (planification, surveillance et exécution) sur la gestion des actifs de données. »
+</Callout>
+
+Par extension, c'est l'ensemble des **ressources** (outils et méthodes) dédiées à la gestion des données, mises à disposition de l'entreprise au regard de ses **objectifs métiers**, de ses **obligations réglementaires** et de l'**évolution technologique**. Le support précise ce que c'est, et ce que ce n'est pas :
+
+| C'est… | Ce n'est pas… |
+| --- | --- |
+| Une **politique globale** sur la donnée, à l'échelle de l'entreprise | Une gouvernance à l'échelle d'un seul produit ou service |
+| Une **méthode de management** : fixer des objectifs, établir des plans d'action, mesurer les résultats | Plaquer un ou des outils de data management |
+| Faire entrer la data dans les **instances de direction** DSI et métiers | Cantonner la data à une discussion entre experts |
+
+<KeyIdea>La gouvernance des données est une affaire de management, pas d'outillage : des objectifs, des responsables, des mesures, et une place dans les comités de direction.</KeyIdea>
+
+### Des cadres de référence : DAMA-DMBOK2 et DCAM
+
+Pour structurer une démarche, le support cite deux cadres reconnus :
+
+- la **roue DAMA** (*DAMA Wheel*) du **DAMA-DMBOK2**, le référentiel de l'association DAMA International ;
+- le **DCAM** (*Data Management Capability Assessment Model*) de l'**EDM Council**.
+
+<DeepDive title="Ce que contiennent ces deux cadres" level="approfondissement">
+  **DAMA-DMBOK2** (2e édition, 2017) place la **gouvernance** au centre d'une roue de dix autres domaines de connaissance : architecture des données, modélisation et conception, stockage et opérations, sécurité, intégration et interopérabilité, gestion documentaire et des contenus, données de référence et *master data*, entrepôt de données et BI, métadonnées, qualité des données. C'est un **corpus de connaissances** : il dit ce qu'il faut savoir faire, pas dans quel ordre.
+
+  **DCAM**, né dans le secteur financier, est un **modèle d'évaluation des capacités** : il découpe le data management en composants (stratégie et *business case*, programme, architecture, qualité, gouvernance, contrôle…) et fournit une échelle pour mesurer où en est l'organisation. Il sert donc surtout à l'**évaluation de maturité** et à la construction d'une feuille de route, ce qui fait le lien avec la section suivante.
+</DeepDive>
+
+### Feuille de route et analyse de maturité
+
+Une gouvernance se pilote dans le temps. Le support montre deux outils.
+
+D'abord, une **évaluation de la maturité data management** en radar, sur dix axes : culture et communication, compétences et organisation, conformité et sécurité, architecture des données, valeur des données, cycle de vie des données, partage des données, qualité des données, connaissance du patrimoine, gestion des référentiels. Deux courbes superposées (par exemple deux entités, ou l'existant et la cible) font apparaître les écarts.
+
+```mermaid
+flowchart TB
+  A[Évaluer la maturité sur chaque axe] --> B[Fixer une cible par axe]
+  B --> C[Prioriser les écarts]
+  C --> D[Construire la feuille de route : objectifs et leviers]
+  D --> E[Mesurer à nouveau]
+  E --> A
+```
+
+Ensuite, un exemple de **feuille de route** publique : celle des ministères de la Transition écologique, de la Cohésion des territoires et de la Mer (2021). Elle fixe **six objectifs**, répartis entre moderniser l'action du pôle ministériel (rendre la donnée mobilisable, développer la culture et l'usage de la donnée, l'utiliser de manière conforme et sécurisée) et accélérer la transition écologique grâce à la donnée (partager entre administrations, partager au travers d'une coopération public-privé, positionner la France dans la stratégie européenne), et **deux leviers transverses** : faire vivre la feuille de route via une gouvernance dédiée, et équiper le pôle ministériel des outils essentiels de gestion des données.
+
+<Quiz question="Une entreprise achète un outil de data catalogue et déclare : « Notre gouvernance des données est en place. » Qu'en dirait le support ?" options={["C'est suffisant si l'outil couvre tous les domaines", "C'est insuffisant : la gouvernance est une politique et une méthode de management, pas un outil", "C'est le rôle du DPO, pas de l'entreprise"]} answer={1}>
+  **Insuffisant.** Le support l'écrit explicitement : la gouvernance n'est pas « plaquer un (des) outil(s) de data management ». Il faut des objectifs, des plans d'action, des mesures, et la data à l'agenda des instances de direction. L'outil attire parce qu'il est visible et rassurant ; sans propriétaires ni pilotage, il reste vide.
+</Quiz>
+
+## Le levier acculturation
+
+### Élargir le cercle
+
+Dernière question, et non des moindres : comment **agrandir le cercle** des personnes mobilisées sur les sujets data ? Le support propose une pyramide à trois étages, coiffée par la direction générale.
+
+```mermaid
+flowchart TB
+  DG[Direction générale : pilote la stratégie data, définit la gouvernance, engage les ressources, arbitre]
+  DO[Data office : identifie et mobilise]
+  CO[Communauté data : acteurs multiples des projets et activités data, métiers et DSI]
+  CB[Collaborateurs de l'entreprise : populations intéressées par les sujets data]
+  DG <--> DO
+  DO -->|recrutement progressif| CO
+  CB -->|détecter et engager les early adopters| CO
+```
+
+Le mouvement va dans les deux sens : le data office **identifie et mobilise** des acteurs pour constituer peu à peu une **communauté data** ; parmi les collaborateurs, on **détecte et engage** les *early adopters* (les premiers intéressés), qui rejoignent la communauté. La direction générale, elle, donne la légitimité : stratégie, gouvernance, ressources, arbitrages.
+
+### Acculturer, par tous les canaux
+
+Pour toucher les collaborateurs, le support liste les formats d'acculturation, du plus formel au plus convivial :
+
+<CardGrid cols={3}>
+  <Card title="Conférences" tone="default">Des temps forts ouverts à tous.</Card>
+  <Card title="Témoignages d'experts" tone="default">Des retours concrets, internes ou externes.</Card>
+  <Card title="Séminaires" tone="default">Des temps longs pour approfondir.</Card>
+  <Card title="Petits-déjeuners data" tone="default">Des formats courts et informels.</Card>
+  <Card title="Webinars" tone="default">Pour toucher les équipes distantes.</Card>
+  <Card title="Communication interne" tone="default">Le relais de l'entreprise, dans la durée.</Card>
+</CardGrid>
+
+<Callout type="tip" title="Pourquoi c'est un levier à part entière">
+  Souviens-toi de la session 10 : la donnée naît chaude, saisie par **tout le monde**. Aucune gouvernance ne compense une saisie bâclée par des gens qui ne savent pas à quoi sert la donnée. L'acculturation, c'est ce qui fait tenir les trois autres leviers.
+</Callout>
+
+## À retenir
+
+<Takeaways>
+1. **Projet.** Intégrer la data dès l'amont (cartographie, cadrage juridique, modélisation) jusqu'au catalogage final, et évaluer chaque projet SI sur l'axe data.
+2. **Connaissance.** La cartographie décrit le patrimoine à maille agrégée, le catalogue à maille unitaire : une carte et un GPS.
+3. **Propriété.** Un domaine a un data owner (ex. le DRH) ; chaque donnée a un data steward en responsabilité opérationnelle (ex. le gestionnaire de paie), aidé d'un data manager.
+4. **Gouvernance.** Autorité, contrôle et décision partagée sur les actifs de données (DAMA) : une politique et une méthode de management, pas un outil, pilotée par la maturité et une feuille de route.
+5. **Acculturation.** Le data office mobilise une communauté data et détecte les early adopters ; la direction générale porte la stratégie.
+</Takeaways>

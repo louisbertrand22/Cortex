@@ -1,0 +1,208 @@
+---
+title: La donnée, principal capital du 21e siècle ?
+subtitle: De la gouvernance à la stratégie data
+subject: fddm
+session: 12
+description: "Passer de la gestion des données à une stratégie : quand la donnée devient un actif stratégique, comment l'intégrer au modèle d'affaire, quelle valeur en attendre, et où se situe ton entreprise."
+tags: [stratégie data, actif stratégique, valorisation des données, data centric, feuille de route, CIGREF, business model]
+objectives:
+  - Distinguer gouvernance des données et stratégie data.
+  - Expliquer à quelles conditions une donnée devient un actif stratégique.
+  - Identifier les leviers de valeur d'une donnée (bénéfices, revenus, coûts, risques) et les relier à un business case.
+  - Reconnaître les quatre niveaux d'une entreprise « data centric ».
+  - Situer une entreprise dans la matrice des attitudes stratégiques vis-à-vis de la data.
+sources:
+  - label: Support de cours FDDM « Fondamentaux de la data et du management des données » — Franck Bréchet (Tasmane), EPITA SIGL
+  - label: "Jay Barney, « Firm Resources and Sustained Competitive Advantage », Journal of Management, 17(1) (1991)"
+    url: https://doi.org/10.1177/014920639101700108
+  - label: Circulaire du Premier ministre n° 6264/SG du 27 avril 2021 relative à la politique publique de la donnée, des algorithmes et des codes sources
+    url: https://www.legifrance.gouv.fr/circulaire/id/45162
+  - label: Mick Levy, « Sortez vos données du frigo » (Dunod)
+  - label: Joël Bizingre, Joseph Paumier, Pascal Rivière, « Les référentiels du système d'information » (Dunod)
+  - label: Piethein Strengholt, « Data Management at Scale » (O'Reilly)
+  - label: Gilbert Ton, Alain Yen-Pon, « Chief Data Officer. Pratiques, outils et perspectives » (Eyrolles)
+updated: 2026-12-04
+---
+
+Tout le cours a parlé de **gérer** la donnée : la stocker, l'échanger, la qualifier, la décrire, l'organiser. Cette dernière session pose la question au-dessus : à quoi sert tout ça ? Le titre du support la formule en provocation, « la donnée, principal capital du 21e siècle ? », avec un point d'interrogation qui compte. Une donnée ne devient un **capital** que si l'entreprise a une **stratégie** pour elle.
+
+## Au-delà de la gouvernance, une stratégie data
+
+### Gouvernance et stratégie, deux choses différentes
+
+<Compare leftTitle="Gouvernance" rightTitle="Stratégie">
+  <Fragment slot="left">
+    Relève de la **gestion** : qui est responsable, quelles règles, quels contrôles (session 11). Elle dit **comment** on gère la donnée.
+  </Fragment>
+  <Fragment slot="right">
+    Relève de la **vision** et du **but**. Le mot vient de l'art militaire : on choisit où l'on veut aller et quelles batailles mener. Elle dit **pourquoi** et **pour quoi** on gère la donnée.
+  </Fragment>
+</Compare>
+
+Le constat du support est sévère : beaucoup d'entreprises et d'organisations ont une vision **attentiste, passive** de la data. Peu sont capables de relier leur **business model** (ce qu'elles vendent et comment elles gagnent de l'argent) ou leur **operating model** (comment elles fonctionnent) à des problématiques data. Une cause revient souvent : les métiers, peu matures sur le sujet, considèrent que la data est **« un sujet de la DSI »**.
+
+<KeyIdea>Une bonne gouvernance sans stratégie produit des données bien rangées dont personne ne sait quoi faire.</KeyIdea>
+
+### La donnée, un actif stratégique ?
+
+En stratégie d'entreprise, les **actifs stratégiques** sont des ressources et des compétences **spécifiques** à une entreprise. Pour générer des **rentes** (un avantage qui rapporte durablement), ils doivent fonder sa **position concurrentielle**, être **rares** (peu ou pas de concurrents les possèdent) et l'entreprise doit pouvoir **préserver cette rareté**. Concrètement, ils doivent être :
+
+<CardGrid cols={3}>
+  <Card kicker="1" title="Difficilement substituables" tone="signal">Un concurrent ne peut pas obtenir le même résultat avec une autre ressource.</Card>
+  <Card kicker="2" title="Difficilement imitables" tone="signal">Un concurrent ne peut pas les reproduire, même en y mettant le prix.</Card>
+  <Card kicker="3" title="Difficilement échangeables" tone="signal">On ne les achète pas sur un marché : ils sont attachés à l'entreprise.</Card>
+</CardGrid>
+
+La donnée coche-t-elle ces cases ? Le support répond en nuance. **Seule**, la donnée n'est pas toujours un actif stratégique en soi, pas plus qu'une usine ou un réseau logistique isolés. Mais **couplée aux compétences** (savoir l'exploiter) et aux **plateformes de services** (la mettre à disposition), elle l'est de plus en plus dans une économie numérisée.
+
+Un exemple pour fixer les idées : la liste des codes postaux est une donnée utile, mais n'importe qui peut l'obtenir, elle n'est donc pas stratégique. L'historique de maintenance de milliers de machines installées chez tes clients, lui, n'existe que chez toi ; avec des data scientists qui savent prédire les pannes, il devient un avantage difficile à copier.
+
+<DeepDive title="D'où viennent ces critères : la théorie des ressources de Barney" level="approfondissement">
+  Les critères du support sont ceux de la **théorie des ressources** (*resource-based view*), formalisée par Jay Barney en 1991 : une ressource procure un avantage concurrentiel durable si elle est **précieuse**, **rare**, **difficilement imitable** et **non substituable** (VRIN). Barney a ensuite fait évoluer la grille en **VRIO** : *Valuable, Rare, Inimitable, Organized*. Le dernier critère, « l'entreprise est-elle organisée pour exploiter la ressource ? », colle exactement à la nuance du support : la donnée ne vaut que couplée aux compétences et aux plateformes. Une donnée rare dans une entreprise incapable de l'exploiter ne crée aucune rente.
+</DeepDive>
+
+<Quiz question="Une enseigne possède 20 ans d'historique de tickets de caisse, mais aucune équipe pour l'analyser et aucun outil pour l'exposer. Selon le support, est-ce un actif stratégique ?" options={["Oui : la donnée est rare et propre à l'enseigne", "Pas encore : seule, la donnée ne l'est pas forcément ; il lui manque les compétences et les plateformes", "Non : une donnée ne peut jamais être un actif stratégique"]} answer={1}>
+  **Pas encore.** Le support dit que la donnée seule n'est pas toujours un actif stratégique ; c'est son **couplage** avec les compétences et les plateformes de services qui la rend stratégique. La rareté attire (personne d'autre n'a ces tickets), mais une ressource rare que personne n'exploite ne fonde aucune position concurrentielle. Et « jamais » est faux : le support constate qu'elle l'est de plus en plus.
+</Quiz>
+
+## Intégrer la data dans la stratégie
+
+### Trois pistes
+
+Le support propose trois pistes concrètes, de la plus opérationnelle à la plus financière :
+
+<Steps>
+1. **Introduire la data dans le modèle d'affaire ou de service** de l'entreprise : que vend-on, ou que pourrait-on vendre, grâce aux données ?
+2. **Placer la data à l'agenda des comités de direction** : capacités, orientations, décisions. La data cesse d'être un sujet d'experts (on retrouve la gouvernance de la session 11).
+3. **Évaluer financièrement l'actif data**, voire le faire entrer au bilan de l'entreprise. C'est plus facile quand un **marché** de la donnée existe, car il donne un prix de référence.
+</Steps>
+
+### Les feuilles de route data
+
+La stratégie se traduit en **exercices de projection** : les **feuilles de route data**. Le support en montre un exemple public, la **feuille de route ministérielle de la donnée, des algorithmes et des codes sources 2024-2026** des ministères économiques et financiers (Bercy), rédigée par le Service du numérique et le Bercy Hub sous la responsabilité de l'administrateur ministériel des données. Son sous-titre résume l'ambition : **« un socle durable de la donnée, pour tirer profit d'un actif stratégique, au service de l'action publique »**.
+
+On y retrouve le vocabulaire de cette session : la donnée y est explicitement nommée **actif stratégique**, et la feuille de route organise sur trois ans comment le ministère va le faire fructifier.
+
+<DeepDive title="Pourquoi chaque ministère a sa feuille de route data" level="approfondissement">
+  Ces feuilles de route ne sont pas une initiative isolée. Une circulaire du Premier ministre du **27 avril 2021** a demandé à chaque ministère de désigner un **administrateur ministériel des données, des algorithmes et des codes sources** (AMDAC) et de publier une feuille de route en la matière. La feuille de route des ministères de la Transition écologique (2021), vue en session 11, et celle de Bercy (2024-2026) en sont deux déclinaisons. C'est un bon exemple de stratégie data portée au plus haut niveau, avec un responsable nommé : exactement ce que le support recommande aux entreprises.
+</DeepDive>
+
+## Apporter de la valeur… mais laquelle ?
+
+### Les leviers de valeur d'une donnée
+
+Dire que la donnée « a de la valeur » ne suffit pas pour convaincre une direction générale. Il faut dire **laquelle**. Le support reprend un modèle du **CIGREF** (le club des grandes entreprises françaises utilisatrices du numérique, octobre 2016), construit pour la mise à disposition de données à un écosystème. Il décompose la valeur d'un **service** data en cinq leviers.
+
+<Figure caption="Leviers et facteurs de création de valeur des données · Source : CIGREF, octobre 2016, repris dans le support FDDM">
+
+| Levier | Facteurs de création de valeur |
+| --- | --- |
+| **Bénéfices qualitatifs** | Spéculation, réputation, différenciation, attentes clients, attraction des talents, transformation de l'entreprise, limitation des risques, obligation légale, service public, ouverture d'API, urbanisation du SI, qualité des données, influence sur l'écosystème et sur l'évolution des normes, coopétition et co-innovation |
+| **Revenu direct** | Niveau de service, prix de vente unitaire, volume des ventes |
+| **Revenu indirect** | Croissance ou maintien des parts de marché, croissance du marché, augmentation du prix de vente unitaire, diminution du prix de revient |
+| **Coûts** | Collecte, validation, traitement, outillage, stockage, versioning, sécurisation, mise à disposition, conformité, marketing, achat du service, communication, support et SAV, arrêt du service |
+| **Risques** | Investissement, exposition, défaut de qualité des données, mauvais usage, respect de la vie privée, obligations légales, « ubérisation » |
+
+</Figure>
+
+Les revenus, les coûts et les risques chiffrables forment le **business case** : le calcul qui justifie (ou non) l'investissement.
+
+### Deux discours, deux publics
+
+Le support remarque que ces leviers ne relèvent pas du même registre.
+
+<Compare leftTitle="Le registre de la stratégie" rightTitle="Le registre de la gestion">
+  <Fragment slot="left">
+    **Bénéfices qualitatifs** et **revenus directs** : le domaine habituel de la stratégie et du *business model*. Souvent **assez ambitieux** au regard de la maturité des entreprises… mais **plus facile à vendre** aux directions générales.
+  </Fragment>
+  <Fragment slot="right">
+    **Revenus indirects**, **coûts** et **risques** : le domaine habituel de la gestion. Souvent **moins ambitieux**… mais **moins facile à vendre** aux directions générales.
+  </Fragment>
+</Compare>
+
+Le paradoxe est utile à connaître quand tu porteras un projet data : la promesse de nouveaux revenus séduit une DG, alors que les économies et la maîtrise des risques, plus sûres, enthousiasment moins.
+
+<Quiz question="Un projet de référentiel produit promet surtout de réduire les coûts de saisie et les erreurs de commande. Dans le modèle du support, comment sera-t-il probablement perçu par la direction générale ?" options={['Très ambitieux et facile à vendre', 'Peu ambitieux et difficile à vendre', 'Hors du modèle : un référentiel ne crée pas de valeur']} answer={1}>
+  **Peu ambitieux et difficile à vendre.** Coûts et risques relèvent du registre de la **gestion** : moins ambitieux, moins faciles à vendre aux DG, même s'ils sont souvent plus réalistes. Le piège « hors du modèle » attire parce qu'un référentiel ne vend rien, mais diminuer le prix de revient, améliorer la qualité des données ou l'urbanisation du SI sont bien des facteurs de valeur listés.
+</Quiz>
+
+## Vous avez dit « data centric » ?
+
+### Quatre façons d'être centré sur la donnée
+
+Être « data centric » ne veut pas dire une seule chose. Le support distingue quatre niveaux, illustrés chacun par une phrase qu'on pourrait entendre en entreprise.
+
+<CardGrid cols={2}>
+  <Card kicker="Niveau 1" title="Des décisions éclairées par les données" tone="signal">
+    Des processus de décision **enrichis, augmentés, illustrés** par les données.
+
+    « Les données de comportement consommateur et leur distribution géographique nous aident à positionner nos points de vente. »
+  </Card>
+  <Card kicker="Niveau 2" title="Un levier de performance interne" tone="signal">
+    La donnée sert à gérer la **performance** commerciale, industrielle, administrative.
+
+    « Nos données collaborateurs contribuent à une gestion fine du processus d'entrée et de sortie des collaborateurs. Nous avons ainsi réalisé des économies sensibles en licences éditeurs. »
+  </Card>
+  <Card kicker="Niveau 3" title="La data, sujet de décision" tone="signal">
+    La data **fait partie des sujets** que la direction tranche : elle est considérée comme un **capital**, au même titre qu'une usine ou un magasin.
+
+    « Le CODIR a décidé de revendre des données de maintenance industrielle au fabricant d'équipement et de créer un partenariat avec lui. »
+
+    « La direction a décidé avec la DSI d'engager une vaste cartographie des données. L'évaluation de leur valorisation sera réalisée avec les métiers, le data office et la finance. »
+  </Card>
+  <Card kicker="Niveau 4" title="La data dans la proposition de valeur" tone="signal">
+    Les données contribuent à la **stratégie** : elles font partie de la **proposition de valeur**, du *business model*, et nourrissent les innovations.
+
+    « Nous disposons désormais de beaucoup de données industrielles grâce aux capteurs. Nous pouvons les valoriser auprès de nos clients pour affiner l'utilisation de nos produits. »
+  </Card>
+</CardGrid>
+
+Remarque la progression : on passe de la donnée qui **aide** à décider, à la donnée qui **est** l'objet de la décision, puis à la donnée qui **est** une partie de ce que l'entreprise vend.
+
+### Les attitudes stratégiques des entreprises
+
+Pour finir, le support croise deux questions dans une matrice :
+
+- **en vertical**, l'intensité du recours aux data dans les **processus internes** ;
+- **en horizontal**, l'intensité du recours aux data dans le **modèle d'affaire ou de service**.
+
+Quatre profils en sortent : les **Dépassés** (peu des deux), les **Performeurs** (beaucoup en interne, peu dans l'offre), les **Faiseurs de marchés** (la data au cœur de l'offre, moins en interne) et les **Champions** (beaucoup des deux).
+
+<Figure caption="Bouge les deux curseurs, ou clique un exemple (fictif), pour placer une entreprise dans la matrice. Profils et axes : support FDDM." wide>
+  <DataStrategyMatrix />
+</Figure>
+
+Relis les quatre niveaux « data centric » avec cette matrice : les niveaux 1 et 2 font avancer vers le haut (processus internes), le niveau 4 vers la droite (modèle d'affaire). Le niveau 3, la data à l'agenda de la direction, est la condition pour bouger sur les deux axes.
+
+<Quiz question="Un industriel équipe ses machines de capteurs pour optimiser sa propre maintenance, sans rien proposer de nouveau à ses clients. Où se place-t-il ?" options={['Dépassés', 'Performeurs', 'Faiseurs de marchés', 'Champions']} answer={1}>
+  **Performeurs.** Forte intensité data dans les **processus internes** (la maintenance), faible dans le **modèle d'affaire** (l'offre ne change pas). S'il se met à vendre à ses clients des services fondés sur ces données (niveau 4 du « data centric »), il glissera vers les Champions. Le piège « Faiseurs de marchés » vient des capteurs, très « data » ; mais ce profil suppose que la donnée soit dans ce qu'on vend.
+</Quiz>
+
+## Pour aller plus loin
+
+Le support se termine par quatre lectures, qui prolongent chacune une partie du cours.
+
+<CardGrid cols={2}>
+  <Card kicker="Stratégie et valeur" title="Sortez vos données du frigo" tone="default">
+    Mick Levy (Dunod). Une entreprise performante avec la data et l'IA, avec de nombreux cas concrets : le prolongement direct de cette session.
+  </Card>
+  <Card kicker="Référentiels" title="Les référentiels du système d'information" tone="default">
+    Joël Bizingre, Joseph Paumier, Pascal Rivière (Dunod). Données de référence et architecture d'entreprise : pour approfondir la session 7.
+  </Card>
+  <Card kicker="Architecture" title="Data Management at Scale" tone="default">
+    Piethein Strengholt (O'Reilly). *Best practices for enterprise architecture* : plateformes, data mesh, gouvernance à grande échelle (sessions 9 et 11).
+  </Card>
+  <Card kicker="Organisation" title="Chief Data Officer" tone="default">
+    Gilbert Ton et Alain Yen-Pon (Eyrolles). Pratiques, outils et perspectives du rôle de CDO (sessions 10 et 11).
+  </Card>
+</CardGrid>
+
+## À retenir
+
+<Takeaways>
+1. **Gouvernance ≠ stratégie.** La gouvernance gère, la stratégie donne la vision et le but ; beaucoup d'entreprises restent attentistes et laissent la data à la DSI.
+2. **Actif stratégique.** Un actif est difficilement substituable, imitable et échangeable ; la donnée seule ne l'est pas toujours, couplée aux compétences et aux plateformes elle l'est de plus en plus.
+3. **Trois pistes.** Mettre la data dans le modèle d'affaire, à l'agenda du CODIR, et l'évaluer financièrement.
+4. **Valeur.** Bénéfices qualitatifs, revenus directs et indirects, coûts et risques (CIGREF) : la stratégie séduit les DG, la gestion est plus sûre mais se vend moins bien.
+5. **Matrice.** Données dans les processus internes × données dans le modèle d'affaire : Dépassés, Performeurs, Faiseurs de marchés, Champions.
+</Takeaways>

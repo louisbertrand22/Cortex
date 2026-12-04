@@ -29,6 +29,8 @@ import PriorityMatrix from '../viz/PriorityMatrix.astro';
 import RagTriangle from '../viz/RagTriangle.astro';
 import Layers from '../viz/Layers.astro';
 import DataMap from '../viz/DataMap.astro';
+import DataStrategyMatrix from '../viz/DataStrategyMatrix.astro';
+import DataOfficeModel from '../viz/DataOfficeModel.astro';
 import ValueChain from '../viz/ValueChain.astro';
 import Teach from '../viz/Teach.astro';
 import Neuron from '../viz/Neuron.astro';
@@ -125,6 +127,8 @@ export const components = {
   RagTriangle,
   Layers,
   DataMap,
+  DataStrategyMatrix,
+  DataOfficeModel,
   ValueChain,
   Teach,
   Neuron,
