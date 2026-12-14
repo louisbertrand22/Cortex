@@ -1,0 +1,437 @@
+---
+title: "Cloud hybride by design, vraiment ?"
+subtitle: POV 21 · Louis Bertrand et Valentin Oison
+subject: pit
+session: 21
+description: "Hybride, multicloud ou « by design » : placer chaque charge selon les contraintes métier, tester la reprise, compter le coût total, et ne garder l'hybride que s'il mérite sa complexité."
+tags: [cloud hybride, multicloud, placement des charges, gouvernance, RTO et RPO, FinOps, souveraineté, résilience]
+objectives:
+  - Distinguer hybride, multicloud et « by design », et expliquer pourquoi deux abonnements ne font pas une architecture.
+  - Expliquer comment des choix locaux raisonnables produisent un hybride accidentel.
+  - Placer une charge de travail selon cinq critères métier, contraintes dures d'abord.
+  - Associer chaque type d'incident à la défense qui le traite vraiment, et définir RTO et RPO.
+  - Raisonner en coût total par unité métier plutôt qu'en facture cloud.
+  - Décider si l'hybride vaut sa complexité, et le démarrer par un service pilote mesurable.
+sources:
+  - label: Exposé POV 21 « Hybrid Cloud by Design, vraiment ? » — Louis Bertrand et Valentin Oison, EPITA SIGL 2027 (support daté du 17 septembre 2026)
+  - label: AWS, « What is hybrid cloud? » et « What is multicloud? » (cités par l'exposé)
+    url: https://aws.amazon.com/what-is/hybrid-cloud/
+  - label: Kyndryl, « 2025 Cloud Readiness Report » (novembre 2025, cité par l'exposé)
+    url: https://www.kyndryl.com/us/en/about-us/news/2025/11/2025-cloud-readiness-report-takeaways
+  - label: Flexera, « 2026 State of the Cloud Report » (mars 2026, cité par l'exposé)
+    url: https://www.flexera.com/blog/finops/flexera-2026-state-of-the-cloud-report-the-convergence-of-cloud-and-value/
+  - label: Target Tech, « Journey to a hybrid multi-cloud » (2022, cité par l'exposé)
+    url: https://tech.target.com/blog/journey-to-a-hybrid-multi-cloud
+  - label: AWS, « Summary of the AWS Lambda Service Event in Northern Virginia » (13 juin 2023, cité par l'exposé)
+    url: https://aws.amazon.com/message/061323/
+  - label: CrowdStrike, « Channel File 291 Root Cause Analysis » (6 août 2024, cité par l'exposé)
+    url: https://www.crowdstrike.com/en-us/blog/channel-file-291-rca-available/
+  - label: AWS, « Disaster Recovery of Workloads on AWS », chapitre « Disaster recovery options in the cloud »
+    url: https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html
+  - label: FinOps Foundation, « What is FinOps? »
+    url: https://www.finops.org/introduction/what-is-finops/
+  - label: "CNIL, « Transferts de données hors UE : le cadre général prévu par le RGPD »"
+    url: https://www.cnil.fr/fr/transferts-de-donnees-hors-ue-le-cadre-general-prevu-par-le-rgpd
+  - label: IBM Think, « Winning at digital transformation and the cloud through hybrid by design » (cité par l'exposé)
+    url: https://www.ibm.com/think/insights/winning-at-digital-transformation-and-the-cloud-through-hybrid-by-design
+updated: 2026-12-14
+---
+
+Un distributeur veut des magasins fiables, des services numériques rapides et des coûts IT maîtrisés. **Où chaque charge de travail doit-elle tourner, et qui porte les arbitrages ?** L'exposé répond par un **oui conditionnel** : l'hybride « by design » est crédible quand l'entreprise sait **justifier, exploiter et réviser** ses choix. Ce n'est pas une recommandation automatique d'ajouter des fournisseurs. Le périmètre : l'IT d'entreprise, c'est-à-dire les services qui font tourner l'activité (préparation des commandes, paiements, pilotage d'usine).
+
+<Callout type="note" title="Un exposé d'étudiants, pas un cours magistral">
+  Les chiffres, cas et sources ci-dessous sont ceux de l'exposé, restitués tels quels avec leur date. Les exposants distinguent eux-mêmes ce qui est **mesuré**, **déclaré par une entreprise** ou **illustratif** : la leçon garde ces distinctions. Les compléments hors exposé sont dans les encadrés « pour aller plus loin ».
+</Callout>
+
+## Quatre questions pour un décideur IT
+
+L'exposé suit le chemin d'une décision plutôt qu'un catalogue de technologies. Objectif annoncé : savoir **justifier une architecture en termes métier**.
+
+<Steps>
+1. **Comprendre** ce que veulent dire hybride, multicloud et « by design ».
+2. **Concevoir** : relier le placement d'une charge à des contraintes métier.
+3. **Challenger** les promesses face aux incidents réels et à leurs limites.
+4. **Décider** ce qu'on change, et comment on le mesure.
+</Steps>
+
+Garde en tête un service d'entreprise concret (préparation de commandes, paiements, pilotage d'usine) : chaque recommandation se juge à une seule aune. Ce service devient-il **plus fiable**, **plus rapide à faire évoluer** ou **moins cher à exploiter** ?
+
+## Comprendre : trois mots, trois choses différentes
+
+### Hybride, multicloud, « by design »
+
+Ce sont **des axes différents**, pas des niveaux sur une même échelle. Une entreprise peut être hybride, multicloud, les deux, ou aucun des deux.
+
+<CardGrid cols={3}>
+  <Card kicker="Un mélange d'environnements" title="Hybride" tone="signal">
+    IT privée ou sur site **plus** cloud public, avec des charges, des données et une exploitation **intégrées** entre les deux.
+  </Card>
+  <Card kicker="Plusieurs fournisseurs" title="Multicloud" tone="signal">
+    Plus d'un fournisseur cloud. La diversité des fournisseurs **n'implique pas** leur intégration.
+  </Card>
+  <Card kicker="Une façon de décider" title="By design" tone="signal">
+    Un placement **explicite** et des responsabilités **nommées** : les décisions sont documentées, testées et révisées.
+  </Card>
+</CardGrid>
+
+Deux précisions de l'exposé. Un parc de serveurs locaux n'est pas automatiquement un **cloud privé**, et un cloud privé peut être hébergé chez un tiers. Et « by design » est **le cadre de décision des exposants**, pas une certification : on peut l'introduire progressivement dans un existant.
+
+<Quiz question="Une entreprise a un abonnement AWS pour son site web et un abonnement Azure pour sa bureautique, sans aucun lien entre les deux. Comment la qualifier ?" options={['Hybride by design', 'Multicloud, mais ni hybride ni by design', 'Hybride, puisqu’il y a deux clouds', 'Mono-cloud']} answer={1}>
+  **Multicloud, mais ni hybride ni by design.** Il y a bien deux fournisseurs, donc du multicloud. Mais aucun environnement privé n'est intégré à un cloud public (pas d'hybride), et rien ne dit que ce placement a été décidé et documenté (pas de by design). Le piège : croire que deux abonnements créent une architecture unifiée. À l'inverse, choisir un seul fournisseur ne signifie pas une absence de conception.
+</Quiz>
+
+### La connexion fait partie du service
+
+L'exposé suit une transaction dans une architecture de commerce **illustrative** (ce n'est pas le déploiement documenté de Target). Le magasin enregistre un événement **en local**, l'envoie à un service d'analytique dans le cloud, et les résultats reviennent aux équipes opérationnelles.
+
+```mermaid
+flowchart TB
+  subgraph STORE[Magasin / IT privée : exécution locale]
+    direction LR
+    s1[Service de stock] ~~~ s2[Transactions locales] ~~~ s3[Événements en attente]
+  end
+  subgraph CLOUD[Cloud public : services partagés]
+    direction LR
+    c1[Analytique de la demande] ~~~ c2[Traitement élastique] ~~~ c3[Reporting central]
+  end
+  STORE <-- événements montent, résultats redescendent --> CLOUD
+  X[Des deux côtés : règles d'accès, supervision, standards de déploiement]
+  STORE -.- X
+  CLOUD -.- X
+```
+
+Les flèches sont des **flux de données applicatifs**, pas une portabilité magique des charges. La bonne question : **que se passe-t-il quand la connexion tombe ?** Dans ce design, les opérations essentielles continuent en local et les événements attendent leur réconciliation. L'équipe doit alors décider comment gérer les conflits, et quelles fonctions sont indisponibles.
+
+<Callout type="definition" title="Plan de données, plan de gestion">
+  Le **plan de données** (*data plane*) fait tourner le service : les transactions, les flux. Le **plan de gestion** (*management* ou *control plane*) le déploie, le configure et le gouverne. L'exposé insiste : une console de gestion unifiée ne répare pas une dépendance mal conçue dans le plan de données.
+</Callout>
+
+Chiffrement des liaisons, autorisations, observabilité et responsabilité d'exploitation doivent **couvrir les deux côtés** : ce sont eux qui font de deux environnements un seul système.
+
+### Comment des choix raisonnables créent un hybride accidentel
+
+Chaque décision ci-dessous résout un problème local. Mises bout à bout, elles produisent un parc que **personne n'a conçu comme un tout** : les flux de données, l'identité, les coûts et la reprise n'ont plus de propriétaire commun.
+
+<CardGrid cols={2}>
+  <Card kicker="Garder le legacy" title="Éviter une migration risquée" tone="default">
+    → Les nouveaux services dépendent des vieux systèmes.
+  </Card>
+  <Card kicker="Lancer dans le cloud" title="Livrer un projet vite" tone="default">
+    → Une identité et un réseau propres à ce projet.
+  </Card>
+  <Card kicker="Laisser les équipes choisir" title="Servir chaque métier" tone="default">
+    → Des outils, des politiques et des coûts différents.
+  </Card>
+  <Card kicker="Racheter une entreprise" title="Faire tourner l'activité acquise" tone="default">
+    → Un fournisseur de plus et un arriéré d'intégration.
+  </Card>
+</CardGrid>
+
+L'exemple de l'exposé est une entreprise **fictive** : elle garde son ERP sur site, lance un portail dans le cloud, laisse de l'autonomie aux métiers, puis rachète une société qui utilise un autre fournisseur. Ce n'est pas une affirmation que tout rachat ou tout legacy est mal conçu.
+
+Les exposants distinguent deux mots : **par défaut**, c'est un choix non examiné qu'on répète ; **par accident**, c'est la configuration d'ensemble qui naît de choix non coordonnés. Pourquoi le sujet surgit maintenant ? Parce que des besoins **transverses** (un projet d'IA, une revue des coûts complets, un test de reprise) rendent les trous visibles.
+
+<KeyIdea>Des décisions locales sensées ont besoin d'une vue d'architecture partagée, sinon leur somme devient un hybride que personne n'a choisi.</KeyIdea>
+
+### L'adoption a dépassé le contrôle
+
+Trois mesures récentes, **différentes**, et non une preuve causale :
+
+<CardGrid cols={3}>
+  <Stat value="70 %" label="des PDG interrogés" hint="disent que leur configuration cloud actuelle est née par accident (Kyndryl, novembre 2025)" />
+  <Stat value="29 %" label="de gaspillage cloud estimé" hint="rapporté par l'enquête Flexera 2026 (mars 2026)" />
+  <Stat value="> 50 %" label="des organisations" hint="pourraient ne pas obtenir les résultats attendus du multicloud d'ici 2029 (prévision Gartner, mai 2025)" />
+</CardGrid>
+
+L'exposé demande de garder visibles les **dénominateurs et les dates** : Kyndryl mesure une **perception** de dirigeants, Flexera une **estimation** de dépenses gaspillées (pas une perte auditée), Gartner une **prévision**, pas un taux d'échec mesuré. Ces chiffres ne prouvent ni que l'hybride est inévitable, ni qu'une plateforme règle le problème. Ils disent seulement que la croissance du cloud rend la **gouvernance urgente**.
+
+<Quiz question="« 29 % des dépenses cloud sont gaspillées » (Flexera 2026). Quelle lecture est correcte ?" options={['Les entreprises perdent 29 % de leur budget cloud, c’est audité', 'C’est une estimation déclarée par les répondants à une enquête', 'C’est la preuve que l’hybride coûte moins cher', 'C’est une prévision pour 2029']} answer={1}>
+  **Une estimation déclarée.** L'enquête Flexera recueille l'estimation des répondants, pas une perte vérifiée par un auditeur. Le piège : additionner les trois chiffres de la slide comme s'ils mesuraient la même chose, ou en tirer une conclusion en faveur de l'hybride, ce qu'ils ne permettent pas.
+</Quiz>
+
+## Concevoir : placer, outiller, gouverner
+
+### Placer les charges selon les exigences métier
+
+Cinq **angles**, pas une note chiffrée qui cacherait des contraintes non négociables. On commence par le **propriétaire du service** : combien d'arrêt et combien de perte de données sont tolérables ?
+
+<CardGrid cols={3}>
+  <Card kicker="Continuité" title="Arrêt et perte de données tolérables" tone="signal">→ Définir la reprise et le repli local.</Card>
+  <Card kicker="Performance" title="Latence, volumes, flux de données" tone="signal">→ Placer le calcul près de ce dont il a besoin.</Card>
+  <Card kicker="Obligations sur les données" title="Accès, transferts, contrats" tone="signal">→ Valider les conditions de traitement.</Card>
+  <Card kicker="Économie" title="Profil de demande, cycle de vie complet" tone="signal">→ Comparer les options viables dans la durée.</Card>
+  <Card kicker="Capacité à livrer" title="Compétences, responsabilité, effort de sortie" tone="signal">→ Choisir une architecture exploitable.</Card>
+</CardGrid>
+
+<KeyIdea>Les contraintes dures d'abord, puis la comparaison de la valeur et du coût complet.</KeyIdea>
+
+Pour une usine, le contrôle local peut primer ; pour de l'analytique ponctuelle, l'accès à du calcul élastique peut primer (exemples sectoriels illustratifs). Et on compare toujours **plusieurs options** : garder le système tel quel, le moderniser sur place, un seul cloud public, ou de l'hybride. Une solution techniquement élégante que l'équipe d'exploitation ne sait pas faire tourner **ne passe pas** la décision.
+
+### Target : la valeur et l'effort
+
+<CardGrid cols={2}>
+  <Card kicker="Le design" title="TAP, une plateforme pour tous les environnements" tone="signal">
+    La **Target Application Platform** gère les charges entre l'IT privée, le Kubernetes des magasins, Google Cloud et Azure. Enjeu métier : soutenir à la fois les opérations en magasin et la croissance numérique.
+  </Card>
+  <Card kicker="L'effort" title="Plus de 4 000 ingénieurs" tone="amber">
+    ont contribué à la modernisation des applications. Et les coûts du cloud public ont d'abord **surpris** l'organisation (2018 et 2019).
+  </Card>
+</CardGrid>
+
+La capacité est venue **avec** un changement des applications et du modèle d'exploitation. Leçon transférable : le placement et l'efficacité demandent un **travail continu**. L'exposé prend soin de présenter ce cas comme un **retour déclaré par l'entreprise** (blog Target Tech, février et octobre 2022), pas comme une étude de retour sur investissement indépendante. Il écarte aussi le récit, non étayé, d'un Target auparavant entièrement sur AWS. Le cas démontre la faisabilité et l'effort, pas un avantage de coût universel.
+
+### Les outils traitent chacun une partie du problème
+
+Une console partagée n'est qu'**un composant** d'un modèle d'exploitation. Trois familles d'outils, non interchangeables :
+
+<CardGrid cols={3}>
+  <Card kicker="Provisionner" title="Terraform" tone="default">Versionne les changements d'infrastructure. Il passe par des *providers* propres à chaque cloud : un même langage ne rend pas les clouds interchangeables.</Card>
+  <Card kicker="Exécuter" title="OpenShift" tone="default">Une plateforme applicative. Elle ne rend pas automatiquement les **données** portables.</Card>
+  <Card kicker="Gouverner" title="Azure Arc" tone="default">Étend la gestion d'Azure à des ressources hors Azure. C'est aussi un choix d'écosystème.</Card>
+</CardGrid>
+
+Ce qui reste **ta responsabilité**, quel que soit l'outil : l'intégration des données, les procédures de reprise, les décisions d'accès et la responsabilité métier. L'achat doit partir des **capacités manquantes**, puis évaluer la couverture, le coût d'exploitation et l'effort de sortie.
+
+<Quiz question="Une DSI adopte Terraform pour AWS et Azure. Qu'a-t-elle obtenu ?" options={['Des charges portables d’un cloud à l’autre sans effort', 'Un même outil pour décrire et versionner les ressources, chaque cloud gardant ses propres types de ressources', 'Une plateforme applicative commune', 'Une gouvernance unifiée des accès']} answer={1}>
+  **Un même outil, pas des clouds interchangeables.** Terraform décrit les ressources via un *provider* par cloud : une base de données AWS et une base Azure restent deux ressources différentes à réécrire. Le piège : confondre provisionner (Terraform), exécuter (OpenShift) et gouverner (Azure Arc).
+</Quiz>
+
+### La gouvernance a besoin de responsables nommés
+
+Une gouvernance devient réelle quand chaque décision a **un responsable, des preuves et un déclencheur de révision**. Le modèle de l'exposé (une proposition, pas un organigramme universel) :
+
+| Domaine | Qui décide | Ce qui en sort |
+| --- | --- | --- |
+| **Criticité du service** | Propriétaire métier + IT | Tolérance à l'arrêt et à la perte de données |
+| **Placement** | Architecture + équipe produit | La décision et les alternatives étudiées |
+| **Données et accès** | Sécurité + protection des données + juridique | Contrôles et contrats validés |
+| **Économie** | Produit + finance + FinOps | Budget et tendance du coût unitaire |
+| **Exploitation** | Équipes service + plateforme | Procédures, astreinte et tests de reprise |
+
+Les équipes plateforme ne peuvent pas décider seules du risque métier. On **standardise les contrôles communs** et on rend les exceptions **explicites et révisables**. Exemples de déclencheurs qui rouvrent une décision de placement : une nouvelle juridiction, un trafic de données qui double, un renouvellement de contrat, un exercice de reprise raté.
+
+La question à se poser : **qui est responsable d'un incident qui traverse les deux environnements ?**
+
+## Challenger : les promesses face aux incidents
+
+### À chaque incident sa défense
+
+<CardGrid cols={2}>
+  <Card kicker="AWS · juin 2023" title="Une panne de service régional" tone="amber">
+    Une perturbation de Lambda dans **us-east-1** touche les services qui en dépendent. Leçon : examiner les dépendances **régionales**. Réponse possible : une région ou un site de reprise **testé**.
+  </Card>
+  <Card kicker="CrowdStrike · juillet 2024" title="Une mise à jour défectueuse" tone="amber">
+    Une mise à jour de contenu fait planter les hôtes Windows concernés. Leçon : examiner les dépendances **logicielles partagées**. Réponse possible : un **déploiement progressif** et une préparation à la reprise.
+  </Card>
+</CardGrid>
+
+L'exposé reste précis : tous les clients et toutes les régions AWS ne sont pas tombés, et l'incident CrowdStrike n'est pas une panne de l'infrastructure Azure. Son inférence : **la diversité des fournisseurs ne supprime pas l'exposition à un agent ou à un service d'identité partagé**. Une reprise dans une autre région traite une panne régionale ; elle ne traite pas, à elle seule, une mauvaise mise à jour déployée partout.
+
+<Figure caption="Choisis un incident puis active des défenses : seules certaines couvrent ce mode de défaillance. Cas AWS et CrowdStrike d'après l'exposé, scénarios identité et lien illustratifs.">
+  <IncidentDefense />
+</Figure>
+
+<KeyIdea>Cartographie les dépendances communes, pas seulement les fournisseurs cloud.</KeyIdea>
+
+### La reprise est une capacité qui se teste
+
+Un second environnement n'est utile que si **le service sait y redémarrer**.
+
+```mermaid
+flowchart TB
+  subgraph P[Site principal : service normal]
+    direction LR
+    p1[Application et données] ~~~ p2[Identité et réseau] ~~~ p3[Supervision]
+  end
+  subgraph R[Site de reprise : capacité préparée]
+    direction LR
+    r1[Environnement d'exécution compatible] ~~~ r2[Données répliquées utilisables] ~~~ r3[Accès indépendant]
+  end
+  P <-- réplique et vérifie --> R
+```
+
+<Compare leftTitle="RTO · Recovery Time Objective" rightTitle="RPO · Recovery Point Objective">
+  <Fragment slot="left">
+    Le **temps cible pour rétablir le service**. Combien de temps le métier accepte-t-il d'attendre ?
+  </Fragment>
+  <Fragment slot="right">
+    La **perte de données tolérable**, exprimée en durée. Restaurer la base d'hier, est-ce acceptable ?
+  </Fragment>
+</Compare>
+
+Le site de reprise peut être une autre région du même fournisseur, un autre fournisseur ou un site privé : **c'est le scénario de panne qui décide**. Les dépendances à vérifier : cohérence des données, secrets, DNS ou routage, capacité, et les personnes autorisées à agir. Un second déploiement qui ne peut pas obtenir ses identifiants pendant l'incident **n'est pas prêt**. On teste la reprise au niveau applicatif, puis le retour à la normale (*failback*), et on ne promet aucune amélioration chiffrée sans mesures.
+
+<Quiz question="Pour un service, le métier accepte 4 heures d'interruption mais pas plus de 5 minutes de commandes perdues. Que fixe-t-on ?" options={['RTO = 5 min, RPO = 4 h', 'RTO = 4 h, RPO = 5 min', 'RTO = RPO = 4 h', 'Un SLA à 99,9 %']} answer={1}>
+  **RTO = 4 h, RPO = 5 min.** Le RTO porte sur le temps de rétablissement, le RPO sur la fenêtre de données perdues. Ici, le RPO très court impose une réplication quasi continue, même si le redémarrage peut prendre du temps. Le piège : inverser les deux, ou croire qu'un taux de disponibilité contractuel répond à la question. Seul un exercice de reprise le prouve.
+</Quiz>
+
+<DeepDive title="Quatre stratégies de reprise, du moins cher au plus rapide" level="approfondissement">
+  Le guide AWS sur la reprise après sinistre, que l'exposé cite, classe les options par RTO/RPO et par coût : **sauvegarde et restauration** (heures, le moins cher), **pilot light** (le cœur, données comprises, tourne au minimum dans la région de reprise et on démarre le reste au besoin), **warm standby** (une copie réduite mais fonctionnelle, qu'on agrandit), et **multi-site actif/actif** (les deux sites servent du trafic, reprise quasi immédiate, le plus cher). Garder de la capacité en réserve est donc un **choix de résilience**, pas forcément du gaspillage : c'est exactement ce que l'exposé dit à la slide suivante.
+</DeepDive>
+
+### Optimiser le service, pas seulement la facture cloud
+
+Le **FinOps** demande si le résultat métier justifie le **coût total**. Or la facture cloud n'en montre qu'une partie :
+
+<Compare leftTitle="Visible : la facture cloud" rightTitle="Caché : le reste du cycle de vie">
+  <Fragment slot="left">
+    **Calcul, stockage, réseau.** C'est ce que l'on compare d'habitude.
+  </Fragment>
+  <Fragment slot="right">
+    **Licences, intégration, migration** (logiciels, middleware, transfert de données). **Personnes, support, tests de reprise** (temps d'ingénierie, SRE, exercices). **Effort de sortie et capacité conservée** (verrouillage contractuel, arriéré de migration).
+  </Fragment>
+</Compare>
+
+L'unité qui compte pour le directeur financier n'est pas l'euro par machine virtuelle ou par conteneur : c'est **l'euro par commande** (un exemple de métrique, pas un résultat de Target). Selon le métier, ce sera par inspection industrielle, par transaction ou par traitement analytique.
+
+Une facture cloud plus basse peut coexister avec un **coût total plus élevé** si les équipes entretiennent des infrastructures et des outils en double. On compare à demande et niveau de service **équivalents**, sur un horizon de planification adapté, transition et connectivité comprises. Et on vérifie que la portabilité supplémentaire **se rembourse**.
+
+<DeepDive title="Ce que recouvre le FinOps" level="best-practice">
+  La FinOps Foundation définit le FinOps comme une discipline de gestion financière du cloud qui fait collaborer ingénierie, finance et métiers pour **maximiser la valeur métier** de chaque euro dépensé, et pas seulement pour réduire la facture. Ses travaux distinguent trois phases qui tournent en boucle : **informer** (rendre les coûts visibles et attribués), **optimiser** (dimensionnement, engagements, suppression du gaspillage) et **opérer** (gouvernance continue). L'exposé reprend cette idée en disant que le FinOps doit relier l'usage à la valeur, pas seulement bloquer les pipelines coûteux.
+</DeepDive>
+
+### La souveraineté, plus qu'une localisation
+
+« Privé », « dans le pays » et « conforme » **ne sont pas synonymes**. Quatre questions, service par service :
+
+<CardGrid cols={2}>
+  <Card kicker="Résidence" title="Où sont stockées les données ?" tone="signal">La localisation physique, une partie seulement de l'évaluation.</Card>
+  <Card kicker="Accès" title="Qui peut y accéder ?" tone="signal">Équipes de support, sous-traitants, chemins d'accès à distance.</Card>
+  <Card kicker="Juridiction" title="Quelles règles s'appliquent ?" tone="signal">Engagements contractuels et exigences sectorielles.</Card>
+  <Card kicker="Sortie" title="Peut-on partir ?" tone="signal">L'effort de sortie fait partie de la souveraineté.</Card>
+</CardGrid>
+
+On traduit ensuite les obligations en contrôles : côté **flux de données**, revoir les transferts, les accès du support et les sous-traitants ; côté **preuves**, évaluer les contrats, les garanties et les règles du secteur. Le RGPD **n'impose pas** d'hébergement national ou privé de manière générale : les transferts hors de l'Espace économique européen sont possibles dans le cadre juridique approprié. Pour un cas de santé ou de banque, on identifie l'activité et la juridiction précises **avant** de nommer une certification. La slide est une liste de contrôle, pas un avis juridique.
+
+<DeepDive title="Les outils de transfert hors UE prévus par le RGPD" level="approfondissement">
+  La CNIL rappelle les trois voies du RGPD pour transférer des données personnelles hors de l'Espace économique européen : une **décision d'adéquation** de la Commission européenne pour le pays destinataire, des **garanties appropriées** (clauses contractuelles types, règles d'entreprise contraignantes…), ou, à titre exceptionnel, des **dérogations** pour des situations particulières. C'est ce qui permet à l'exposé de dire que le RGPD n'impose pas, par principe, un hébergement national. La question de l'accès par une juridiction étrangère (*CLOUD Act*) est traitée en détail dans le POV 22 sur la souveraineté numérique.
+</DeepDive>
+
+### L'IA aiguise l'arbitrage de placement
+
+Un service **illustratif** d'inspection industrielle sert de contre-exemple à la règle toute faite « entraînement en privé, inférence en public » :
+
+```mermaid
+flowchart TB
+  subgraph EDGE[Usine / edge : inférence sensible à la latence]
+    direction LR
+    e1[Inspecter les images sur place] ~~~ e2[Continuer si le lien tombe] ~~~ e3[Limiter les données brutes qui sortent]
+  end
+  subgraph PUB[Cloud public : entraînement périodique]
+    direction LR
+    p1[Jeux de données sélectionnés] ~~~ p2[Capacité GPU temporaire] ~~~ p3[Renvoyer un modèle validé]
+  end
+  EDGE <-- échantillons montent, modèle redescend --> PUB
+```
+
+Ici, l'inférence reste près de la ligne de production et l'entraînement utilise ponctuellement du calcul cloud. Dans un autre cas, entraîner en privé ou inférer dans le cloud peut avoir du sens. Le choix dépend de la **sensibilité**, de la **latence**, du **taux d'utilisation** et du **volume de données à déplacer**. Seules des données sélectionnées sortent, sous conditions approuvées, et c'est un modèle testé qui revient.
+
+### L'écosystème se dispute la couche de contrôle
+
+Acheter de la simplicité crée aussi des dépendances. Une carte analytique, pas un classement de parts de marché :
+
+| Acteur | Ce qu'il apporte | La dépendance créée |
+| --- | --- | --- |
+| **Hyperscalers** | Échelle et services managés | API, données et conditions commerciales |
+| **Plateformes cloud** | Exploitation applicative homogène | Compétences plateforme et abonnements |
+| **Outils de gestion** | Visibilité et application des politiques | Périmètre et disponibilité du plan de contrôle |
+| **Intégrateurs, infogérants** | Mise en œuvre et exploitation | Transfert de connaissances et sortie du contrat |
+| **Équipes internes** | Standards propres au métier | Maintenance interne et effectifs |
+
+Les fournisseurs rivalisent pour devenir l'endroit où l'entreprise **fait tourner et pilote** ses charges. Un intégrateur peut combler un manque de compétences, mais **la responsabilité du risque métier reste au client**. Trois questions : que peut-on réellement exporter, combien de temps prendrait un remplacement, et qui sait exploiter le parc ?
+
+<KeyIdea>Choisis tes dépendances délibérément, et chiffre l'effort de les quitter.</KeyIdea>
+
+## Décider : l'hybride doit mériter sa complexité
+
+### Bénéfices contre coûts
+
+<Compare leftTitle="Bénéfices potentiels" rightTitle="Coûts et limites">
+  <Fragment slot="left">
+    Ajuster le placement aux contraintes locales. Moderniser **progressivement**. Permettre l'**exécution locale**.
+
+    **Le cas qui s'y prête** : des charges distinctes aux besoins contradictoires.
+  </Fragment>
+  <Fragment slot="right">
+    Plus d'intégration et plus de **modes de défaillance**. Des compétences et un support plus larges. Des dépendances fournisseurs qui demeurent.
+
+    **Les options plus simples à étudier** : un seul cloud, moins d'outils, ou une modernisation sur place.
+  </Fragment>
+</Compare>
+
+On ne compare pas un parc mal géré à un hybride idéalisé : on compare des **alternatives réalistes**, à objectifs de service équivalents. Une entreprise qui a de vrais besoins de traitement local et des charges distantes variables peut y gagner ; une petite équipe aux applications simples gagnera sans doute plus à **réduire** le nombre d'environnements. Un design hybride peut d'ailleurs **retirer** des fournisseurs inutiles. La décision n'est pas idéologique : il faut un bénéfice documenté, un responsable d'exploitation et un chemin abordable.
+
+<KeyIdea>L'hybride by design se justifie quand sa valeur métier dépasse son fardeau.</KeyIdea>
+
+<Quiz question="Un éditeur recommande l'hybride à une PME de 40 personnes dont les applications sont toutes en SaaS ou sur un seul cloud. Quelle réponse suit la logique de l'exposé ?" options={['Accepter : l’hybride est plus résilient par nature', 'Refuser par principe : l’hybride est une mode', 'Comparer aux options plus simples : sans contrainte locale forte, réduire les environnements gagne sans doute', 'Ajouter un second cloud pour être sûr']} answer={2}>
+  **Comparer aux options plus simples.** Sans besoin de traitement local ni charges aux exigences contradictoires, l'hybride ajoute des modes de défaillance et des compétences à entretenir sans bénéfice documenté. Le piège est double : croire que l'hybride est résilient par nature, ou le rejeter par idéologie. La question de l'exposé : qu'est-ce qui nous ferait refuser l'option hybride, même recommandée par un fournisseur ?
+</Quiz>
+
+### IBM déclare des gains, sur un périmètre précis
+
+Second cas d'entreprise, **rapporté par le fournisseur de la solution lui-même** :
+
+<CardGrid cols={2}>
+  <Stat value="90 %" label="d'économies d'hébergement" hint="hébergement de charges conteneurisées contre hébergement legacy (IBM)" />
+  <Stat value="55 %" label="d'effectif en moins" hint="sur les opérations de plateforme, dans la transformation de la DSI d'IBM" />
+</CardGrid>
+
+Ce que ça montre : un changement de plateforme coordonné **peut** produire des gains importants. Ce que ça ne montre pas : l'effet propre de « l'hybride », distinct de la modernisation menée en même temps. Une baisse d'effectif sur une activité délimitée n'est pas une réduction des effectifs de toute l'entreprise, et l'exposé n'y ajoute pas un autre chiffre d'économies (Apptio) qui mélangerait les périmètres. À vérifier avant de s'en servir : la base de comparaison, le périmètre, le coût de transition et la qualité de service.
+
+<KeyIdea>Les études de cas servent à formuler des hypothèses ; tes propres chiffres servent à les valider.</KeyIdea>
+
+### Commencer par un service mesurable
+
+Pas de transformation « big bang », et pas de départ par la charge la plus dangereuse au seul motif qu'elle est critique. On choisit un service **représentatif** dont les risques sont maîtrisables :
+
+<Pipeline steps={[
+  { title: '1 · Cartographier', caption: 'Charges, dépendances, données, propriétaires', detail: "Avant tout outil : savoir de quoi dépend le service et qui en répond." },
+  { title: '2 · Fixer les exigences', caption: 'Objectifs métier, contraintes dures, budget', detail: "Le propriétaire du service dit ce qui est tolérable ; les contraintes non négociables passent en premier." },
+  { title: '3 · Comparer', caption: 'Garder, simplifier, moderniser, mono-cloud ou hybride', detail: "Des alternatives réalistes, à objectifs de service équivalents." },
+  { title: '4 · Pilote et test', caption: 'Un service représentatif, coût complet, exercice de reprise', detail: "Un test raté est utile s'il change le design avant l'extension. L'achat d'outils suit les capacités manquantes : la console unifiée n'est pas l'étape 1." },
+  { title: '5 · Réviser et étendre', caption: 'Mesurer, améliorer les standards, revoir les choix', detail: "Le pilote livre un dossier de décision, une procédure d'exploitation, une base de coûts et une date de révision." },
+]} />
+
+On n'étend qu'après que le pilote a démontré **sa valeur et sa maturité d'exploitation**. Et on se demande d'avance quelle preuve justifierait d'**arrêter** l'initiative.
+
+### Un succès visible par le métier
+
+Tous les serveurs dans un seul tableau de bord, ce n'est pas un succès. Chaque mesure doit **changer une décision** :
+
+| Mesure | Ce qu'on suit | La décision qu'elle déclenche |
+| --- | --- | --- |
+| **Économie** | Coût par transaction métier | Continuer, redimensionner ou déplacer |
+| **Continuité** | Temps de reprise et perte de données **testés** | Accepter le risque ou améliorer la reprise |
+| **Livraison** | Délai de provisionnement et de mise en production | Améliorer l'expérience des développeurs |
+| **Contrôle** | Couverture des responsabilités et des exceptions | Combler les trous de responsabilité |
+| **Capacité de sortie** | Effort estimé + exports testés | Renégocier ou changer de dépendance |
+
+On établit une **base de référence** avant le pilote, on mesure la reprise par des **exercices** et pas par la disponibilité contractuelle, et les exceptions sont **datées**. La capacité de sortie n'exige pas une portabilité totale et instantanée : des exports testés et une estimation des changements suffisent. La slide ne contient volontairement **aucune cible chiffrée** : c'est au métier de les fixer.
+
+## Conclusion : oui, quand le design se démontre
+
+La réponse des exposants à « Hybrid Cloud by Design, vraiment ? » est un **oui conditionnel**. L'hybride by design est atteignable, mais il se **démontre** par des décisions et des preuves d'exploitation, pas par une étiquette ni par l'achat d'un produit. Trois conditions :
+
+<Steps>
+1. **Un besoin métier** justifie le placement et son coût complet.
+2. **Des équipes** portent les contrôles du service et ont **testé** la reprise.
+3. On **mesure la valeur** et on fait évoluer le design quand les contraintes changent.
+</Steps>
+
+Il peut inclure de la simplification, et l'usage sélectif de services propriétaires quand leur valeur le justifie. À terme, la demande en IA et les préoccupations de souveraineté rendront le placement plus lourd de conséquences, sans imposer la même architecture à tout le monde.
+
+La question laissée à la salle : **quelle exigence métier justifie ta prochaine décision cloud ?** Et trois objections à savoir traiter : pourquoi pas un seul cloud ? le multicloud garantit-il la résilience ? comment une petite DSI applique-t-elle la démarche ?
+
+<Quiz question="« Avec deux fournisseurs cloud, on est résilient. » Que répond l'exposé ?" options={['Vrai : deux fournisseurs ne tombent jamais ensemble', 'Faux : la diversité ne retire pas l’exposition aux dépendances partagées (agent, identité), et la reprise doit être testée', 'Vrai, si les deux sont dans des pays différents', 'Faux : il en faut au moins trois']} answer={1}>
+  **Faux.** Un agent de sécurité, un fournisseur d'identité ou un lien réseau communs traversent les deux environnements, et un second déploiement qui n'a jamais redémarré ne protège de rien. Le piège : confondre la diversité des fournisseurs avec la résilience, qui se prouve par des exercices de reprise et la cartographie des dépendances communes.
+</Quiz>
+
+## À retenir
+
+<Takeaways>
+1. **Hybride, multicloud et by design sont trois axes** : mélange d'environnements intégrés, nombre de fournisseurs, façon de décider (explicite, documentée, révisée).
+2. **L'hybride accidentel naît de choix locaux sensés** (legacy, projets cloud, autonomie, rachats) sans vue d'architecture partagée.
+3. **Placer selon le métier** : contraintes dures d'abord (continuité, performance, obligations sur les données), puis valeur et coût complet, et une architecture que l'équipe sait exploiter.
+4. **Chaque incident a sa défense** : reprise testée (RTO, RPO) pour la panne régionale, déploiement progressif pour la mauvaise mise à jour ; la diversité des fournisseurs ne couvre pas les dépendances partagées.
+5. **L'hybride doit mériter sa complexité** : coût total par unité métier, cas d'entreprise lus comme des hypothèses, démarrage par un service pilote mesurable avec responsables et date de révision.
+</Takeaways>

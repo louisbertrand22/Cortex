@@ -29,6 +29,9 @@ import PriorityMatrix from '../viz/PriorityMatrix.astro';
 import RagTriangle from '../viz/RagTriangle.astro';
 import Layers from '../viz/Layers.astro';
 import DataMap from '../viz/DataMap.astro';
+import EdgePlacementGrid from '../viz/EdgePlacementGrid.astro';
+import EdgeFleetBill from '../viz/EdgeFleetBill.astro';
+import IncidentDefense from '../viz/IncidentDefense.astro';
 import QualityCheck from '../viz/QualityCheck.astro';
 import StarSchema from '../viz/StarSchema.astro';
 import ExchangePicker from '../viz/ExchangePicker.astro';
@@ -132,6 +135,9 @@ export const components = {
   RagTriangle,
   Layers,
   DataMap,
+  EdgePlacementGrid,
+  EdgeFleetBill,
+  IncidentDefense,
   QualityCheck,
   StarSchema,
   ExchangePicker,

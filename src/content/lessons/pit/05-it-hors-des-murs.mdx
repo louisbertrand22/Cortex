@@ -1,0 +1,468 @@
+---
+title: L'informatique d'entreprise hors des murs du datacenter
+subtitle: POV 05 · Lukas et Ziad Sabri
+subject: pit
+session: 5
+description: "Où commence le « dehors » du datacenter, pourquoi l'informatique part sur les sites (vitesse, volume, autonomie, loi), ce que ça coûte vraiment et comment décider ce qui tourne où."
+tags: [edge computing, datacenter, IT/OT, grille de placement, coût d'exploitation, tour de contrôle, mode dégradé]
+objectives:
+  - Distinguer l'intérieur des murs (datacenter, colocation, hébergement, cloud) du terrain (équipement, site, datacenter de site).
+  - Expliquer les quatre moteurs métier qui font sortir le calcul du centre.
+  - Estimer la facture réelle d'une flotte de sites et la part cachée de l'exploitation.
+  - Placer une fonction avec la grille des cinq questions.
+  - Justifier le rôle de « tour de contrôle » du datacenter et l'exigence d'un mode dégradé testé.
+sources:
+  - label: Exposé POV 05 « Enterprise IT Beyond the Datacenter Walls » — Lukas et Ziad Sabri, EPITA SIGL
+  - label: Gartner, « What Edge Computing Means for Infrastructure and Operations Leaders » (octobre 2018)
+    url: https://www.gartner.com/smarterwithgartner/what-edge-computing-means-for-infrastructure-and-operations-leaders
+  - label: Microsoft, « Helping our customers through the CrowdStrike outage » (20 juillet 2024)
+    url: https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/
+  - label: Lettre de Microsoft à Delta Air Lines sur la panne CrowdStrike, rapportée par la presse (août 2024)
+  - label: IDC, « Spotlight » sur les projets edge, sponsorisé par Cisco (juin 2026), cité par l'exposé
+updated: 2026-12-14
+---
+
+Quand on dit « informatique d'entreprise », on pense au datacenter, puis au cloud. Mais une part croissante du calcul tourne ailleurs : dans un train, dans une usine, dans un restaurant, sur une plateforme pétrolière. Ce POV pose une question de DSI : **faut-il sortir l'informatique des murs, et si oui, quoi, où et à quel prix ?** L'exposé est joué à deux voix : Ziad tient le rôle du DSI qui « signe le chèque », Lukas celui de l'ingénieur terrain qui veut pousser l'informatique vers les sites. À la fin, ils doivent tomber d'accord.
+
+<Callout type="note" title="Un exposé d'étudiants, pas un cours magistral">
+  Les chiffres et événements ci-dessous sont ceux de l'exposé ; ils sont restitués tels quels, avec les sources que les exposants citent. Quand un point mérite d'être corrigé ou nuancé, un encadré « pour aller plus loin » le signale.
+</Callout>
+
+La thèse tient en une phrase, posée dès la première slide : **le centre ne meurt pas, il change de nature.** Le fil de l'exposé suit une ligne qui va du datacenter (à gauche, plein) vers le terrain (à droite, en pointillés) : plus on s'éloigne, plus le lien est fragile. Trois arrêts sur cette ligne : où commence le « dehors », pourquoi l'informatique y part et ce que ça coûte, et qui décide de ce qui tourne où.
+
+## Un paradoxe : le cloud et le terrain montent ensemble
+
+### Une addition, pas un transfert
+
+On pourrait croire que si le calcul part sur les sites, il quitte le cloud. Les chiffres de l'exposé montrent le contraire : **les deux courbes montent en même temps.**
+
+<CardGrid cols={3}>
+  <Stat value="723 Md$" label="Dépenses de cloud public en 2025" hint="Gartner, novembre 2024" />
+  <Stat value="265 Md$" label="Dépenses edge en 2025" hint="IDC, février 2026" />
+  <Stat value="+15 %/an" label="Croissance de l'edge, vers 450 Md$ en 2029" hint="IDC, février 2026" />
+</CardGrid>
+
+Le cloud ne recule pas, l'edge grandit aussi : ce n'est pas un transfert de l'un vers l'autre, c'est **une addition**. L'entreprise ajoute des points de calcul sur le terrain sans fermer ce qu'elle a au centre.
+
+<Callout type="definition" title="Edge computing (informatique en périphérie)">
+  Traiter les données près de l'endroit où elles sont produites (une machine, un magasin, un véhicule) plutôt que de les envoyer à un datacenter ou à un cloud distant. Dans l'exposé, « hors des murs » veut dire hors du datacenter de l'entreprise **et** hors du cloud.
+</Callout>
+
+### Une prévision n'est pas une mesure
+
+En 2018, Gartner estimait qu'environ 10 % des données d'entreprise étaient **créées et traitées** hors d'un datacenter ou d'un cloud, et prévoyait 75 % pour 2025. En 2026, le même cabinet parle de « plus des deux tiers d'ici 2028 » (*Market Guide for Edge Computing Platforms*) : la cible a glissé de plusieurs années.
+
+Les exposants insistent sur les deux verbes : **créer** une donnée sur le terrain n'est pas la **traiter** sur le terrain. Un capteur d'usine produit sa mesure sur place, mais si elle part brute dans le cloud pour être analysée, le traitement n'a pas quitté le centre. Toute la suite de l'exposé porte sur cette différence.
+
+<KeyIdea>La tendance est réelle, mais plus lente que l'annonce. Et une prévision n'est pas une mesure.</KeyIdea>
+
+<DeepDive title="Ce que disait vraiment la prévision des 75 %" level="approfondissement">
+  La formule de Gartner (2018) portait sur les données « générées par l'entreprise » qui seraient « créées et traitées hors d'un datacenter centralisé traditionnel ou du cloud » d'ici 2025. Elle a été reprise partout comme preuve d'une bascule imminente. Aucune mesure publiée en 2025 ne l'a confirmée, et Gartner lui-même a depuis repoussé l'horizon : c'est un bon exemple de prévision d'analyste qui devient « fait » à force d'être citée. L'exposé a raison de la présenter comme une cible qui glisse, et non comme un constat.
+</DeepDive>
+
+## Où commence le « dehors »
+
+### Dedans : quatre formes de datacenter
+
+Avant de sortir des murs, il faut savoir où ils sont. L'exposé range dans les murs **quatre formes** de datacenter, qui se distinguent par ce que tu possèdes ou exploites toi-même : le bâtiment, les machines, l'exploitation (*ops*).
+
+<CardGrid cols={2}>
+  <Card title="Datacenter en propre" kicker="Tout est à toi" tone="signal">
+    Bâtiment, machines et exploitation : l'entreprise possède et opère tout.
+  </Card>
+  <Card title="Colocation" kicker="Tes machines, bâtiment loué">
+    Tu installes tes serveurs dans un bâtiment loué à un spécialiste (énergie, refroidissement, sécurité physique).
+  </Card>
+  <Card title="Hébergement géré" kicker="Machines louées et exploitées">
+    Un prestataire fournit et fait tourner les machines pour toi ; tu gardes tes applications.
+  </Card>
+  <Card title="Hyperscaler" kicker="AWS, Azure, Google" tone="synapse">
+    Le même modèle, à très grande échelle : bâtiment, machines et exploitation sont fournis par le cloud.
+  </Card>
+</CardGrid>
+
+D'où la phrase clé de Ziad : **le cloud, c'est le datacenter de quelqu'un d'autre, donc il est encore dans les murs.** « Sortir des murs » ne veut pas dire « aller dans le cloud ».
+
+Pour ne rien mélanger, l'exposé sépare toujours trois questions : **où ça tourne**, **qui possède le matériel**, **qui l'exploite**. Une colocation tourne chez un tiers sur ton matériel ; un cloud tourne chez un tiers sur son matériel ; un serveur d'usine tourne chez toi, mais peut être piloté par un éditeur.
+
+### Dehors : un dégradé, pas un lieu
+
+« L'edge » n'est pas un endroit unique. C'est **un dégradé** de points de calcul, du plus petit au plus gros, et à chaque niveau la vraie question est : qu'est-ce qui se décide ici ?
+
+<Pipeline steps={[
+  { title: 'Équipement', caption: 'Rio Tinto', detail: "L'ordinateur de bord d'un train de minerai décide en millisecondes, seul, sans réseau." },
+  { title: 'Cluster de site', caption: 'Chick-fil-A', detail: "Trois petits serveurs dans chacun des quelque 2 000 restaurants de la chaîne." },
+  { title: 'Datacenter de site', caption: 'Audi', detail: "De vrais serveurs dans l'usine exécutent des automates virtuels (mars 2025) et remplacent des dizaines de contrôleurs de machines." },
+  { title: 'Site extrême', caption: 'Aker BP', detail: "Plateforme pétrolière offshore avec 5G privée et calcul local (2025) : traiter sur place n'y est pas un choix." },
+]} />
+
+<Quiz question="Une entreprise migre son ERP de son datacenter vers Azure. Selon l'exposé, est-elle « sortie des murs » ?" options={['Oui : elle a quitté son datacenter', "Non : le cloud reste un datacenter, celui de quelqu'un d'autre", "Oui, à condition que l'ERP tourne dans plusieurs régions"]} answer={1}>
+  **Non.** L'exposé range le cloud parmi les quatre formes de datacenter : l'entreprise a changé de propriétaire et d'exploitant, pas de nature. Sortir des murs, c'est faire tourner du calcul sur un équipement, un site métier ou un datacenter construit sur le site. Le piège attire parce que « quitter son datacenter » ressemble à « sortir des murs » : c'est justement la confusion que l'exposé démonte en séparant où ça tourne, qui possède, qui exploite.
+</Quiz>
+
+## Pourquoi maintenant : le réseau est devenu bon marché
+
+### L'inversion du prix du réseau
+
+Ce n'est pas l'edge qui a baissé de prix, c'est **le réseau**. Avant, une liaison était rare et chère : on centralisait tout et on ne remontait que l'essentiel. Aujourd'hui, la bande passante coûte environ **0,08 $ par Mbps** (médiane pondérée États-Unis/Europe), et le prix du 100 GigE baisse d'environ **17 % par an** depuis 2023 (TeleGeography, T2 2026). On peut donc capter partout.
+
+Le paradoxe est à lire lentement : un réseau bon marché aurait dû tout ramener au centre. C'est l'inverse qui s'est produit. Une fois qu'on capte partout (caméras, capteurs, machines), **le volume dépasse ce que la liaison vaut** : la question n'est plus « puis-je l'envoyer ? » mais « est-ce que ça vaut la peine de l'envoyer ? ». On traite sur place et on remonte des **agrégats**, pas des flux bruts.
+
+<Compare leftTitle="Hier : réseau rare et cher" rightTitle="Aujourd'hui : réseau bon marché">
+  <Fragment slot="left">
+    On capte peu, on centralise tout, on ne remonte que l'essentiel. La question : **puis-je l'envoyer ?**
+  </Fragment>
+  <Fragment slot="right">
+    On capte partout, le volume explose, on traite sur place et on remonte des agrégats. La question : **est-ce que ça vaut la peine de l'envoyer ?**
+  </Fragment>
+</Compare>
+
+Deux nuances complètent le tableau. D'abord, il reste des endroits où le réseau est rare : **offshore, navires, mines, orbite**. Là, le traitement local est obligatoire. Ensuite, un prix n'a pas baissé : la **sortie de données d'un cloud** (*egress*), toujours facturée au gigaoctet.
+
+## Quatre raisons de payer
+
+### Les quatre moteurs métier
+
+Le réseau rend la chose possible, mais « possible » n'est pas un business case. Une entreprise ne paie pas pour « faire de l'edge » : elle paie pour l'un de **quatre effets métier**. Chacun deviendra une question de la grille de placement.
+
+<CardGrid cols={2}>
+  <Card title="Vitesse" kicker="Décider en millisecondes" tone="signal">
+    **Audi** : le pilotage des lignes reste dans l'usine. La latence exigée est si courte que le cloud public est exclu.
+  </Card>
+  <Card title="Gravité des données" kicker="Trop de données brutes à envoyer" tone="signal">
+    **Chick-fil-A** : la télémétrie des friteuses, grills et frigos est traitée dans le restaurant.
+  </Card>
+  <Card title="Autonomie" kicker="Continuer sans réseau" tone="signal">
+    **Rio Tinto** : des trains à 1 500 km du centre de contrôle de Perth doivent fonctionner même si la liaison tombe.
+  </Card>
+  <Card title="Loi sur site" kicker="Des données qui ne doivent pas sortir" tone="signal">
+    **Audi** : les exigences de sécurité de la production interdisent un lien vers un cloud public.
+  </Card>
+</CardGrid>
+
+<Callout type="definition" title="Gravité des données (data gravity)">
+  L'idée qu'un gros volume de données « attire » les traitements : il devient plus simple et moins cher d'amener le calcul aux données que de déplacer les données vers le calcul.
+</Callout>
+
+<KeyIdea>Aucun moteur, aucune raison de sortir : on reste au datacenter ou dans le cloud.</KeyIdea>
+
+<Quiz question="Une chaîne de magasins veut sortir son logiciel de caisse sur des serveurs en magasin « parce que c'est moderne ». Aucun moteur ne s'applique. Que dit l'exposé ?" options={["Y aller : l'edge est la tendance de fond", 'Rester au centre : sans moteur métier, pas de raison de sortir', "Y aller, mais seulement dans les plus gros magasins"]} answer={1}>
+  **Rester au centre.** Pour l'exposé, la vitesse, la gravité des données, l'autonomie ou la loi sur site sont les seules raisons de payer pour le terrain. Sans l'une d'elles, on ajoute une flotte à exploiter sans rien gagner. Le premier choix attire parce que les courbes de marché montent ; mais une tendance de marché n'est pas un besoin de ton entreprise.
+</Quiz>
+
+### Ce qui tourne vraiment aujourd'hui
+
+L'exposé sépare ce qui tourne de ce qui est annoncé. Le critère n'est pas la prouesse technique, mais **l'adoption documentée à l'échelle prévue**. Sur cinq cas, deux seulement y sont, et un a été retiré.
+
+<Steps>
+1. **Aker BP, premier site.** 5G privée et calcul local sur la plateforme Edvard Grieg ; d'autres installations commandées, aucun résultat publié (Critical Communications Review, juillet 2025).
+2. **Audi, un site en série.** Automates virtuels en production dans l'atelier carrosserie de Böllinger Höfe (Audi, mars 2025). Le plus avancé techniquement, mais sur un seul site.
+3. **Rio Tinto, à l'échelle.** Opérationnel depuis juin 2019, plus de 33 millions de kilomètres parcourus (Progressive Railroading, septembre 2023).
+4. **Chick-fil-A, à l'échelle.** Un cluster de trois petits serveurs par restaurant, environ 2 000 sites (eWEEK 2018, Red Hat 2021).
+5. **Amazon Just Walk Out, retiré.** La technologie de magasin sans caisse est retirée de 28 Amazon Fresh et 2 Whole Foods en avril 2024 (Fortune), et gardée dans environ 140 petits sites.
+</Steps>
+
+<DeepDive title="Des sources parfois anciennes" level="terrain">
+  Les exposants le signalent eux-mêmes dans leurs notes : le cas Chick-fil-A repose sur des articles de 2018 (eWEEK) et 2021 (Red Hat). L'architecture a pu évoluer depuis ; il faut lire « à l'échelle » comme « à l'échelle à la date de ces sources ». C'est un réflexe utile pour toute étude de cas technique : vérifier la date d'un retour d'expérience avant d'en faire un argument.
+</DeepDive>
+
+## Deux études de cas
+
+### Rio Tinto AutoHaul : les réflexes là où est la physique
+
+Rio Tinto extrait du minerai de fer dans le Pilbara, en Australie, et le transporte sur son propre réseau ferré avec des trains de plusieurs kilomètres. Le programme **AutoHaul** les a rendus autonomes : environ **940 M$ sur sept ans**, un premier parcours supervisé uniquement à distance en juillet 2018, une exploitation à l'échelle depuis 2019. Les parcours font environ 280 km et sont supervisés depuis **Perth, à 1 500 km**.
+
+Le mécanisme est le message central de l'exposé : chaque décision est prise à l'étage qui en a besoin.
+
+```mermaid
+flowchart TB
+  subgraph T[À bord du train]
+    direction LR
+    t1[Freinage] --- t2[Vitesse] --- t3[Signaux]
+  end
+  subgraph V[Le long de la voie]
+    direction LR
+    v1[Passages à niveau] --- v2[Détection locale]
+  end
+  subgraph P[Centre de Perth, à 1 500 km]
+    direction LR
+    p1[Routage et horaires] --- p2[Autorisations] --- p3[Vue de la flotte]
+  end
+  V -- événements --> P
+  P -- autorisations --> T
+```
+
+À bord, les **réflexes** : freiner ou ralentir ne peut pas attendre une réponse de Perth. Le long de la voie, une détection locale qui n'envoie que des **événements**. À Perth, tout ce qui demande une **vue d'ensemble du réseau** : itinéraires, horaires, autorisations.
+
+<KeyIdea>Les réflexes restent là où est la physique ; les décisions qui demandent tout le réseau restent au centre.</KeyIdea>
+
+Les exposants assument les limites : sept ans et 940 M$, un seul propriétaire qui contrôle la voie, les trains et le réseau, et aucun indicateur public de temps de cycle. Si ça a marché, c'est parce que le site est isolé, sans alternative, avec un seul opérateur : le profil « y aller tout de suite » de la matrice de décision vue plus bas.
+
+### Audi Edge Cloud 4 Production : sortir n'est pas disperser
+
+Un train dans le désert, c'est un cas extrême. L'usine Audi montre l'autre visage du terrain.
+
+<Compare leftTitle="Avant : un contrôleur par machine" rightTitle="Après : Edge Cloud 4 Production">
+  <Fragment slot="left">
+    Chaque machine a son automate (**PLC**, *Programmable Logic Controller*) ou son PC industriel (**IPC**), acheté, installé et mis à jour un par un.
+  </Fragment>
+  <Fragment slot="right">
+    Des **automates virtuels** tournent sur **trois serveurs redondants dans l'usine**, reliés aux lignes. Le lien vers le cloud public est rompu : latence trop courte et règles de sécurité de la production.
+  </Fragment>
+</Compare>
+
+Le résultat déclaré : en test, **un serveur débranché, la production continue**. La plateforme, annoncée en 2022, tourne en série dans un atelier carrosserie depuis mars 2025 ; prochaine étape, l'atelier carrosserie de la nouvelle A6 à Neckarsulm.
+
+La nuance clé est dans le titre : **sortir des murs ne veut pas dire disperser**. Audi ne sème pas des serveurs partout, elle **regroupe** sur site ce qui était éparpillé dans les machines. L'informatique de gestion (IT) absorbe l'informatique industrielle (OT), d'où la question : qui exploite ? Réponse d'Audi, une **équipe commune IT et OT**.
+
+<Callout type="definition" title="IT et OT">
+  L'**IT** (*Information Technology*) gère l'information de l'entreprise : serveurs, applications, postes. L'**OT** (*Operational Technology*) pilote le monde physique : automates, capteurs, machines. Elles ont longtemps été séparées (équipes, cycles de mise à jour, priorités) ; la virtualisation des automates les fait converger.
+</Callout>
+
+Limites rappelées par les exposants : aucun indicateur de production publié, environ trois ans de préparation (avec Siemens), et le gain d'« un tiers sur une grosse mise à jour système » est une estimation de 2022.
+
+<Quiz question="Le cas Audi montre que sortir l'informatique des murs consiste à…" options={['Disperser des serveurs dans chaque machine', "Regrouper sur site, sur quelques serveurs redondants, ce qui était éparpillé", "Tout envoyer dans le cloud public pour simplifier l'exploitation"]} answer={1}>
+  **Regrouper sur site.** Avant, chaque machine avait son contrôleur ; après, trois serveurs redondants dans l'usine portent des automates virtuels. On sort du datacenter central, mais on consolide. Le premier choix attire parce que « edge » évoque l'éparpillement ; le troisième est exclu par Audi lui-même (latence, sécurité de la production).
+</Quiz>
+
+## Qui vend le « dehors »
+
+### Trois familles de vendeurs
+
+Sortir des murs ne fait pas sortir de la dépendance : ceux qui vendent le « hors cloud » sont très souvent les acteurs du cloud.
+
+<CardGrid cols={3}>
+  <Card title="Hyperscalers" kicker="Leur modèle chez toi" tone="signal">
+    AWS Outposts et Local Zones, Azure Arc et Azure Local, Google Distributed Cloud, y compris en version déconnectée (*air-gapped*) pour les besoins souverains.
+  </Card>
+  <Card title="Industriels et équipementiers" kicker="Matériel durci, savoir d'atelier">
+    Dell NativeEdge, HPE GreenLake et Edgeline, Siemens, Schneider Electric.
+  </Card>
+  <Card title="Opérateurs télécoms" kicker="5G privée et MEC" tone="amber">
+    Ils avaient promis la 5G privée et le **MEC** (*Multi-access Edge Computing*, du calcul dans le réseau de l'opérateur). Deux retraits documentés : AWS Private 5G (support retiré le 20 mai 2025) et Azure Private 5G Core (fermé en septembre 2025).
+  </Card>
+</CardGrid>
+
+Analysys Mason parle d'un retrait des hyperscalers du marché des réseaux privés. Le marché de l'edge existe quand même : 265 Md$ en 2025, +15 % par an.
+
+Le point d'opinion des exposants : **la boîte est la partie bon marché, la console est le verrou.** Ce que tu achètes vraiment, c'est un plan de contrôle que tu ne possèdes pas, une facture qui grandit avec la flotte, et un coût de sortie à payer site par site. C'est la même mécanique que celle décrite au [POV 18 sur le vendor lock-in](/cours/pit/18-vendor-lock-in/).
+
+## Trois façons de casser
+
+### Dette d'exploitation, exposition physique, donnée faussée
+
+Une fois la flotte achetée, elle casse. Pas en théorie : trois faits.
+
+<CardGrid cols={3}>
+  <Card title="Dette d'exploitation" kicker="CrowdStrike, juillet 2024" tone="danger">
+    Une mise à jour défectueuse rend environ **8,5 millions** de machines Windows inaccessibles à distance : il faut les réparer une par une, sur place. Et un projet edge sur trois dépasse son budget (IDC).
+  </Card>
+  <Card title="Exposition physique et OT" kicker="Viasat KA-SAT, 24 février 2022" tone="danger">
+    Un logiciel destructeur (*wiper*) passe par le réseau d'administration de l'opérateur : des milliers de modems détruits, environ **5 800 éoliennes Enercon** privées de pilotage à distance.
+  </Card>
+  <Card title="Donnée faussée" kicker="Boeing 737 MAX" tone="danger">
+    Le système MCAS décidait à partir d'**une seule sonde** d'incidence : 346 morts, une flotte clouée au sol environ 20 mois, environ 20 Md$ de coûts. Le correctif de 2020 compare deux sondes.
+  </Card>
+</CardGrid>
+
+Chaque échec appelle son remède. Contre la dette d'exploitation : une **reprise à distance testée** (pouvoir réparer sans envoyer quelqu'un). Contre l'exposition : traiter le **canal d'administration comme la surface d'attaque**, car dehors il n'y a ni badge ni sas. Contre la donnée faussée : des **capteurs redondants**, parce que décider au plus près de la donnée, c'est aussi décider sur une donnée qui peut mentir.
+
+<Quiz question="Dans l'attaque Viasat KA-SAT, par où le logiciel malveillant est-il passé ?" options={["Par une clé USB branchée sur une éolienne", "Par le réseau d'administration de l'opérateur", "Par une faille du protocole satellite lui-même"]} answer={1}>
+  **Par le réseau d'administration.** C'est la leçon de l'exposé : sur le terrain, le canal qui sert à piloter la flotte à distance est aussi la porte d'entrée de l'attaquant. La clé USB attire parce qu'on imagine l'edge vulnérable physiquement ; c'est vrai, mais ici l'attaque a frappé des milliers de modems d'un coup, ce qu'aucune intrusion physique ne permet.
+</Quiz>
+
+<DeepDive title="Le chiffre IDC et son sponsor" level="best-practice">
+  « Un projet edge sur trois dépasse son budget » vient d'un *IDC Spotlight* de juin 2026 **sponsorisé par Cisco**, et les exposants tiennent à le préciser. Ce format est une étude commandée par un fournisseur : elle n'est pas fausse pour autant, mais son sujet et ses questions sont choisis avec lui, et Cisco vend précisément des outils pour exploiter des flottes de sites. Le bon réflexe face à un chiffre d'analyste : chercher qui a payé l'étude, et la croiser avec une source indépendante avant d'en faire un argument de budget.
+</DeepDive>
+
+## La vraie facture
+
+### Le matériel n'est qu'un quart du coût
+
+Ziad, qui paie, pose la question : combien ça coûte vraiment ? Les exposants construisent un **scénario illustratif**, avec leurs propres hypothèses : 300 sites, trois petits serveurs par site, matériel amorti sur cinq ans, connectivité non comptée.
+
+<Figure caption="Coût annuel du scénario illustratif de l'exposé (300 sites, 3 serveurs, 5 ans), en k€ · Source : exposé POV 05, hypothèses de l'équipe">
+  <BarChart unit="k€" data={[
+    { label: 'Licences', value: 270 },
+    { label: 'Matériel (visible)', value: 180, highlight: true },
+    { label: 'Équipe (2 ETP)', value: 180 },
+    { label: 'Déploiement', value: 60 },
+    { label: 'Sécurité', value: 50 },
+    { label: 'Interventions', value: 15 },
+  ]} />
+</Figure>
+
+Le coût visible, celui qu'on voit sur le bon de commande, est le matériel : 180 k€, soit **24 %**. Tout le reste, **76 %**, c'est exploiter la flotte. Total : environ **755 k€ par an, soit environ 2 500 € par site et par an**.
+
+La vraie question devient alors : **chaque site rapporte-t-il plus que ça ?** Et une mise en garde : un gain de temps n'est pas automatiquement une économie. Gagner dix minutes par jour sur une ligne ne rapporte que si ces dix minutes produisent quelque chose de plus.
+
+<Figure caption="Fais varier le nombre de sites, de serveurs, la durée de vie et l'équipe. Hypothèses illustratives calées sur l'exposé : 1 000 € par serveur, licences 300 € par serveur et par an, 90 k€ par ETP ; déploiement, sécurité et interventions proportionnels au nombre de sites (200, ≈ 167 et 50 € par site et par an).">
+  <EdgeFleetBill />
+</Figure>
+
+<Quiz question="Dans le scénario de l'exposé, quelle part du coût annuel représente le matériel ?" options={['Environ les trois quarts', 'Environ la moitié', 'Environ un quart']} answer={2}>
+  **Environ un quart (24 %).** Les trois quarts restants sont l'exploitation : licences, équipe, déploiement, sécurité, interventions. Le piège attire parce que le matériel est la seule ligne visible au moment de l'achat ; c'est exactement pourquoi les budgets edge dérapent.
+</Quiz>
+
+<DeepDive title="Un scénario illustratif, pas un benchmark" level="terrain">
+  Les montants viennent des hypothèses de l'équipe, pas d'un retour d'expérience publié : ils servent à montrer la **structure** de la facture (le matériel minoritaire), pas son niveau. Dans un vrai projet, la connectivité (exclue ici), le prix réel des licences de la plateforme choisie et la taille de l'équipe peuvent changer le total du simple au double. Le message tient pourtant bien : plus la flotte grandit, plus les lignes proportionnelles au nombre de sites pèsent, et plus le coût par site dépend de l'automatisation de l'exploitation.
+</DeepDive>
+
+## Le datacenter devient tour de contrôle
+
+### Nécessaire, jamais indispensable
+
+Même exposition, des milliers d'équipements répartis sur des sites, et trois issues selon le comportement du centre.
+
+<CardGrid cols={3}>
+  <Card title="Delta Air Lines" kicker="Le centre absent" tone="danger">
+    Panne CrowdStrike, juillet 2024 : plus de la moitié des ordinateurs touchés, réparation à la main dans les aéroports, environ **7 000 vols annulés** en cinq jours, au moins 500 M$ de coût. Les concurrents avaient redémarré le lendemain (Business Insurance, août 2024).
+  </Card>
+  <Card title="Chick-fil-A" kicker="Le bon équilibre" tone="synapse">
+    Environ 2 000 restaurants, un cluster chacun. **Un dépôt Git de configuration par restaurant** dans le cloud, appliqué automatiquement : aucune modification manuelle sur site (eWEEK, 2018).
+  </Card>
+  <Card title="Eight Sleep" kicker="Le centre indispensable" tone="amber">
+    Panne AWS du 20 octobre 2025 : les matelas connectés ne règlent plus leur température. Un mode hors ligne par Bluetooth est ajouté le lendemain (SlashGear). Un produit grand public, mais la leçon vaut pour l'entreprise.
+  </Card>
+</CardGrid>
+
+Ces trois cas posent deux conditions. Le centre doit être **nécessaire** : sans lui, on répare des milliers de machines une à une (Delta). Mais il ne doit jamais être **indispensable** au terrain : si le cloud tombe, le site doit continuer (Eight Sleep).
+
+```mermaid
+flowchart TB
+  subgraph C[Centre : tour de contrôle]
+    direction LR
+    g[Dépôt de configuration] --> d[Déploiement automatique]
+    m[Supervision de la flotte]
+  end
+  subgraph S[Sites]
+    direction LR
+    s1[Site 1] --- s2[Site 2] --- s3[Site N]
+  end
+  l[Lien coupé : chaque site continue en mode dégradé local]
+  d -- configuration poussée --> S
+  S -- événements et agrégats --> m
+  S -.- l
+```
+
+<KeyIdea>Le centre est nécessaire pour faire tourner la flotte, jamais indispensable pour faire tourner le terrain.</KeyIdea>
+
+<Callout type="definition" title="Mode dégradé">
+  Un fonctionnement réduit, prévu à l'avance, qui permet au site de continuer son travail essentiel quand le lien avec le centre ou un composant tombe. « Testé » veut dire qu'on a vraiment débranché pour voir, comme Audi avec son serveur.
+</Callout>
+
+<DeepDive title="Delta : une responsabilité disputée" level="terrain">
+  Les exposants nuancent eux-mêmes le cas Delta. Après la panne, Delta a mis en cause CrowdStrike et Microsoft ; Microsoft a répondu publiquement (lettre d'août 2024 rapportée par la presse) que ses offres d'aide avaient été déclinées et que l'informatique de Delta, contrairement à celle de ses concurrents, n'avait pas été modernisée. Le chiffre de 8,5 millions de machines touchées dans le monde vient de Microsoft (20 juillet 2024), qui précisait qu'il représentait moins de 1 % des machines Windows. Pour le propos de l'exposé, le point important tient quoi qu'il en soit : sans capacité de reprise centralisée, chaque machine devient une intervention manuelle.
+</DeepDive>
+
+## Comment décider
+
+### La grille des cinq questions
+
+Pour placer une fonction, l'exposé transforme les quatre moteurs en questions, et en ajoute une cinquième qui tire vers le centre.
+
+<Steps>
+1. **Q1, vitesse** : faut-il décider en millisecondes ? Alors sur l'équipement ou sur le site.
+2. **Q2, autonomie** : faut-il continuer sans réseau ? Alors sur l'équipement ou sur le site.
+3. **Q3, gravité** : y a-t-il trop de données brutes pour les envoyer ? Alors sur le site.
+4. **Q4, loi sur site** : les données doivent-elles rester sur place ? Alors sur le site.
+5. **Q5, mutualiser** : faut-il une vue globale ou entraîner un modèle sur tous les sites ? Alors au datacenter ou dans le cloud.
+</Steps>
+
+Aucun « oui » de Q1 à Q4 : la fonction reste au datacenter ou dans le cloud. Une même application peut aussi **se découper** : c'est le test fait en direct pendant l'exposé. Une chaîne de 300 magasins veut de l'analyse vidéo : la détection d'événements sur les images tourne en magasin (Q3, le volume), les tableaux de bord multi-magasins et l'entraînement du modèle tournent dans le cloud (Q5).
+
+<Figure caption="Réponds par oui ou non aux cinq questions, ou pars d'un exemple de l'exposé. Les emplacements possibles s'allument, puis le verdict. Grille reprise de l'exposé POV 05.">
+  <EdgePlacementGrid />
+</Figure>
+
+Cette grille prolonge celle du [POV 19](/cours/pit/19-revanche-du-hard/), qui plaçait une charge entre cloud, sur site, HaaS, edge ou hybride ; le [POV 21](/cours/pit/21-cloud-hybride-by-design/) regarde la même question depuis le cloud hybride.
+
+<Quiz question="Rio Tinto calcule les itinéraires de ses trains à Perth et non à bord. Quelle question de la grille l'explique ?" options={['Q1 : il faut décider en millisecondes', 'Q2 : il faut continuer sans réseau', 'Q5 : il faut une vue globale du réseau']} answer={2}>
+  **Q5.** Un itinéraire dépend de tous les trains et de toute la voie : seul le centre a cette vue d'ensemble. Q1 et Q2 attirent parce qu'elles décrivent bien le train autonome, mais elles justifient le **freinage** à bord, pas le **routage**. C'est toute la règle de Rio Tinto : les réflexes à bord, les décisions de réseau au centre.
+</Quiz>
+
+### Qui doit y aller, et ce qu'on va lui objecter
+
+La seconde grille croise deux axes : la **force des moteurs** (verticalement) et le **nombre de sites à exploiter** (horizontalement). Elle donne quatre profils.
+
+<CardGrid cols={2}>
+  <Card title="Y aller tout de suite" kicker="Moteurs forts, peu de sites" tone="signal">
+    Sites isolés : mines, offshore (Rio Tinto, Aker BP).
+  </Card>
+  <Card title="Y aller pas à pas" kicker="Moteurs forts, beaucoup de sites" tone="signal">
+    Industrie multi-usines : une ligne, puis l'usine (Audi, trois ans de préparation).
+  </Card>
+  <Card title="Rester" kicker="Moteurs faibles, peu de sites" tone="muted">
+    PME de bureau sur un seul site : aucun moteur, on garde datacenter et cloud.
+  </Card>
+  <Card title="Y aller sélectivement" kicker="Moteurs faibles, beaucoup de sites" tone="amber">
+    Réseaux de magasins : oui pour la télémétrie et la continuité, non pour une technologie dont le coût grandit avec la surface (Chick-fil-A oui, Amazon Just Walk Out non).
+  </Card>
+</CardGrid>
+
+Lukas joue ensuite les trois contradicteurs du conseil d'administration, et Ziad répond à chacun en renvoyant à ce qui a déjà été montré.
+
+<Steps>
+1. **Le DSI** : « Encore une flotte à exploiter ? » Réponse : une seule plateforme, configuration poussée depuis le centre (Chick-fil-A).
+2. **Le directeur métier** : « Si l'informatique tombe, ma ligne s'arrête ? » Réponse : un mode dégradé, testé avant la mise en production (Audi, serveur débranché).
+3. **Le directeur financier** : « Où est le retour sur investissement ? » Réponse : environ 2 500 € par site et par an, à comparer au coût d'une heure d'arrêt du site.
+</Steps>
+
+<KeyIdea>Garder l'existant est une réponse valable.</KeyIdea>
+
+## Jusqu'où peut aller le terrain ?
+
+### L'échelle du lien
+
+La limite n'est pas technique, elle est physique. L'exposé la présente comme une échelle : **plus le lien est mauvais, plus le calcul est local.**
+
+<Pipeline steps={[
+  { title: 'Usine', caption: 'Les millisecondes décident', detail: "Audi : le pilotage des lignes reste dans l'usine." },
+  { title: 'Plateforme offshore', caption: 'Le lien peut tomber', detail: "Aker BP : 5G privée et calcul local, 2025." },
+  { title: 'Navire', caption: 'Bande passante rare et facturée', detail: "Traitement à bord, agrégats envoyés à terre." },
+  { title: 'Orbite', caption: 'Aucun lien ne vaut les données brutes', detail: "ISS : un échantillon d'ADN séquencé et analysé à bord en moins de 8 heures, au lieu de redescendre les données et d'attendre des semaines (HPE Spaceborne Computer-2)." },
+]} />
+
+En orbite, traiter sur place n'est plus une optimisation : c'est la seule option.
+
+### Les trois prochaines années
+
+<Compare leftTitle="Ce qui pousse" rightTitle="Ce qui freine">
+  <Fragment slot="left">
+    L'inférence IA qui descend sur les équipements, la souveraineté et les règles sectorielles, la connectivité des actifs mobiles (satellites en orbite basse, **LEO**), le renouvellement des équipements industriels (OT).
+  </Fragment>
+  <Fragment slot="right">
+    La facture d'exploitation, les compétences rares en informatique de terrain, le retrait de fournisseurs sur les réseaux privés, et un calcul central qui redevient moins cher.
+  </Fragment>
+</Compare>
+
+Trois signaux à surveiller : **le prix de l'inférence par watt**, **les règles du cloud souverain**, et **la ligne « exploitation » dans les budgets edge**. Le pronostic de Lukas : ça croît là où la physique l'impose, ça stagne là où ce n'était qu'une mode.
+
+## Conclusion de l'exposé
+
+La réponse commune des deux exposants : **distribuée par nécessité, gouvernée depuis le centre.** L'informatique hors des murs n'est ni le cloud ni un lieu : c'est un continuum de points de calcul choisis selon les contraintes des données, qui ne vaut la peine que si le centre peut le piloter comme un seul système.
+
+Elle se lit comme une équation. **Un besoin mesurable** (l'un des quatre moteurs) **+ une tour de contrôle** (piloter la flotte depuis le centre) **+ un mode dégradé testé** avant la mise en production **= ça vaut la peine d'aller sur le terrain.** Qu'un terme manque, et on reste où on est.
+
+<CardGrid cols={2}>
+  <Card title="Forces" kicker="S" tone="synapse">Vitesse et autonomie, là où elles paient (Rio Tinto, Audi).</Card>
+  <Card title="Faiblesses" kicker="W" tone="amber">Exploiter la flotte coûte plus que le matériel.</Card>
+  <Card title="Opportunités" kicker="O" tone="synapse">IA sur le terrain et virtualisation de l'OT (Gartner : de 10 % à plus des deux tiers des entreprises d'ici 2029, une prévision).</Card>
+  <Card title="Menaces" kicker="T" tone="danger">Dépendances centrales cachées (Eight Sleep) et verrouillage fournisseur.</Card>
+</CardGrid>
+
+Le récapitulatif reprend les trois arrêts : le « dehors » commence aux équipements, aux sites métier et aux datacenters construits sur site, le cloud restant dedans ; on y va pour la vitesse, la gravité des données, l'autonomie ou la loi, mais exploiter des centaines de sites coûte plus que le matériel ; et cinq questions placent chaque fonction, pendant que le datacenter devient la tour de contrôle. Sur l'autre face de la question, le centre lui-même et ses limites physiques, voir le [POV 16 sur les méga-datacenters](/cours/pit/16-mega-datacenters/).
+
+<Quiz question="Selon l'équation de conclusion, quel projet ne vaut pas encore la peine d'aller sur le terrain ?" options={["Un besoin de latence avéré, une plateforme pilotée du centre, un mode dégradé testé", "Un besoin d'autonomie avéré, une plateforme pilotée du centre, mais aucun test de coupure", "Aucun besoin terrain : tout reste au datacenter"]} answer={1}>
+  **Le deuxième.** Il manque un terme : le mode dégradé doit être **testé** avant la mise en production, sinon la première coupure réelle sert de test. Le troisième ne va pas sur le terrain du tout, ce qui est cohérent (« garder l'existant est une réponse valable »). Le deuxième piège parce qu'il coche le besoin et la tour de contrôle : on croit qu'un mode dégradé prévu sur le papier suffit.
+</Quiz>
+
+## À retenir
+
+<Takeaways>
+1. **Le cloud est encore dans les murs.** Sortir des murs, c'est calculer sur un équipement, un site métier ou un datacenter de site ; cloud et edge croissent ensemble, par addition.
+2. **Quatre moteurs, sinon rien.** Vitesse, gravité des données, autonomie, loi sur site : sans l'un d'eux, aucune raison de quitter le centre.
+3. **Le matériel n'est qu'un quart de la facture.** Dans le scénario de l'exposé, environ 2 500 € par site et par an, dont 76 % d'exploitation.
+4. **Les réflexes sur le terrain, la vue globale au centre.** La grille des cinq questions place chaque fonction, et une application peut se découper entre site et cloud.
+5. **Distribuée par nécessité, gouvernée depuis le centre.** Besoin mesurable + tour de contrôle + mode dégradé testé ; le centre est nécessaire, jamais indispensable.
+</Takeaways>
